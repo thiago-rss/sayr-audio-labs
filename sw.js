@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-portal-v1.0.0';
+const CACHE_NAME = 'sayr-portal-v1.1.0';
 
 const PRECACHE_ASSETS = [
   './',
@@ -10,7 +10,8 @@ const PRECACHE_ASSETS = [
   './portal/js/portalI18n.js',
   './portal/js/packRouter.js',
   './core/themes/themes.js',
-  './core/hub/studioRegistry.js'
+  './core/hub/studioRegistry.js',
+  './core/security/securityGuard.js'
 ];
 
 self.addEventListener('install', (event) => {

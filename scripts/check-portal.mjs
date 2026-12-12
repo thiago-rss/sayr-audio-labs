@@ -14,30 +14,33 @@ const jsFiles = [
   'portal/js/packRouter.js',
   'core/hub/studioRegistry.js',
   'core/themes/themes.js',
+  'core/security/securityGuard.js',
+  'core/theory/scalaKbm.js',
+  'core/theory/modalEngine.js',
+  'core/audio/bleMidiBridge.js',
+  'core/audio/instrumentAudioRegistry.js',
   'sw.js'
 ];
 
-console.log('=== Portal Check · Sayr Audio Labs ===');
+console.log('=== Portal & sayr-core v1.1 Check · Sayr Audio Labs ===');
 for (const rel of jsFiles) {
   execFileSync(process.execPath, ['--check', path.join(HUB, rel)], { stdio: 'inherit' });
   console.log(`  ✓ sintaxe ${rel}`);
 }
 
-// Segurança: CSP estrita + zero innerHTML/eval/emojis nos arquivos do portal
 const html = fs.readFileSync(path.join(HUB, 'index.html'), 'utf8');
 assert.ok(html.includes("script-src 'self'") && html.includes("object-src 'none'"), 'CSP estrita ausente em index.html');
 console.log('  ✓ CSP estrita em index.html');
 
 const emojiRe = /\p{Extended_Pictographic}/u;
-for (const rel of ['portal/js/portal.js', 'portal/js/portalI18n.js', 'portal/js/packRouter.js']) {
+for (const rel of ['portal/js/portal.js', 'portal/js/portalI18n.js', 'portal/js/packRouter.js', 'core/theory/scalaKbm.js', 'core/audio/bleMidiBridge.js']) {
   const src = fs.readFileSync(path.join(HUB, rel), 'utf8');
   assert.ok(!/\b(innerHTML|outerHTML)\s*=/.test(src), `Sink innerHTML/outerHTML detectado em ${rel}`);
   assert.ok(!/\beval\s*\(|new\s+Function\s*\(/.test(src), `eval/Function detectado em ${rel}`);
   assert.ok(!emojiRe.test(src), `Emoji pictográfico detectado em ${rel}`);
 }
-console.log('  ✓ Zero sinks XSS (innerHTML/eval) e Zero Emojis no Portal');
+console.log('  ✓ Zero sinks XSS (innerHTML/eval) e Zero Emojis no Portal e sayr-core v1.1');
 
-// Cobertura 100% offline no sw.js
 const swSrc = fs.readFileSync(path.join(HUB, 'sw.js'), 'utf8');
 for (const asset of [
   './index.html',
@@ -48,40 +51,42 @@ for (const asset of [
   './portal/js/portalI18n.js',
   './portal/js/packRouter.js',
   './core/themes/themes.js',
-  './core/hub/studioRegistry.js'
+  './core/hub/studioRegistry.js',
+  './core/security/securityGuard.js'
 ]) {
   assert.ok(swSrc.includes(asset), `Asset ausente do sw.js: ${asset}`);
   assert.ok(fs.existsSync(path.join(HUB, asset.replace(/^\.\//, ''))), `Asset listado no sw.js não existe: ${asset}`);
 }
 console.log('  ✓ sw.js cobre 100% dos assets do Portal no disco');
 
-// Testes unitários: studioRegistry + packRouter + 6 idiomas
 const reg = await import('file://' + path.join(HUB, 'core/hub/studioRegistry.js'));
+assert.equal(reg.SAYR_STUDIOS.length, 5);
+assert.ok(reg.SAYR_STUDIOS.some((s) => s.id === 'microlab'));
 const urls = reg.buildPortalStudioUrls({
-  entityId: 'bayati', rootQ: 4, a4Hz: 432, lang: 'ar', themeId: 'fez_ivory', archId: 'editorial', temperamentId: 'turkish_53tet'
+  entityId: 'bayati', rootQ: 4, a4Hz: 432, lang: 'ar', themeId: 'fez_ivory', archId: 'editorial', temperamentId: 'werckmeister_iii'
 });
 assert.ok(urls.oud.startsWith('https://thiago-rss.github.io/app-oud-visualizer/#s='));
 assert.ok(urls.melograph.startsWith('https://thiago-rss.github.io/app-sayr-melograph/#s='));
 assert.ok(urls.fretlab.startsWith('https://thiago-rss.github.io/app-sayr-fretlab/#s='));
-console.log('  ✓ buildPortalStudioUrls (#s=... propagando 6 idiomas, A4, tema e arquitetura)');
+assert.ok(urls.microlab.startsWith('https://thiago-rss.github.io/app-sayr-microlab/#s='));
+console.log('  ✓ buildPortalStudioUrls (#s=... propagando 4 estúdios incl. Sayr MicroLab)');
 
 const router = await import('file://' + path.join(HUB, 'portal/js/packRouter.js'));
 const good = router.inspectSayrpackForPortal(JSON.stringify({
   schema: 'sayrpack/v1',
-  app: 'sayr-melograph',
-  kind: 'student-report',
-  session: { entityId: 'rast', rootQ: 0, a4Hz: 432 },
-  studentReport: { studentName: 'Nadia', assignmentTitle: 'Rast 53-TET', scorePct: 92, completedSteps: 3, totalSteps: 3 }
+  app: 'sayr-microlab',
+  kind: 'teacher-assignment',
+  session: { entityId: 'rast', rootQ: 0, a4Hz: 440, temperamentId: 'meantone_quarter' },
+  assignment: { title: 'Meantone 1/4-Coma', teacher: 'Prof. Sayr', checklist: ['A', 'B'] }
 }));
 assert.equal(good.ok, true);
-assert.equal(good.kind, 'student-report');
-assert.equal(good.recommendedStudio, 'melograph');
-assert.equal(good.scorePct, 92);
+assert.equal(good.kind, 'teacher-assignment');
+assert.equal(good.recommendedStudio, 'microlab');
 
 const bad = router.inspectSayrpackForPortal('{"__proto__":{"polluted":true},"schema":"evil/v0"}');
 assert.equal(bad.ok, false);
 assert.equal(({}).polluted, undefined);
-console.log('  ✓ packRouter (inspeção .sayrpack + blindagem anti-Prototype Pollution)');
+console.log('  ✓ packRouter (roteamento Sayr MicroLab + anti-Prototype Pollution via core/securityGuard)');
 
 const i18n = await import('file://' + path.join(HUB, 'portal/js/portalI18n.js'));
 const ptKeys = Object.keys(i18n.PORTAL_COPY.pt).sort();
@@ -90,4 +95,45 @@ for (const lg of ['en', 'es', 'fr', 'ar', 'tr']) {
 }
 console.log('  ✓ Paridade 100% nos 6 idiomas (PT/EN/ES/FR/AR/TR)');
 
-console.log('\n✅ Check do Portal Sayr Audio Labs passou 100%!');
+const audioReg = await import('file://' + path.join(HUB, 'core/audio/instrumentAudioRegistry.js'));
+const pianoProf = audioReg.getInstrumentAudioProfile('piano');
+assert.ok(pianoProf && pianoProf.id === 'piano' && pianoProf.minHz <= 28 && pianoProf.maxHz >= 4186);
+assert.ok(audioReg.listInstrumentAudioProfiles().length >= 11);
+console.log('  ✓ instrumentAudioRegistry v1.1 (11 perfis nativos incluindo piano A0–C8)');
+
+const scala = await import('file://' + path.join(HUB, 'core/theory/scalaKbm.js'));
+assert.equal(scala.HISTORICAL_TEMPERAMENTS.length, 12);
+const meantoneTable = scala.buildMidiTuningTable({ temperamentId: 'meantone_quarter', a4Hz: 440, rootPc: 0 });
+assert.equal(meantoneTable.length, 128);
+const c4 = meantoneTable[60].freqHz;
+const e4 = meantoneTable[64].freqHz;
+assert.ok(Math.abs(1200 * Math.log2(e4 / c4) - 386.31) < 0.08, 'Meantone 1/4-coma deve gerar 3ª maior 5/4 pura (386.31¢)');
+
+const scl19 = scala.parseScalaScl(scala.generateEdoScl(19));
+assert.equal(scl19.ok, true);
+assert.equal(scl19.degreeCount, 19);
+const kbmTest = scala.parseScalaKbm(['19', '0', '127', '60', '69', '440.0', '19', ...Array.from({ length: 19 }, (_, i) => String(i))].join('\n'));
+assert.equal(kbmTest.ok, true);
+const table19 = scala.buildMidiTuningTable({ scl: scl19, kbm: kbmTest, a4Hz: 440 });
+assert.ok(Math.abs(table19[69].freqHz - 440) < 0.01);
+assert.ok(Math.abs(1200 * Math.log2(table19[79].freqHz / table19[60].freqHz) - 1200) < 0.05);
+
+const beatPure = scala.analyzeChordBeating([261.63, 261.63 * 1.25, 261.63 * 1.5]);
+assert.equal(beatPure.pairs.length, 3);
+assert.ok(beatPure.maxBeatHz < 0.1, 'Tríade 4:5:6 justa deve ter batimento ~0 Hz');
+console.log('  ✓ scalaKbm v1.1 (12 temperamentos históricos, Meantone 5/4=386.31¢, 19-EDO .scl+.kbm e batimentos Hz)');
+
+const ble = await import('file://' + path.join(HUB, 'core/audio/bleMidiBridge.js'));
+const decoded = ble.decodeBleMidiPacket(Uint8Array.from([0x80, 0x80, 0x90, 60, 100, 0x81, 64, 96]));
+assert.equal(decoded.length, 2);
+assert.deepEqual([...decoded[0]], [0x90, 60, 100]);
+assert.deepEqual([...decoded[1]], [0x90, 64, 96]);
+const mtsSingle = ble.buildMtsSingleNotePacket(69, 440);
+assert.equal(mtsSingle[0], 0xf0);
+assert.equal(mtsSingle[mtsSingle.length - 1], 0xf7);
+assert.equal(mtsSingle[8], 69);
+const mtsOct = ble.buildMtsOctaveTuning2BytePacket(new Array(12).fill(0));
+assert.equal(mtsOct.length, 33);
+console.log('  ✓ bleMidiBridge v1.1 (parser BLE MIDI GATT + Running Status + MTS SysEx 1-nota e oitava)');
+
+console.log('\n✅ Check do Portal e sayr-core v1.1 passou 100%!');

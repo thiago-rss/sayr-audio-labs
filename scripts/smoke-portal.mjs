@@ -137,7 +137,7 @@ try {
   assert.equal(snap.themes, 16, 'Deve renderizar 16 temas');
   assert.equal(snap.archs, 4, 'Deve renderizar 4 arquiteturas');
   assert.equal(snap.langs, 6, 'Deve renderizar 6 idiomas');
-  assert.equal(snap.studios, 4, 'Deve renderizar 4 cards de estúdios');
+  assert.equal(snap.studios, 5, 'Deve renderizar 5 cards de estúdios (3 ativos + MicroLab + Iqa)');
   assert.ok(snap.oudHref.includes('#s=') && snap.meloHref.includes('#s=') && snap.fretHref.includes('#s='));
   console.log('  ✓ Desktop 1366×840: 16 temas × 4 arquiteturas × 6 idiomas × 3 links #s=... ativos');
 

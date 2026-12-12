@@ -14,6 +14,7 @@ import {
   SAYR_STUDIOS,
   PORTAL_MAQAMAT,
   PORTAL_ROOTS,
+  PORTAL_TEMPERAMENTS,
   VALID_LANG_IDS,
   buildPortalStudioUrls
 } from '../../core/hub/studioRegistry.js';
@@ -250,6 +251,7 @@ function renderAll() {
   setText('pack-hint', c.packHint);
   setText('pack-btn-label', c.packBtn);
   setText('portal-footer-note', c.footerNote);
+  setText('btn-copy-session', c.copySessionBtn);
 
   // Pílulas de Idioma
   const langRow = document.getElementById('portal-lang-row');
@@ -320,6 +322,7 @@ function renderAll() {
       oud: c.oudDesc,
       melograph: c.meloDesc,
       fretlab: c.fretDesc,
+      microlab: c.microDesc,
       iqa: c.iqaDesc
     };
     const frag = document.createDocumentFragment();
@@ -328,7 +331,7 @@ function renderAll() {
       const top = mkEl('div', 'portal-card-top');
       top.append(
         mkEl('h3', '', st.name),
-        mkEl('span', 'portal-badge' + (st.status === 'live' ? ' is-live' : ''), st.status === 'live' ? c.liveBadge : c.roadmapBadge)
+        mkEl('span', 'portal-badge' + (st.status === 'live' ? ' is-live' : ''), st.status === 'live' ? c.liveBadge : (st.id === 'microlab' ? c.nextBadge : c.roadmapBadge))
       );
       const desc = mkEl('p', 'portal-card-desc', descMap[st.id] || '');
       const caps = mkEl('div', 'portal-caps');
@@ -345,7 +348,7 @@ function renderAll() {
         a.textContent = c.openStudio;
         foot.append(a);
       } else {
-        const span = mkEl('span', 'portal-muted', c.roadmapBadge);
+        const span = mkEl('span', 'portal-muted', st.id === 'microlab' ? c.nextBadge : c.roadmapBadge);
         foot.append(span);
       }
 
@@ -412,20 +415,33 @@ function hydrateSelectors() {
 
   const selTemp = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-temp'));
   if (selTemp) {
-    [
-      ['arabic_24tet', '24-TET'],
-      ['turkish_53tet', '53-TET (Otomano)'],
-      ['just_zalzal', 'Justo / Zalzal']
-    ].forEach(([val, lbl]) => {
+    PORTAL_TEMPERAMENTS.forEach((tp) => {
       const opt = document.createElement('option');
-      opt.value = val;
-      opt.textContent = lbl;
+      opt.value = tp.id;
+      opt.textContent = tp.label;
       selTemp.append(opt);
     });
     selTemp.value = state.temperamentId;
     selTemp.addEventListener('change', () => {
       state.temperamentId = selTemp.value;
       updateStudioLinks();
+    });
+  }
+
+  const btnCopySession = document.getElementById('btn-copy-session');
+  if (btnCopySession) {
+    btnCopySession.addEventListener('click', async () => {
+      const urls = updateStudioLinks();
+      const shareHash = urls.melograph.slice(urls.melograph.indexOf('#s='));
+      const fullUrl = window.location.origin + window.location.pathname + shareHash;
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+      } catch {}
+      const c = getPortalCopy(state.lang);
+      btnCopySession.textContent = c.copySessionCopied;
+      setTimeout(() => {
+        btnCopySession.textContent = getPortalCopy(state.lang).copySessionBtn;
+      }, 2000);
     });
   }
 

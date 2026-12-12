@@ -1,6 +1,6 @@
 {
   "schema": "sayr-core/v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "repos": {
     "oud": "../App-Oud-Visualizer",
     "melo": "../App-Sayr-Melograph",
@@ -59,6 +59,29 @@
         "oud": "js/core/themes.js",
         "fret": "js/core/themes.js"
       }
+    },
+    {
+      "id": "modalEngine",
+      "source": "core/theory/modalEngine.js",
+      "targets": {
+        "oud": "js/core/modalEngine.js",
+        "melo": "js/core/modalEngine.js"
+      }
+    },
+    {
+      "id": "securityGuard",
+      "source": "core/security/securityGuard.js",
+      "targets": {}
+    },
+    {
+      "id": "scalaKbm",
+      "source": "core/theory/scalaKbm.js",
+      "targets": {}
+    },
+    {
+      "id": "bleMidiBridge",
+      "source": "core/audio/bleMidiBridge.js",
+      "targets": {}
     }
   ]
 }

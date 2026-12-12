@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * studioRegistry.js — Registro canônico dos estúdios Sayr Audio Labs e codec de ponte #s=...
+ * studioRegistry.js — Registro canônico dos estúdios Sayr Audio Labs e codec de ponte #s=... (v1.1.0)
  */
 
 export const SAYR_PORTAL_URL = 'https://thiago-rss.github.io/sayr-audio-labs/';
@@ -32,6 +32,19 @@ export const PORTAL_ROOTS = Object.freeze([
   { q: 20, label: 'B♭' }
 ]);
 
+export const PORTAL_TEMPERAMENTS = Object.freeze([
+  { id: 'arabic_24tet', label: '24-TET (Maqam)' },
+  { id: 'turkish_53tet', label: '53-TET (Otomano)' },
+  { id: 'just_zalzal', label: 'Justo / Zalzal' },
+  { id: 'equal_12tet', label: '12-TET (Igual)' },
+  { id: 'pythagorean', label: 'Pitagórico (3/2)' },
+  { id: 'meantone_quarter', label: 'Meantone 1/4-Coma' },
+  { id: 'werckmeister_iii', label: 'Werckmeister III' },
+  { id: 'kirnberger_iii', label: 'Kirnberger III' },
+  { id: 'vallotti', label: 'Vallotti' },
+  { id: 'just_5limit', label: 'Just Intonation 5-Limit' }
+]);
+
 export const SAYR_STUDIOS = Object.freeze([
   {
     id: 'oud',
@@ -58,6 +71,14 @@ export const SAYR_STUDIOS = Object.freeze([
     capabilities: ['4–8 Cordas', 'Microtonal', 'CAGED/3NPS', 'AudioWorklet', 'Web MIDI/MPE', '.sayrpack']
   },
   {
+    id: 'microlab',
+    name: 'Sayr MicroLab',
+    repo: 'app-sayr-microlab',
+    url: 'https://thiago-rss.github.io/app-sayr-microlab/',
+    status: 'roadmap',
+    capabilities: ['Piano & Teclados', 'Temperamentos', 'Scala .scl/.kbm', 'USB & BLE MIDI', 'MPE / MTS', 'Batimentos Hz']
+  },
+  {
     id: 'iqa',
     name: "Sayr Iqa' Studio",
     repo: 'app-sayr-iqa',
@@ -74,10 +95,6 @@ function toBase64Url(str) {
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/**
- * Monta URLs #s=... propagando tema, arquitetura, idioma, Maqam/escala, tônica e A4.
- * @param {{ entityId?: string, rootQ?: number, a4Hz?: number, lang?: string, themeId?: string, archId?: string, temperamentId?: string }} [opts]
- */
 export function buildPortalStudioUrls(opts = {}) {
   const entityId = String(opts.entityId || 'rast').replace(/^maqam_/, '').trim().slice(0, 48) || 'rast';
   const rootQ = ((Math.trunc(Number(opts.rootQ) || 0) % 24) + 24) % 24;
@@ -96,10 +113,14 @@ export function buildPortalStudioUrls(opts = {}) {
   const fretHash = '#s=' + toBase64Url(JSON.stringify({
     v: 1, e: 'maqam_' + entityId, r: rootQ, a: a4Hz, l: lang, lang, th, arch
   }));
+  const microHash = '#s=' + toBase64Url(JSON.stringify({
+    v: 1, e: entityId, r: rootQ, t: temperamentId, a: a4Hz, l: lang, lang, th, arch
+  }));
 
   return {
     oud: SAYR_STUDIOS[0].url + oudHash,
     melograph: SAYR_STUDIOS[1].url + meloHash,
-    fretlab: SAYR_STUDIOS[2].url + fretHash
+    fretlab: SAYR_STUDIOS[2].url + fretHash,
+    microlab: SAYR_STUDIOS[3].url + microHash
   };
 }

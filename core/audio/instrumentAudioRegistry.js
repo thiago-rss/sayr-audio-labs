@@ -268,6 +268,31 @@ const BUILTIN_PROFILES = Object.freeze([
     bodyFormants: Object.freeze([
       Object.freeze({ freqHz: 620, q: 1.6, gainDb: 1.5 })
     ])
+  }),
+  Object.freeze({
+    id: "piano",
+    family: "percussive",
+    namePt: "Piano / Teclados (88t)",
+    nameEn: "Piano / Keyboards (88-key)",
+    rangeLabel: "A0-C8",
+    minHz: 28,
+    maxHz: 4186,
+    baseOctave: 4,
+    bassBias: "BALANCED",
+    suggestedGate: 0.008,
+    capturePreset: "ACOUSTIC_MIC",
+    hpfHz: 26,
+    lpfHz: 6400,
+    transientFilterMs: 18,
+    captureEq: Object.freeze({ lowDb: 0.5, midDb: 0.0, highDb: 0.5 }),
+    masterEq: Object.freeze({ lowDb: 0.5, midDb: 0.0, highDb: 0.5 }),
+    excitationModel: "waveguide",
+    defaultRoomMix: 0.24,
+    bodyFormants: Object.freeze([
+      Object.freeze({ freqHz: 140, q: 1.4, gainDb: 2.0 }),
+      Object.freeze({ freqHz: 460, q: 1.5, gainDb: 1.2 }),
+      Object.freeze({ freqHz: 1850, q: 1.2, gainDb: 0.8 })
+    ])
   })
 ]);
 
