@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import os from 'node:os';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const HUB = path.resolve(__dirname, '..');
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml'
+};
+
+function findChrome() {
+  for (const p of [
+    process.env.CHROME_PATH,
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/Applications/Chromium.app/Contents/MacOS/Chromium',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium'
+  ].filter(Boolean)) {
+    if (fs.existsSync(p)) return p;
+  }
+  throw new Error('Chrome/Chromium não encontrado');
+}
+
+function startServer() {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      const cleanUrl = (req.url || '/').split('?')[0];
+      const rel = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
+      const full = path.resolve(HUB, rel);
+      if (!full.startsWith(HUB) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+        res.writeHead(404);
+        res.end('Not found');
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': MIME[path.extname(full)] || 'application/octet-stream' });
+      fs.createReadStream(full).pipe(res);
+    });
+    server.listen(0, '127.0.0.1', () => {
+      const addr = server.address();
+      resolve({ server, port: typeof addr === 'object' && addr ? addr.port : 0 });
+    });
+  });
+}
+
+async function waitForDebugger(port) {
+  for (let i = 0; i < 60; i += 1) {
+    try {
+      const r = await fetch(`http://127.0.0.1:${port}/json/list`);
+      const list = await r.json();
+      const page = list.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
+      if (page) return page.webSocketDebuggerUrl;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  throw new Error('Timeout esperando Chrome DevTools');
+}
+
+function connectCdp(wsUrl) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(wsUrl);
+    let seq = 0;
+    const pending = new Map();
+    const errors = [];
+    ws.addEventListener('open', () => {
+      const send = (method, params = {}) =>
+        new Promise((res, rej) => {
+          const id = ++seq;
+          pending.set(id, { res, rej });
+          ws.send(JSON.stringify({ id, method, params }));
+        });
+      resolve({ ws, send, errors });
+    });
+    ws.addEventListener('message', (ev) => {
+      const msg = JSON.parse(String(ev.data));
+      if (msg.id && pending.has(msg.id)) {
+        const { res, rej } = pending.get(msg.id);
+        pending.delete(msg.id);
+        if (msg.error) rej(new Error(msg.error.message));
+        else res(msg.result);
+      } else if (msg.method === 'Runtime.exceptionThrown') {
+        errors.push(msg.params?.exceptionDetails?.text || 'Runtime exception');
+      }
+    });
+    ws.addEventListener('error', reject);
+  });
+}
+
+const { server, port } = await startServer();
+const dbgPort = 9222 + Math.floor(Math.random() * 500);
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sayr-portal-e2e-'));
+const chrome = spawn(findChrome(), [
+  '--headless=new',
+  '--no-sandbox',
+  '--disable-gpu',
+  `--remote-debugging-port=${dbgPort}`,
+  `--user-data-dir=${userDataDir}`,
+  'about:blank'
+], { stdio: 'ignore' });
+
+try {
+  const wsUrl = await waitForDebugger(dbgPort);
+  const { ws, send, errors } = await connectCdp(wsUrl);
+  await send('Page.enable');
+  await send('Runtime.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 840, deviceScaleFactor: 1, mobile: false });
+  await send('Page.navigate', { url: `http://127.0.0.1:${port}/` });
+  await new Promise((r) => setTimeout(r, 900));
+
+  const evalJs = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.text);
+    return r.result.value;
+  };
+
+  const snap = await evalJs(`(() => {
+    const themes = document.querySelectorAll('#portal-theme-grid .portal-swatch').length;
+    const archs = document.querySelectorAll('#portal-arch-row .portal-chip').length;
+    const langs = document.querySelectorAll('#portal-lang-row .portal-chip').length;
+    const studios = document.querySelectorAll('#portal-studios-grid .portal-studio-card').length;
+    const oudHref = document.getElementById('studio-link-oud')?.href || '';
+    const meloHref = document.getElementById('studio-link-melograph')?.href || '';
+    const fretHref = document.getElementById('studio-link-fretlab')?.href || '';
+    return { themes, archs, langs, studios, oudHref, meloHref, fretHref };
+  })()`);
+
+  assert.equal(snap.themes, 16, 'Deve renderizar 16 temas');
+  assert.equal(snap.archs, 4, 'Deve renderizar 4 arquiteturas');
+  assert.equal(snap.langs, 6, 'Deve renderizar 6 idiomas');
+  assert.equal(snap.studios, 4, 'Deve renderizar 4 cards de estúdios');
+  assert.ok(snap.oudHref.includes('#s=') && snap.meloHref.includes('#s=') && snap.fretHref.includes('#s='));
+  console.log('  ✓ Desktop 1366×840: 16 temas × 4 arquiteturas × 6 idiomas × 3 links #s=... ativos');
+
+  // Trocar para Árabe RTL + Tema claro fez_ivory + Arquitetura editorial
+  const rtlCheck = await evalJs(`(() => {
+    document.querySelector('[data-lang="ar"]')?.click();
+    document.querySelector('[data-theme-id="fez_ivory"]')?.click();
+    document.querySelector('[data-arch="editorial"]')?.click();
+    return {
+      dir: document.documentElement.dir,
+      shape: document.documentElement.dataset.shape,
+      mode: document.documentElement.dataset.portalMode,
+      oudHref: document.getElementById('studio-link-oud')?.href || ''
+    };
+  })()`);
+  assert.equal(rtlCheck.dir, 'rtl');
+  assert.equal(rtlCheck.shape, 'editorial');
+  assert.equal(rtlCheck.mode, 'light');
+  console.log('  ✓ Árabe RTL + tema claro (fez_ivory) + arquitetura editorial sincronizados');
+
+  // Mobile 390×844 sem overflow horizontal
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await new Promise((r) => setTimeout(r, 300));
+  const overflow = await evalJs(`document.documentElement.scrollWidth - window.innerWidth`);
+  assert.ok(overflow <= 2, `Overflow horizontal no mobile: ${overflow}px`);
+  assert.equal(errors.length, 0, `Exceções de runtime no Portal: ${errors.join('; ')}`);
+  console.log('  ✓ Mobile 390×844 sem overflow horizontal e 0 exceções de runtime');
+
+  ws.close();
+  console.log('\n✅ Smoke E2E do Portal Sayr Audio Labs aprovado 100%!');
+} finally {
+  chrome.kill('SIGKILL');
+  server.close();
+  fs.rmSync(userDataDir, { recursive: true, force: true });
+}

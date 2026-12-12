@@ -1,0 +1,64 @@
+{
+  "schema": "sayr-core/v1",
+  "version": "1.0.0",
+  "repos": {
+    "oud": "../App-Oud-Visualizer",
+    "melo": "../App-Sayr-Melograph",
+    "fret": "../app-sayr-fretlab"
+  },
+  "modules": [
+    {
+      "id": "yinPitchWorklet",
+      "source": "core/audio/worklets/yinPitchWorklet.js",
+      "targets": {
+        "oud": "js/audio/worklets/yinPitchWorklet.js",
+        "melo": "js/audio/worklets/yinPitchWorklet.js",
+        "fret": "js/audio/worklets/yinPitchWorklet.js"
+      }
+    },
+    {
+      "id": "workletPitchBridge",
+      "source": "core/audio/workletPitchBridge.js",
+      "targets": {
+        "oud": "js/audio/workletPitchBridge.js",
+        "melo": "js/audio/workletPitchBridge.js",
+        "fret": "js/audio/workletPitchBridge.js"
+      }
+    },
+    {
+      "id": "midiMpeBridge",
+      "source": "core/audio/midiMpeBridge.js",
+      "targets": {
+        "oud": "js/audio/midiMpeBridge.js",
+        "melo": "js/audio/midiMpeBridge.js",
+        "fret": "js/audio/midiMpeBridge.js"
+      }
+    },
+    {
+      "id": "audioSignalChain",
+      "source": "core/audio/audioSignalChain.js",
+      "targets": {
+        "oud": "js/audio/audioSignalChain.js",
+        "melo": "js/audio/audioSignalChain.js",
+        "fret": "js/audio/audioSignalChain.js"
+      }
+    },
+    {
+      "id": "instrumentAudioRegistry",
+      "source": "core/audio/instrumentAudioRegistry.js",
+      "targets": {
+        "oud": "js/audio/instrumentAudioRegistry.js",
+        "melo": "js/audio/instrumentAudioRegistry.js",
+        "fret": "js/audio/instrumentAudioRegistry.js"
+      }
+    },
+    {
+      "id": "themes",
+      "source": "core/themes/themes.js",
+      "targets": {
+        "oud": "js/core/themes.js",
+        "fret": "js/core/themes.js"
+      }
+    }
+  ]
+}

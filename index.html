@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt" dir="ltr" data-shape="fluid">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta name="theme-color" content="#12100d" />
+  <title>Sayr Audio Labs — Microtonal Studio Suite</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./portal/styles/portal.css" />
+</head>
+<body>
+  <main class="portal-shell">
+    <header class="portal-header">
+      <div class="portal-brand">
+        <div id="brand-medallion-slot"></div>
+        <div>
+          <span id="portal-kicker" class="portal-kicker">ECOSSISTEMA MICROTONAL · 24-TET / 53-TET / SCALA</span>
+          <h1 id="portal-title" class="portal-title">Sayr Audio Labs</h1>
+          <p id="portal-subtitle" class="portal-subtitle"></p>
+        </div>
+      </div>
+      <div class="portal-lang-block">
+        <span id="lbl-lang" class="portal-label">Idioma</span>
+        <div id="portal-lang-row" class="portal-chip-row" role="group" aria-label="Language"></div>
+      </div>
+    </header>
+
+    <section class="portal-panel" aria-labelledby="session-heading">
+      <div>
+        <h2 id="session-heading">Sessão Sincronizada (#s=...)</h2>
+        <p id="session-hint" class="portal-muted"></p>
+      </div>
+      <div class="portal-controls-grid" dir="ltr">
+        <label class="portal-field">
+          <span id="lbl-maqam" class="portal-label">Maqam / Escala</span>
+          <select id="sel-maqam" class="portal-select"></select>
+        </label>
+        <label class="portal-field">
+          <span id="lbl-root" class="portal-label">Tônica (Qarar)</span>
+          <select id="sel-root" class="portal-select"></select>
+        </label>
+        <label class="portal-field">
+          <span id="lbl-a4" class="portal-label">Referência A4</span>
+          <select id="sel-a4" class="portal-select"></select>
+        </label>
+        <label class="portal-field">
+          <span id="lbl-temp" class="portal-label">Temperamento</span>
+          <select id="sel-temp" class="portal-select"></select>
+        </label>
+      </div>
+      <div class="portal-field">
+        <span id="lbl-arch" class="portal-label">Arquitetura Visual</span>
+        <div id="portal-arch-row" class="portal-chip-row" role="group" aria-label="Visual Architecture"></div>
+      </div>
+      <div class="portal-field">
+        <span id="lbl-theme" class="portal-label">Tema (16 paletas WCAG)</span>
+        <div id="portal-theme-grid" class="portal-theme-grid" role="group" aria-label="Theme Palette"></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="studios-heading">
+      <h2 id="studios-heading">Estúdios da Suíte</h2>
+      <div id="portal-studios-grid" class="portal-studios-grid"></div>
+    </section>
+
+    <section class="portal-panel" aria-labelledby="pack-heading">
+      <div>
+        <h2 id="pack-heading">Inspetor &amp; Roteador .sayrpack</h2>
+        <p id="pack-hint" class="portal-muted"></p>
+      </div>
+      <div class="portal-pack-bar">
+        <label class="portal-btn is-primary">
+          <span id="pack-btn-label">Selecionar arquivo .sayrpack</span>
+          <input type="file" id="inp-portal-pack" accept=".sayrpack,.oudpack,.json" hidden />
+        </label>
+      </div>
+      <div id="pack-result"></div>
+    </section>
+
+    <footer class="portal-footer">
+      <span id="portal-footer-note">Sayr Audio Labs</span>
+    </footer>
+  </main>
+
+  <script type="module" src="./portal/js/portal.js"></script>
+</body>
+</html>

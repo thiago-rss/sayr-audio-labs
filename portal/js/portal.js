@@ -1,0 +1,468 @@
+// @ts-check
+/**
+ * portal.js — Controlador do Portal Vitrine Sayr Audio Labs (100% DOM API, 16 Temas × 4 Arquiteturas × 6 Idiomas)
+ */
+import {
+  THEMES,
+  ARCHITECTURES,
+  applyStudioThemeToDom,
+  loadSavedThemePalette,
+  saveThemePalette,
+  normalizeShapeId
+} from '../../core/themes/themes.js';
+import {
+  SAYR_STUDIOS,
+  PORTAL_MAQAMAT,
+  PORTAL_ROOTS,
+  VALID_LANG_IDS,
+  buildPortalStudioUrls
+} from '../../core/hub/studioRegistry.js';
+import { getPortalCopy } from './portalI18n.js';
+import { inspectSayrpackForPortal } from './packRouter.js';
+
+const STORAGE_LANG = 'sayr_portal_lang_v1';
+const STORAGE_ARCH = 'sayr_portal_arch_v1';
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const state = {
+  lang: 'pt',
+  themeId: 'damascus_oud',
+  archId: 'fluid',
+  entityId: 'rast',
+  rootQ: 0,
+  a4Hz: 440,
+  temperamentId: 'arabic_24tet',
+  /** @type {any} */
+  inspectedPack: null,
+  packError: false
+};
+
+function safeReadStorage(key, fallback) {
+  try {
+    return localStorage.getItem(key) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeWriteStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {}
+}
+
+function mkEl(tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+function createSayrMedallionSvg(accent) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 48 48');
+  svg.setAttribute('width', '40');
+  svg.setAttribute('height', '40');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.classList.add('portal-medallion');
+
+  const outer = document.createElementNS(SVG_NS, 'polygon');
+  outer.setAttribute('points', '24,3 38.8,9.2 45,24 38.8,38.8 24,45 9.2,38.8 3,24 9.2,9.2');
+  outer.setAttribute('fill', 'none');
+  outer.setAttribute('stroke', accent || 'currentColor');
+  outer.setAttribute('stroke-width', '2.2');
+
+  const inner = document.createElementNS(SVG_NS, 'circle');
+  inner.setAttribute('cx', '24');
+  inner.setAttribute('cy', '24');
+  inner.setAttribute('r', '10');
+  inner.setAttribute('fill', 'none');
+  inner.setAttribute('stroke', accent || 'currentColor');
+  inner.setAttribute('stroke-width', '1.8');
+
+  const wave = document.createElementNS(SVG_NS, 'path');
+  wave.setAttribute('d', 'M14 24 Q19 16 24 24 T34 24');
+  wave.setAttribute('fill', 'none');
+  wave.setAttribute('stroke', accent || 'currentColor');
+  wave.setAttribute('stroke-width', '2.2');
+  wave.setAttribute('stroke-linecap', 'round');
+
+  svg.append(outer, inner, wave);
+  return svg;
+}
+
+function syncPortalCssVars(themeObj) {
+  const root = document.documentElement;
+  const cs = getComputedStyle(root);
+  const pick = (...names) => {
+    for (const n of names) {
+      const v = cs.getPropertyValue(n).trim();
+      if (v) return v;
+    }
+    return '';
+  };
+  const isLight = themeObj?.mode === 'light' || themeObj?.isLight === true;
+  const bg = pick('--bg-app', '--bg-deep', '--bg-primary', '--bg-canvas') || (isLight ? '#f4efe6' : '#12100d');
+  const surface = pick('--bg-panel', '--bg-card', '--bg-surface', '--surface-elevated') || (isLight ? '#fcf9f2' : '#1b1713');
+  const text = pick('--text-main', '--text-primary', '--fg-main') || (isLight ? '#1f1a14' : '#f3ebe0');
+  const muted = pick('--text-secondary', '--text-muted', '--fg-muted') || (isLight ? '#574c3e' : '#b7aa97');
+  const accent = pick('--accent-gold', '--accent-primary', '--accent') || (themeObj?.swatch?.[1] || '#d4a654');
+  const border = pick('--border-subtle', '--border-color', '--line-subtle') || (isLight ? 'rgba(31,26,20,0.16)' : 'rgba(243,235,224,0.16)');
+
+  root.style.setProperty('--portal-bg', bg);
+  root.style.setProperty('--portal-surface', surface);
+  root.style.setProperty('--portal-text', text);
+  root.style.setProperty('--portal-muted', muted);
+  root.style.setProperty('--portal-accent', accent);
+  root.style.setProperty('--portal-border', border);
+  root.dataset.portalMode = isLight ? 'light' : 'dark';
+}
+
+function applyVisualState() {
+  const applied = applyStudioThemeToDom(state.themeId, state.archId);
+  state.archId = normalizeShapeId(state.archId);
+  document.documentElement.dataset.shape = state.archId;
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  syncPortalCssVars(applied);
+  saveThemePalette(state.themeId);
+  safeWriteStorage(STORAGE_ARCH, state.archId);
+  safeWriteStorage(STORAGE_LANG, state.lang);
+}
+
+function updateStudioLinks() {
+  const urls = buildPortalStudioUrls({
+    entityId: state.entityId,
+    rootQ: state.rootQ,
+    a4Hz: state.a4Hz,
+    lang: state.lang,
+    themeId: state.themeId,
+    archId: state.archId,
+    temperamentId: state.temperamentId
+  });
+  for (const [id, url] of Object.entries(urls)) {
+    const link = document.getElementById('studio-link-' + id);
+    if (link instanceof HTMLAnchorElement) {
+      link.href = url;
+    }
+  }
+  return urls;
+}
+
+function renderPackResult() {
+  const box = document.getElementById('pack-result');
+  if (!box) return;
+  const c = getPortalCopy(state.lang);
+
+  if (state.packError) {
+    box.replaceChildren(mkEl('p', 'portal-pack-warn', c.packInvalid));
+    return;
+  }
+  if (!state.inspectedPack) {
+    box.replaceChildren(mkEl('p', 'portal-muted', c.packEmpty));
+    return;
+  }
+
+  const p = state.inspectedPack;
+  const kindLabel = p.kind === 'teacher-assignment'
+    ? c.packKindAssignment
+    : p.kind === 'student-report'
+      ? c.packKindReport
+      : c.packKindSession;
+
+  const wrap = mkEl('div', 'portal-pack-summary');
+  const head = mkEl('div', 'portal-pack-head');
+  head.append(
+    mkEl('span', 'portal-badge', kindLabel),
+    mkEl('strong', '', p.title)
+  );
+  if (p.author) head.append(mkEl('span', 'portal-muted', '· ' + p.author));
+  if (p.scorePct !== null) head.append(mkEl('code', 'portal-code', p.scorePct + '% (' + p.stepsSummary + ')'));
+  wrap.append(head);
+
+  if (p.notes) {
+    wrap.append(mkEl('p', 'portal-pack-notes', p.notes));
+  }
+
+  const urls = buildPortalStudioUrls({
+    entityId: p.context.entityId,
+    rootQ: p.context.rootQ,
+    a4Hz: p.context.a4Hz,
+    lang: state.lang,
+    themeId: state.themeId,
+    archId: state.archId,
+    temperamentId: state.temperamentId
+  });
+
+  const actions = mkEl('div', 'portal-pack-actions');
+  actions.append(mkEl('span', 'portal-muted', c.packOpenIn + ':'));
+  for (const studio of SAYR_STUDIOS.filter((s) => s.status === 'live')) {
+    const a = document.createElement('a');
+    a.className = 'portal-btn' + (studio.id === p.recommendedStudio ? ' is-primary' : '');
+    a.href = urls[studio.id];
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = studio.name;
+    actions.append(a);
+  }
+  wrap.append(actions);
+  box.replaceChildren(wrap);
+}
+
+function renderAll() {
+  applyVisualState();
+  const c = getPortalCopy(state.lang);
+  const urls = buildPortalStudioUrls({
+    entityId: state.entityId,
+    rootQ: state.rootQ,
+    a4Hz: state.a4Hz,
+    lang: state.lang,
+    themeId: state.themeId,
+    archId: state.archId,
+    temperamentId: state.temperamentId
+  });
+
+  // Cabeçalho & Marca
+  const brandSlot = document.getElementById('brand-medallion-slot');
+  if (brandSlot) {
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--portal-accent').trim();
+    brandSlot.replaceChildren(createSayrMedallionSvg(accent));
+  }
+
+  const setText = (id, txt) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  };
+  setText('portal-kicker', c.kicker);
+  setText('portal-title', c.title);
+  setText('portal-subtitle', c.subtitle);
+  setText('session-heading', c.sessionHeading);
+  setText('session-hint', c.sessionHint);
+  setText('lbl-maqam', c.lblMaqam);
+  setText('lbl-root', c.lblRoot);
+  setText('lbl-a4', c.lblA4);
+  setText('lbl-temp', c.lblTemp);
+  setText('lbl-theme', c.lblTheme);
+  setText('lbl-arch', c.lblArch);
+  setText('lbl-lang', c.lblLang);
+  setText('studios-heading', c.studiosHeading);
+  setText('pack-heading', c.packHeading);
+  setText('pack-hint', c.packHint);
+  setText('pack-btn-label', c.packBtn);
+  setText('portal-footer-note', c.footerNote);
+
+  // Pílulas de Idioma
+  const langRow = document.getElementById('portal-lang-row');
+  if (langRow) {
+    const frag = document.createDocumentFragment();
+    VALID_LANG_IDS.forEach((lg) => {
+      const btn = mkEl('button', 'portal-chip' + (lg === state.lang ? ' is-active' : ''), lg.toUpperCase());
+      btn.type = 'button';
+      btn.dataset.lang = lg;
+      btn.setAttribute('aria-pressed', String(lg === state.lang));
+      btn.addEventListener('click', () => {
+        state.lang = lg;
+        renderAll();
+      });
+      frag.append(btn);
+    });
+    langRow.replaceChildren(frag);
+  }
+
+  // Pílulas de Arquitetura
+  const archRow = document.getElementById('portal-arch-row');
+  if (archRow) {
+    const frag = document.createDocumentFragment();
+    ARCHITECTURES.forEach((a) => {
+      const lbl = state.lang === 'pt' ? a.labelPt : a.labelEn;
+      const btn = mkEl('button', 'portal-chip' + (a.id === state.archId ? ' is-active' : ''), lbl);
+      btn.type = 'button';
+      btn.dataset.arch = a.id;
+      btn.setAttribute('aria-pressed', String(a.id === state.archId));
+      btn.addEventListener('click', () => {
+        state.archId = a.id;
+        renderAll();
+      });
+      frag.append(btn);
+    });
+    archRow.replaceChildren(frag);
+  }
+
+  // Galeria dos 16 temas
+  const themeGrid = document.getElementById('portal-theme-grid');
+  if (themeGrid) {
+    const frag = document.createDocumentFragment();
+    THEMES.forEach((t) => {
+      const btn = mkEl('button', 'portal-swatch' + (t.id === state.themeId ? ' is-active' : ''));
+      btn.type = 'button';
+      btn.dataset.themeId = t.id;
+      btn.title = t.name || t.labelPt || t.id;
+      btn.setAttribute('aria-pressed', String(t.id === state.themeId));
+      const dot = mkEl('span', 'portal-swatch-dot');
+      const sw = Array.isArray(t.swatch) ? t.swatch : [];
+      if (sw[0]) dot.style.background = sw[0];
+      if (sw[1]) dot.style.borderColor = sw[1];
+      const lbl = mkEl('span', 'portal-swatch-name', t.labelPt || t.name || t.id);
+      btn.append(dot, lbl);
+      btn.addEventListener('click', () => {
+        state.themeId = t.id;
+        renderAll();
+      });
+      frag.append(btn);
+    });
+    themeGrid.replaceChildren(frag);
+  }
+
+  // Cards dos Estúdios
+  const studioGrid = document.getElementById('portal-studios-grid');
+  if (studioGrid) {
+    const descMap = {
+      oud: c.oudDesc,
+      melograph: c.meloDesc,
+      fretlab: c.fretDesc,
+      iqa: c.iqaDesc
+    };
+    const frag = document.createDocumentFragment();
+    SAYR_STUDIOS.forEach((st) => {
+      const card = mkEl('article', 'portal-studio-card' + (st.status === 'roadmap' ? ' is-roadmap' : ''));
+      const top = mkEl('div', 'portal-card-top');
+      top.append(
+        mkEl('h3', '', st.name),
+        mkEl('span', 'portal-badge' + (st.status === 'live' ? ' is-live' : ''), st.status === 'live' ? c.liveBadge : c.roadmapBadge)
+      );
+      const desc = mkEl('p', 'portal-card-desc', descMap[st.id] || '');
+      const caps = mkEl('div', 'portal-caps');
+      st.capabilities.forEach((cap) => caps.append(mkEl('span', 'portal-cap-pill', cap)));
+
+      const foot = mkEl('div', 'portal-card-foot');
+      if (st.status === 'live') {
+        const a = document.createElement('a');
+        a.id = 'studio-link-' + st.id;
+        a.className = 'portal-btn is-primary';
+        a.href = urls[st.id];
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = c.openStudio;
+        foot.append(a);
+      } else {
+        const span = mkEl('span', 'portal-muted', c.roadmapBadge);
+        foot.append(span);
+      }
+
+      card.append(top, desc, caps, foot);
+      frag.append(card);
+    });
+    studioGrid.replaceChildren(frag);
+  }
+
+  renderPackResult();
+}
+
+function hydrateSelectors() {
+  const selMaqam = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-maqam'));
+  if (selMaqam) {
+    PORTAL_MAQAMAT.forEach((m) => {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = m.label;
+      selMaqam.append(opt);
+    });
+    selMaqam.value = state.entityId;
+    selMaqam.addEventListener('change', () => {
+      state.entityId = selMaqam.value;
+      const found = PORTAL_MAQAMAT.find((m) => m.id === state.entityId);
+      if (found) {
+        state.rootQ = found.rootQ;
+        const selRoot = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-root'));
+        if (selRoot) selRoot.value = String(state.rootQ);
+      }
+      updateStudioLinks();
+    });
+  }
+
+  const selRoot = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-root'));
+  if (selRoot) {
+    PORTAL_ROOTS.forEach((r) => {
+      const opt = document.createElement('option');
+      opt.value = String(r.q);
+      opt.textContent = r.label;
+      selRoot.append(opt);
+    });
+    selRoot.value = String(state.rootQ);
+    selRoot.addEventListener('change', () => {
+      state.rootQ = Number(selRoot.value) || 0;
+      updateStudioLinks();
+    });
+  }
+
+  const selA4 = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-a4'));
+  if (selA4) {
+    [415, 432, 440, 442].forEach((hz) => {
+      const opt = document.createElement('option');
+      opt.value = String(hz);
+      opt.textContent = hz + ' Hz';
+      selA4.append(opt);
+    });
+    selA4.value = String(state.a4Hz);
+    selA4.addEventListener('change', () => {
+      state.a4Hz = Number(selA4.value) || 440;
+      updateStudioLinks();
+    });
+  }
+
+  const selTemp = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-temp'));
+  if (selTemp) {
+    [
+      ['arabic_24tet', '24-TET'],
+      ['turkish_53tet', '53-TET (Otomano)'],
+      ['just_zalzal', 'Justo / Zalzal']
+    ].forEach(([val, lbl]) => {
+      const opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = lbl;
+      selTemp.append(opt);
+    });
+    selTemp.value = state.temperamentId;
+    selTemp.addEventListener('change', () => {
+      state.temperamentId = selTemp.value;
+      updateStudioLinks();
+    });
+  }
+
+  const inpPack = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-portal-pack'));
+  if (inpPack) {
+    inpPack.addEventListener('change', async () => {
+      const file = inpPack.files?.[0];
+      inpPack.value = '';
+      if (!file) return;
+      const text = await file.text();
+      const res = inspectSayrpackForPortal(text);
+      if (!res.ok) {
+        state.inspectedPack = null;
+        state.packError = true;
+      } else {
+        state.inspectedPack = res;
+        state.packError = false;
+      }
+      renderPackResult();
+    });
+  }
+}
+
+function initPortal() {
+  state.themeId = loadSavedThemePalette('dark') || 'damascus_oud';
+  const savedLang = safeReadStorage(STORAGE_LANG, 'pt');
+  state.lang = VALID_LANG_IDS.includes(savedLang) ? savedLang : 'pt';
+  state.archId = normalizeShapeId(safeReadStorage(STORAGE_ARCH, 'fluid'));
+
+  hydrateSelectors();
+  renderAll();
+
+  if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}
+
+if (typeof document !== 'undefined') {
+  initPortal();
+}
