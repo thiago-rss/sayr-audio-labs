@@ -76,7 +76,7 @@ export const SAYR_STUDIOS = Object.freeze([
   {
     id: 'microlab',
     name: 'Sayr MicroLab',
-    version: '1.10.1',
+    version: '2.0.0',
     repo: 'app-sayr-microlab',
     url: 'https://thiago-rss.github.io/app-sayr-microlab/',
     status: 'live',

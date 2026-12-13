@@ -1,6 +1,6 @@
 {
   "name": "sayr-audio-labs",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "description": "Sayr Audio Labs — Núcleo compartilhado (sayr-core), sincronizador SSOT e Portal Vitrine da suíte",

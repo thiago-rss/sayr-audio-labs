@@ -13,7 +13,7 @@
 | **Oud Visualizer** | `v5.13.0` | `thiago-rss/app-oud-visualizer` | https://thiago-rss.github.io/app-oud-visualizer/ |
 | **Sayr Melograph** | `v3.3.0` | `thiago-rss/app-sayr-melograph` | https://thiago-rss.github.io/app-sayr-melograph/ |
 | **Sayr FretLab** | `v11.2.0` | `thiago-rss/app-sayr-fretlab` | https://thiago-rss.github.io/app-sayr-fretlab/ |
-| **Sayr MicroLab** | `v1.10.1` | `thiago-rss/app-sayr-microlab` | https://thiago-rss.github.io/app-sayr-microlab/ |
+| **Sayr MicroLab** | `v2.0.0` | `thiago-rss/app-sayr-microlab` | https://thiago-rss.github.io/app-sayr-microlab/ |
 
 ---
 
