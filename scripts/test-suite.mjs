@@ -20,6 +20,9 @@ for (const mod of manifest.modules) {
 execFileSync(process.execPath, ['--check', path.join(HUB_DIR, 'core/hub/studioRegistry.js')], { stdio: 'inherit' });
 console.log('  ✓ core/hub/studioRegistry.js');
 
+console.log('\n=== 2a. Malha de Interoperabilidade 4x4 + Portal (#s=...) ===');
+execFileSync(process.execPath, [path.join(HUB_DIR, 'scripts/check-mesh-4x4.mjs')], { stdio: 'inherit' });
+
 console.log('\n=== 2b. Portal Vitrine (check-portal + smoke-portal) ===');
 execFileSync(process.execPath, [path.join(HUB_DIR, 'scripts/check-portal.mjs')], { stdio: 'inherit' });
 if (!process.argv.includes('--fast')) {
