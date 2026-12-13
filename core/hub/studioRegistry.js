@@ -75,16 +75,8 @@ export const SAYR_STUDIOS = Object.freeze([
     name: 'Sayr MicroLab',
     repo: 'app-sayr-microlab',
     url: 'https://thiago-rss.github.io/app-sayr-microlab/',
-    status: 'roadmap',
-    capabilities: ['Piano & Teclados', 'Temperamentos', 'Scala .scl/.kbm', 'USB & BLE MIDI', 'MPE / MTS', 'Batimentos Hz']
-  },
-  {
-    id: 'iqa',
-    name: "Sayr Iqa' Studio",
-    repo: 'app-sayr-iqa',
-    url: '',
-    status: 'roadmap',
-    capabilities: ['Roda Rítmica 360°', 'Zakhrafa', 'Taqsim Companion', 'Onset Mic']
+    status: 'live',
+    capabilities: ['12/24/32-TET & Iso', 'Temperamentos', 'Scala .scl/.kbm', 'USB & BLE MIDI', 'MPE / MTS', '.sayrpack']
   }
 ]);
 

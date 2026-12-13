@@ -131,15 +131,18 @@ try {
     const oudHref = document.getElementById('studio-link-oud')?.href || '';
     const meloHref = document.getElementById('studio-link-melograph')?.href || '';
     const fretHref = document.getElementById('studio-link-fretlab')?.href || '';
-    return { themes, archs, langs, studios, oudHref, meloHref, fretHref };
+    const microHref = document.getElementById('studio-link-microlab')?.href || '';
+    const gridText = document.getElementById('portal-studios-grid')?.textContent || '';
+    return { themes, archs, langs, studios, oudHref, meloHref, fretHref, microHref, gridText };
   })()`);
 
   assert.equal(snap.themes, 16, 'Deve renderizar 16 temas');
   assert.equal(snap.archs, 4, 'Deve renderizar 4 arquiteturas');
   assert.equal(snap.langs, 6, 'Deve renderizar 6 idiomas');
-  assert.equal(snap.studios, 5, 'Deve renderizar 5 cards de estúdios (3 ativos + MicroLab + Iqa)');
-  assert.ok(snap.oudHref.includes('#s=') && snap.meloHref.includes('#s=') && snap.fretHref.includes('#s='));
-  console.log('  ✓ Desktop 1366×840: 16 temas × 4 arquiteturas × 6 idiomas × 3 links #s=... ativos');
+  assert.equal(snap.studios, 4, 'Deve renderizar 4 cards de estúdios ativos (Oud, Melograph, FretLab, MicroLab)');
+  assert.ok(snap.oudHref.includes('#s=') && snap.meloHref.includes('#s=') && snap.fretHref.includes('#s=') && snap.microHref.includes('#s='));
+  assert.ok(!snap.gridText.includes("Iqa' Studio") && !snap.gridText.includes('Sayr Iqa'), 'Portal não deve anunciar Sayr Iqa Studio');
+  console.log('  ✓ Desktop 1366×840: 16 temas × 4 arquiteturas × 6 idiomas × 4 estúdios ativos (#s=...)');
 
   // Trocar para Árabe RTL + Tema claro fez_ivory + Arquitetura editorial
   const rtlCheck = await evalJs(`(() => {

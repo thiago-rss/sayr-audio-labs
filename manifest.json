@@ -1,7 +1,7 @@
 {
   "name": "Sayr Audio Labs",
   "short_name": "Sayr Hub",
-  "description": "Microtonal Web Studio Suite (Oud Visualizer, Sayr Melograph, Sayr FretLab)",
+  "description": "Microtonal Web Studio Suite (Oud Visualizer, Sayr Melograph, Sayr FretLab, Sayr MicroLab)",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#12100d",

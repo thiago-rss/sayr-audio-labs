@@ -322,8 +322,7 @@ function renderAll() {
       oud: c.oudDesc,
       melograph: c.meloDesc,
       fretlab: c.fretDesc,
-      microlab: c.microDesc,
-      iqa: c.iqaDesc
+      microlab: c.microDesc
     };
     const frag = document.createDocumentFragment();
     SAYR_STUDIOS.forEach((st) => {
