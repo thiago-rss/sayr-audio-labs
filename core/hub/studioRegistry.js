@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * studioRegistry.js — Registro canônico dos estúdios Sayr Audio Labs e codec de ponte #s=... (v1.1.0)
+ * studioRegistry.js — Registro canônico dos estúdios Sayr Audio Labs e codec de ponte #s=... (v1.2.0)
  */
 
 export const SAYR_PORTAL_URL = 'https://thiago-rss.github.io/sayr-audio-labs/';
@@ -49,22 +49,25 @@ export const SAYR_STUDIOS = Object.freeze([
   {
     id: 'oud',
     name: 'Oud Visualizer',
+    version: '5.13.0',
     repo: 'App-Oud-Visualizer',
     url: 'https://thiago-rss.github.io/app-oud-visualizer/',
     status: 'live',
-    capabilities: ['24-TET', '53-TET', 'Karplus-Strong', 'AudioWorklet', 'Web MIDI/MPE', '.sayrpack']
+    capabilities: ['24-TET / 53-TET', 'Karplus-Strong', 'AudioWorklet', 'Web MIDI/MPE', 'Pedal BT/MIDI', '.sayrpack']
   },
   {
     id: 'melograph',
     name: 'Sayr Melograph',
+    version: '3.3.0',
     repo: 'App-Sayr-Melograph',
     url: 'https://thiago-rss.github.io/app-sayr-melograph/',
     status: 'live',
-    capabilities: ['24-TET', '53-TET', 'Scala .scl', 'Astrolábio 360°', 'AudioWorklet', 'Web MIDI/MPE', '.sayrpack']
+    capabilities: ['24-TET / 53-TET', 'Scala .scl', 'Astrolábio 360°', 'AudioWorklet', 'Take Lab', '.sayrpack']
   },
   {
     id: 'fretlab',
     name: 'Sayr FretLab',
+    version: '11.2.0',
     repo: 'app-sayr-fretlab',
     url: 'https://thiago-rss.github.io/app-sayr-fretlab/',
     status: 'live',
@@ -73,10 +76,11 @@ export const SAYR_STUDIOS = Object.freeze([
   {
     id: 'microlab',
     name: 'Sayr MicroLab',
+    version: '1.10.0',
     repo: 'app-sayr-microlab',
     url: 'https://thiago-rss.github.io/app-sayr-microlab/',
     status: 'live',
-    capabilities: ['12/24/32-TET & Iso', 'Temperamentos', 'Scala .scl/.kbm', 'USB & BLE MIDI', 'MPE / MTS', '.sayrpack']
+    capabilities: ['8 Teclados SVG', 'Comparador 53-TET', 'Scala .scl/.kbm', 'SRS & Rastro 4 Nós', 'Pedal MIDI/BT & Zen', 'USB/BLE MIDI + MPE']
   }
 ]);
 
@@ -115,4 +119,56 @@ export function buildPortalStudioUrls(opts = {}) {
     fretlab: SAYR_STUDIOS[2].url + fretHash,
     microlab: SAYR_STUDIOS[3].url + microHash
   };
+}
+
+function fromBase64Url(b64u) {
+  const padded = String(b64u || '').replace(/-/g, '+').replace(/_/g, '/');
+  const padLen = (4 - (padded.length % 4)) % 4;
+  const bin = atob(padded + '='.repeat(padLen));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+/**
+ * Decodifica e sanitiza um hash #s=... aberto diretamente no Portal.
+ * @param {string} hashStr
+ */
+export function parsePortalSessionHash(hashStr) {
+  const raw = String(hashStr || '').trim();
+  const idx = raw.indexOf('#s=');
+  if (idx < 0) return null;
+  const token = raw.slice(idx + 3).split('&')[0].trim();
+  if (!token || token.length > 2048) return null;
+  try {
+    const parsed = JSON.parse(fromBase64Url(token));
+    if (!parsed || typeof parsed !== 'object' || Object.prototype.hasOwnProperty.call(parsed, '__proto__')) {
+      return null;
+    }
+    const entityId = String(parsed.e || '').replace(/^maqam_/, '').trim().slice(0, 48);
+    const rootQ = Number.isFinite(Number(parsed.r))
+      ? (((Math.trunc(Number(parsed.r)) % 24) + 24) % 24)
+      : null;
+    const a4Hz = Number.isFinite(Number(parsed.a))
+      ? Math.max(415, Math.min(446, Math.round(Number(parsed.a))))
+      : null;
+    const langCandidate = String(parsed.lang || parsed.l || '').trim();
+    const lang = VALID_LANG_IDS.includes(langCandidate) ? langCandidate : null;
+    const themeId = typeof parsed.th === 'string' ? parsed.th.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) : null;
+    const archCandidate = String(parsed.arch || '').trim();
+    const archId = VALID_ARCH_IDS.includes(archCandidate) ? archCandidate : null;
+    const tempCandidate = typeof parsed.t === 'string' ? parsed.t.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) : '';
+    const temperamentId = PORTAL_TEMPERAMENTS.some((tp) => tp.id === tempCandidate) ? tempCandidate : null;
+    return {
+      entityId: PORTAL_MAQAMAT.some((m) => m.id === entityId) ? entityId : null,
+      rootQ: rootQ !== null && PORTAL_ROOTS.some((r) => r.q === rootQ) ? rootQ : null,
+      a4Hz,
+      lang,
+      themeId: themeId || null,
+      archId,
+      temperamentId
+    };
+  } catch {
+    return null;
+  }
 }

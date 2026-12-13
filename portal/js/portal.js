@@ -16,7 +16,8 @@ import {
   PORTAL_ROOTS,
   PORTAL_TEMPERAMENTS,
   VALID_LANG_IDS,
-  buildPortalStudioUrls
+  buildPortalStudioUrls,
+  parsePortalSessionHash
 } from '../../core/hub/studioRegistry.js';
 import { getPortalCopy } from './portalI18n.js';
 import { inspectSayrpackForPortal } from './packRouter.js';
@@ -192,7 +193,7 @@ function renderPackResult() {
     lang: state.lang,
     themeId: state.themeId,
     archId: state.archId,
-    temperamentId: state.temperamentId
+    temperamentId: p.context.temperamentId || state.temperamentId
   });
 
   const actions = mkEl('div', 'portal-pack-actions');
@@ -330,7 +331,7 @@ function renderAll() {
       const top = mkEl('div', 'portal-card-top');
       top.append(
         mkEl('h3', '', st.name),
-        mkEl('span', 'portal-badge' + (st.status === 'live' ? ' is-live' : ''), st.status === 'live' ? c.liveBadge : (st.id === 'microlab' ? c.nextBadge : c.roadmapBadge))
+        mkEl('span', 'portal-badge' + (st.status === 'live' ? ' is-live' : ''), (st.version ? 'v' + st.version + ' · ' : '') + (st.status === 'live' ? c.liveBadge : (st.id === 'microlab' ? c.nextBadge : c.roadmapBadge)))
       );
       const desc = mkEl('p', 'portal-card-desc', descMap[st.id] || '');
       const caps = mkEl('div', 'portal-caps');
@@ -469,6 +470,17 @@ function initPortal() {
   const savedLang = safeReadStorage(STORAGE_LANG, 'pt');
   state.lang = VALID_LANG_IDS.includes(savedLang) ? savedLang : 'pt';
   state.archId = normalizeShapeId(safeReadStorage(STORAGE_ARCH, 'fluid'));
+
+  const hashState = parsePortalSessionHash(window.location.hash || '');
+  if (hashState) {
+    if (hashState.entityId) state.entityId = hashState.entityId;
+    if (hashState.rootQ !== null) state.rootQ = hashState.rootQ;
+    if (hashState.a4Hz !== null) state.a4Hz = hashState.a4Hz;
+    if (hashState.temperamentId) state.temperamentId = hashState.temperamentId;
+    if (hashState.lang) state.lang = hashState.lang;
+    if (hashState.themeId && THEMES.some((t) => t.id === hashState.themeId)) state.themeId = hashState.themeId;
+    if (hashState.archId) state.archId = hashState.archId;
+  }
 
   hydrateSelectors();
   renderAll();

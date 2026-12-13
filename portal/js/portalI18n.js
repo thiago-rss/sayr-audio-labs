@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * portalI18n.js — Localização completa em 6 idiomas (incluindo Árabe RTL) para o Portal Sayr Audio Labs (v1.1.0)
+ * portalI18n.js — Localização completa em 6 idiomas (incluindo Árabe RTL) para o Portal Sayr Audio Labs (v1.2.0)
  */
 
 export const PORTAL_COPY = Object.freeze({
@@ -27,7 +27,7 @@ export const PORTAL_COPY = Object.freeze({
     oudDesc: 'Braço interativo de Oud, síntese física em 4 escolas acústicas, Zahfa/Hazza, 78 lições, Iqa’at e Coach de Taqsim.',
     meloDesc: 'Laboratório óptico de afinação em tempo real com Astrolábio 360°, 53-TET, Scala .scl, batimento acústico e Take Lab.',
     fretDesc: 'Estúdio para cordas trasteadas (4 a 8 cordas) com microtonalidade, 3NPS/CAGED, tensão de cordas e Modo Professor.',
-    microDesc: 'Piano e teclados microtonais: temperamentos históricos, Maqam nas teclas, Scala .scl/.kbm, batimentos Hz e conexão USB/BLE MIDI + MPE/MTS.',
+    microDesc: 'Piano e 8 teclados SVG microtonais: temperamentos históricos, Comparador A vs. B (53-TET), Scala .scl/.kbm, SRS auditivo, Rastro 4 nós, Setlist + Pedal MIDI/BT, Tap Tempo/Speed Trainer e USB/BLE MIDI + MPE/MTS.',
     packHeading: 'Inspetor & Roteador .sayrpack',
     packHint: 'Importe uma tarefa de professor, relatório de aluno ou snapshot .sayrpack/.oudpack para inspecionar e abrir no estúdio ideal.',
     packBtn: 'Selecionar arquivo .sayrpack',
@@ -37,7 +37,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Relatório do Aluno',
     packKindSession: 'Pacote de Sessão',
     packOpenIn: 'Abrir contexto em',
-    footerNote: 'Sayr Audio Labs · sayr-core v1.1 · Zero-Build · 100% Local & Privado · Licença MIT'
+    footerNote: 'Sayr Audio Labs · Portal v1.2 · sayr-core v1.1 · Zero-Build · 100% Local & Privado · Licença MIT'
   },
   en: {
     kicker: 'MICROTONAL ECOSYSTEM · 24-TET / 53-TET / SCALA / TEMPERAMENTS',
@@ -62,7 +62,7 @@ export const PORTAL_COPY = Object.freeze({
     oudDesc: 'Interactive Oud neck, 4 acoustic schools physical synthesis, Zahfa/Hazza, 78 lessons, Iqa’at, and Taqsim Coach.',
     meloDesc: 'Real-time optical intonation lab with 360° Astrolabe, 53-TET, Scala .scl, acoustic beating, and Take Lab.',
     fretDesc: 'Fretted strings studio (4 to 8 strings) with microtonality, 3NPS/CAGED, string tension physics, and Teacher Mode.',
-    microDesc: 'Microtonal piano & keyboards: historical temperaments, live Maqam key tuning, Scala .scl/.kbm, Hz beating, and USB/BLE MIDI + MPE/MTS.',
+    microDesc: 'Microtonal piano & 8 SVG keyboards: historical temperaments, 53-TET Comparator A vs. B, Scala .scl/.kbm, SRS Ear Trainer, 4-node Phrase Trail, Stage Setlist + MIDI/BT Pedal, Tap Tempo/Speed Trainer, and USB/BLE MIDI + MPE/MTS.',
     packHeading: '.sayrpack Inspector & Router',
     packHint: 'Load any teacher assignment, student report, or session .sayrpack/.oudpack to inspect and launch in the matching studio.',
     packBtn: 'Choose .sayrpack file',
@@ -72,7 +72,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Student Report',
     packKindSession: 'Session Pack',
     packOpenIn: 'Launch context in',
-    footerNote: 'Sayr Audio Labs · sayr-core v1.1 · Zero-Build · 100% Local & Private · MIT License'
+    footerNote: 'Sayr Audio Labs · Portal v1.2 · sayr-core v1.1 · Zero-Build · 100% Local & Private · MIT License'
   },
   es: {
     kicker: 'ECOSISTEMA MICROTONAL · 24-TET / 53-TET / SCALA / TEMPERAMENTOS',
@@ -97,7 +97,7 @@ export const PORTAL_COPY = Object.freeze({
     oudDesc: 'Mástil interactivo de Oud, 4 escuelas acústicas, Zahfa/Hazza, 78 lecciones, Iqa’at y Coach de Taqsim.',
     meloDesc: 'Laboratorio óptico de afinación en tiempo real con Astrolabio 360°, 53-TET, Scala .scl y Take Lab.',
     fretDesc: 'Estudio de cuerdas con trastes (4 a 8 cuerdas), microtonalidad, 3NPS/CAGED, física de tensión y Modo Profesor.',
-    microDesc: 'Piano y teclados microtonales: temperamentos históricos, Maqam en teclas, Scala .scl/.kbm, batimentos Hz y USB/BLE MIDI + MPE/MTS.',
+    microDesc: 'Piano y 8 teclados SVG microtonales: temperamentos históricos, Comparador 53-TET A vs. B, Scala .scl/.kbm, SRS auditivo, Rastro de 4 nodos, Setlist + Pedal MIDI/BT, Tap Tempo/Speed Trainer y USB/BLE MIDI + MPE/MTS.',
     packHeading: 'Inspector y Enrutador .sayrpack',
     packHint: 'Carga una tarea de profesor, informe de alumno o paquete .sayrpack/.oudpack para inspeccionar y abrir en el estudio ideal.',
     packBtn: 'Elegir archivo .sayrpack',
@@ -107,7 +107,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Informe del Alumno',
     packKindSession: 'Paquete de Sesión',
     packOpenIn: 'Abrir contexto en',
-    footerNote: 'Sayr Audio Labs · sayr-core v1.1 · Zero-Build · 100% Local y Privado · Licencia MIT'
+    footerNote: 'Sayr Audio Labs · Portal v1.2 · sayr-core v1.1 · Zero-Build · 100% Local y Privado · Licencia MIT'
   },
   fr: {
     kicker: 'ÉCOSYSTÈME MICROTONAL · 24-TET / 53-TET / SCALA / TEMPÉRAMENTS',
@@ -132,7 +132,7 @@ export const PORTAL_COPY = Object.freeze({
     oudDesc: 'Manche de Oud interactif, 4 écoles acoustiques, Zahfa/Hazza, 78 leçons, Iqa’at et Coach de Taqsim.',
     meloDesc: 'Laboratoire optique d’intonation en temps réel avec Astrolabe 360°, 53-TET, Scala .scl et Take Lab.',
     fretDesc: 'Studio pour cordes frettées (4 à 8 cordes), microtonalité, 3NPS/CAGED, physique de tension et Mode Professeur.',
-    microDesc: 'Piano et claviers microtonaux : tempéraments historiques, Maqam sur touches, Scala .scl/.kbm, battements Hz et USB/BLE MIDI + MPE/MTS.',
+    microDesc: 'Piano et 8 claviers SVG microtonaux : tempéraments historiques, Comparateur 53-TET A vs. B, Scala .scl/.kbm, SRS auditif, Trace 4 nœuds, Setlist + Pédale MIDI/BT, Tap Tempo/Speed Trainer et USB/BLE MIDI + MPE/MTS.',
     packHeading: 'Inspecteur & Routeur .sayrpack',
     packHint: 'Importez un devoir professeur, rapport élève ou snapshot .sayrpack/.oudpack pour l’inspecter et l’ouvrir dans le studio adapté.',
     packBtn: 'Choisir un fichier .sayrpack',
@@ -142,7 +142,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Rapport Élève',
     packKindSession: 'Paquet de Session',
     packOpenIn: 'Ouvrir le contexte dans',
-    footerNote: 'Sayr Audio Labs · sayr-core v1.1 · Zero-Build · 100% Local & Privé · Licence MIT'
+    footerNote: 'Sayr Audio Labs · Portal v1.2 · sayr-core v1.1 · Zero-Build · 100% Local & Privé · Licence MIT'
   },
   ar: {
     kicker: 'منظومة ربع النغمة · 24-TET / 53-TET / SCALA / الأنظمة التاريخية',
@@ -167,7 +167,7 @@ export const PORTAL_COPY = Object.freeze({
     oudDesc: 'زند عود تفاعلي، 4 مدارس صوتية، زحفة وهزّة، 78 درساً، إيقاعات ومدرب تقاسيم.',
     meloDesc: 'مختبر بصري لضبط النغم بالزمن الحقيقي مع إسطرلاب 360°، 53-TET، وملفات Scala .scl.',
     fretDesc: 'استوديو للآلات ذات الدساتين (4 إلى 8 أوتار) مع أرباع النغمة، 3NPS/CAGED ووضع المعلم.',
-    microDesc: 'بيانو ولوحات مفاتيح ربع نغمية: الأنظمة التاريخية، ضبط المقامات، ملفات Scala .scl/.kbm، وتوصيل USB/BLE MIDI + MPE/MTS.',
+    microDesc: 'بيانو و8 لوحات SVG ربع نغمية: الأنظمة التاريخية، مقارن 53-TET، ملفات Scala .scl/.kbm، مراجعة SRS السمعية، أثر العزف الحي، قائمة المسرح ودواسة MIDI/BT، Tap Tempo وتوصيل USB/BLE MIDI + MPE/MTS.',
     packHeading: 'فاحص وموجّه حزم .sayrpack',
     packHint: 'استورد واجب معلم أو تقرير طالب أو حزمة جلسة .sayrpack/.oudpack لمعاينتها وفتحها في الاستوديو المناسب.',
     packBtn: 'اختر ملف .sayrpack',
@@ -177,7 +177,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'تقرير الطالب',
     packKindSession: 'حزمة جلسة',
     packOpenIn: 'فتح السياق في',
-    footerNote: 'Sayr Audio Labs · sayr-core v1.1 · بنية Zero-Build · محلي وخاص 100% · رخصة MIT'
+    footerNote: 'Sayr Audio Labs · Portal v1.2 · sayr-core v1.1 · بنية Zero-Build · محلي وخاص 100% · رخصة MIT'
   },
   tr: {
     kicker: 'MİKROTONAL EKOSİSTEM · 24-TET / 53-TET / SCALA / TARİHSEL AKORTLAR',
@@ -202,7 +202,7 @@ export const PORTAL_COPY = Object.freeze({
     oudDesc: 'Etkileşimli Ud klavyesi, 4 akustik ekol sentezi, Zahfa/Hazza, 78 ders, usuller ve Taksim Koçu.',
     meloDesc: '360° Usturlap, 53-TET, Scala .scl, akustik vurum ve Take Lab ile gerçek zamanlı optik entonasyon laboratuvarı.',
     fretDesc: 'Perdeli teller stüdyosu (4–8 tel), mikrotonalite, 3NPS/CAGED, tel gerginliği fiziği ve Öğretmen Modu.',
-    microDesc: 'Mikrotonal piyano ve klavyeler: tarihsel temperamanlar, canlı Makam tuş ayarı, Scala .scl/.kbm, Hz vurum ve USB/BLE MIDI + MPE/MTS.',
+    microDesc: 'Mikrotonal piyano ve 8 SVG klavye: tarihsel temperamanlar, 53-TET A vs. B Karşılaştırıcı, Scala .scl/.kbm, SRS kulak eğitimi, 4 düğümlü ifade izi, Setlist + MIDI/BT Pedal, Tap Tempo/Hız Eğitmeni ve USB/BLE MIDI + MPE/MTS.',
     packHeading: '.sayrpack İnceleyici & Yönlendirici',
     packHint: 'Öğretmen ödevi, öğrenci raporu veya oturum .sayrpack/.oudpack dosyasını inceleyip uygun stüdyoda açın.',
     packBtn: '.sayrpack dosyası seç',
@@ -212,7 +212,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Öğrenci Raporu',
     packKindSession: 'Oturum Paketi',
     packOpenIn: 'Bağlamı şurada aç:',
-    footerNote: 'Sayr Audio Labs · sayr-core v1.1 · Zero-Build · %100 Yerel ve Gizli · MIT Lisansı'
+    footerNote: 'Sayr Audio Labs · Portal v1.2 · sayr-core v1.1 · Zero-Build · %100 Yerel ve Gizli · MIT Lisansı'
   }
 });
 

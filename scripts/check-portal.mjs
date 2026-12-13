@@ -71,7 +71,14 @@ assert.ok(urls.oud.startsWith('https://thiago-rss.github.io/app-oud-visualizer/#
 assert.ok(urls.melograph.startsWith('https://thiago-rss.github.io/app-sayr-melograph/#s='));
 assert.ok(urls.fretlab.startsWith('https://thiago-rss.github.io/app-sayr-fretlab/#s='));
 assert.ok(urls.microlab.startsWith('https://thiago-rss.github.io/app-sayr-microlab/#s='));
-console.log('  ✓ buildPortalStudioUrls (#s=... propagando 4 estúdios incl. Sayr MicroLab)');
+assert.ok(reg.SAYR_STUDIOS.every((s) => typeof s.version === 'string' && s.version.length >= 5), 'Todos os 4 estúdios devem declarar version');
+const parsedHash = reg.parsePortalSessionHash(urls.microlab.slice(urls.microlab.indexOf('#s=')));
+assert.equal(parsedHash?.entityId, 'bayati');
+assert.equal(parsedHash?.a4Hz, 432);
+assert.equal(parsedHash?.lang, 'ar');
+assert.equal(parsedHash?.temperamentId, 'werckmeister_iii');
+assert.equal(reg.parsePortalSessionHash('#s=invalid!!!'), null);
+console.log('  ✓ buildPortalStudioUrls & parsePortalSessionHash (#s=... nos 4 estúdios com versões oficiais)');
 
 const router = await import('file://' + path.join(HUB, 'portal/js/packRouter.js'));
 const good = router.inspectSayrpackForPortal(JSON.stringify({

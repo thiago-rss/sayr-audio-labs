@@ -142,7 +142,8 @@ try {
   assert.equal(snap.studios, 4, 'Deve renderizar 4 cards de estúdios ativos (Oud, Melograph, FretLab, MicroLab)');
   assert.ok(snap.oudHref.includes('#s=') && snap.meloHref.includes('#s=') && snap.fretHref.includes('#s=') && snap.microHref.includes('#s='));
   assert.ok(!snap.gridText.includes("Iqa' Studio") && !snap.gridText.includes('Sayr Iqa'), 'Portal não deve anunciar Sayr Iqa Studio');
-  console.log('  ✓ Desktop 1366×840: 16 temas × 4 arquiteturas × 6 idiomas × 4 estúdios ativos (#s=...)');
+  assert.ok(snap.gridText.includes('v1.10.0') && snap.gridText.includes('v5.13.0') && snap.gridText.includes('v3.3.0') && snap.gridText.includes('v11.2.0'), 'Cards devem exibir as versões oficiais dos 4 estúdios');
+  console.log('  ✓ Desktop 1366×840: 16 temas × 4 arquiteturas × 6 idiomas × 4 estúdios ativos (v5.13 / v3.3 / v11.2 / v1.10)');
 
   // Trocar para Árabe RTL + Tema claro fez_ivory + Arquitetura editorial
   const rtlCheck = await evalJs(`(() => {
