@@ -13,6 +13,7 @@
 | **Oud Visualizer** | `thiago-rss/app-oud-visualizer` | https://thiago-rss.github.io/app-oud-visualizer/ |
 | **Sayr Melograph** | `thiago-rss/app-sayr-melograph` | https://thiago-rss.github.io/app-sayr-melograph/ |
 | **Sayr FretLab** | `thiago-rss/app-sayr-fretlab` | https://thiago-rss.github.io/app-sayr-fretlab/ |
+| **Sayr MicroLab** | `thiago-rss/app-sayr-microlab` | https://thiago-rss.github.io/app-sayr-microlab/ |
 
 ---
 
@@ -26,13 +27,17 @@ Todos os módulos compartilhados de Áudio/DSP, Web MIDI/MPE e Temas vivem como 
 - `core/audio/audioSignalChain.js` — Condicionamento universal de captura, gate e auto-calibração
 - `core/audio/instrumentAudioRegistry.js` — Registro extensível de perfis acústicos/elétricos
 - `core/themes/themes.js` — Galeria unificada de 16 temas WCAG AA/AAA × 4 arquiteturas
-- `core/hub/studioRegistry.js` — Registro da suíte e codec de pontes `#s=...`
+- `core/theory/modalEngine.js` — Motor modal microtonal 24-TET / 53-TET
+- `core/theory/scalaKbm.js` — Temperamentos históricos, parser Scala `.scl`/`.kbm` e batimentos em Hz
+- `core/audio/bleMidiBridge.js` — Ponte BLE MIDI GATT e pacotes MTS SysEx
+- `core/security/securityGuard.js` — Sanitização de URLs, proteção anti-*Prototype Pollution* e limites de payload
+- `core/hub/studioRegistry.js` — Registro da suíte (4 estúdios) e codec de pontes `#s=...`
 
 ---
 
 ## Portal Vitrine (`index.html`)
 
-- **Sessão Sincronizada (`#s=...`):** seleciona Maqam/Escala, tônica, A4, temperamento, tema, arquitetura e idioma (PT, EN, ES, FR, AR [RTL], TR) e propaga automaticamente para os 3 estúdios.
+- **Sessão Sincronizada (`#s=...`):** seleciona Maqam/Escala, tônica, A4, temperamento, tema, arquitetura e idioma (PT, EN, ES, FR, AR [RTL], TR) e propaga automaticamente para os 4 estúdios.
 - **Inspetor & Roteador `.sayrpack`:** valida tarefas de professor, relatórios de aluno e snapshots (`sayrpack/v1` / `oudpack/v1`) com proteção anti-*Prototype Pollution* e monta links diretos para o estúdio ideal.
 - **Segurança & Offline:** CSP estrita (`script-src 'self'`), construção 100% via DOM API (zero `innerHTML`) e Service Worker com precache integral.
 
@@ -41,16 +46,16 @@ Todos os módulos compartilhados de Áudio/DSP, Web MIDI/MPE e Temas vivem como 
 ## Comandos de Desenvolvimento & QA
 
 ```bash
-# Verificar paridade SHA-256 entre sayr-core e os 3 estúdios locais
+# Verificar paridade SHA-256 entre sayr-core e os 4 estúdios locais
 npm run check:core
 
-# Propagar atualizações do sayr-core para os 3 estúdios locais
+# Propagar atualizações do sayr-core para os 4 estúdios locais
 npm run sync:core
 
 # Validar apenas o Portal Vitrine (estático + Chrome Headless E2E)
 npm run test:portal
 
-# Validação completa de toda a suíte (sayr-core + Portal + 3 estúdios)
+# Validação completa de toda a suíte (sayr-core + Portal + 4 estúdios)
 npm run test:suite
 ```
 

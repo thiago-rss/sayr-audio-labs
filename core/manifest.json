@@ -4,7 +4,8 @@
   "repos": {
     "oud": "../App-Oud-Visualizer",
     "melo": "../App-Sayr-Melograph",
-    "fret": "../app-sayr-fretlab"
+    "fret": "../app-sayr-fretlab",
+    "micro": "../app-sayr-microlab"
   },
   "modules": [
     {
@@ -13,7 +14,8 @@
       "targets": {
         "oud": "js/audio/worklets/yinPitchWorklet.js",
         "melo": "js/audio/worklets/yinPitchWorklet.js",
-        "fret": "js/audio/worklets/yinPitchWorklet.js"
+        "fret": "js/audio/worklets/yinPitchWorklet.js",
+        "micro": "js/audio/worklets/yinPitchWorklet.js"
       }
     },
     {
@@ -22,7 +24,8 @@
       "targets": {
         "oud": "js/audio/workletPitchBridge.js",
         "melo": "js/audio/workletPitchBridge.js",
-        "fret": "js/audio/workletPitchBridge.js"
+        "fret": "js/audio/workletPitchBridge.js",
+        "micro": "js/audio/workletPitchBridge.js"
       }
     },
     {
@@ -31,7 +34,8 @@
       "targets": {
         "oud": "js/audio/midiMpeBridge.js",
         "melo": "js/audio/midiMpeBridge.js",
-        "fret": "js/audio/midiMpeBridge.js"
+        "fret": "js/audio/midiMpeBridge.js",
+        "micro": "js/audio/midiMpeBridge.js"
       }
     },
     {
@@ -40,7 +44,8 @@
       "targets": {
         "oud": "js/audio/audioSignalChain.js",
         "melo": "js/audio/audioSignalChain.js",
-        "fret": "js/audio/audioSignalChain.js"
+        "fret": "js/audio/audioSignalChain.js",
+        "micro": "js/audio/audioSignalChain.js"
       }
     },
     {
@@ -49,7 +54,8 @@
       "targets": {
         "oud": "js/audio/instrumentAudioRegistry.js",
         "melo": "js/audio/instrumentAudioRegistry.js",
-        "fret": "js/audio/instrumentAudioRegistry.js"
+        "fret": "js/audio/instrumentAudioRegistry.js",
+        "micro": "js/audio/instrumentAudioRegistry.js"
       }
     },
     {
@@ -57,7 +63,8 @@
       "source": "core/themes/themes.js",
       "targets": {
         "oud": "js/core/themes.js",
-        "fret": "js/core/themes.js"
+        "fret": "js/core/themes.js",
+        "micro": "js/core/themes.js"
       }
     },
     {
@@ -71,17 +78,23 @@
     {
       "id": "securityGuard",
       "source": "core/security/securityGuard.js",
-      "targets": {}
+      "targets": {
+        "micro": "js/security/securityGuard.js"
+      }
     },
     {
       "id": "scalaKbm",
       "source": "core/theory/scalaKbm.js",
-      "targets": {}
+      "targets": {
+        "micro": "js/theory/scalaKbm.js"
+      }
     },
     {
       "id": "bleMidiBridge",
       "source": "core/audio/bleMidiBridge.js",
-      "targets": {}
+      "targets": {
+        "micro": "js/audio/bleMidiBridge.js"
+      }
     }
   ]
 }
