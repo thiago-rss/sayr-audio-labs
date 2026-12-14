@@ -45,6 +45,7 @@ jobs:
           mkdir -p _site
           cp index.html manifest.json sw.js .nojekyll _site/
           cp -R assets core portal _site/
+          chmod -R u=rwX,go=rX _site
           EMPTY=$(find _site -type f -empty ! -name '.nojekyll')
           if [ -n "$EMPTY" ]; then
             echo "ERROR: Empty files found in _site:"
