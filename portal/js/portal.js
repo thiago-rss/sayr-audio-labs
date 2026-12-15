@@ -98,6 +98,41 @@ function createSayrMedallionSvg(accent) {
   return svg;
 }
 
+
+function createStudioEmblemSvg(studioId) {
+  const wrap = mkEl('span', 'portal-studio-emblem');
+  wrap.setAttribute('aria-hidden', 'true');
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  const add = (tag, attrs) => {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    svg.append(el);
+  };
+  if (studioId === 'oud') {
+    add('path', { d: 'M12 20c-4 0-6.5-2.6-6.5-6.2 0-2.8 1.8-5.1 4.2-6.4L12 3l2.3 4.4c2.4 1.3 4.2 3.6 4.2 6.4 0 3.6-2.5 6.2-6.5 6.2Z' });
+    add('circle', { cx: 12, cy: 13.5, r: 2.2 });
+  } else if (studioId === 'melograph') {
+    add('path', { d: 'M3 13c2.5-5 4.5-5 7 0s4.5 5 7 0 2.5-3 4-3' });
+    add('circle', { cx: 12, cy: 12, r: 9, 'stroke-opacity': '0.35' });
+  } else if (studioId === 'fretlab') {
+    add('rect', { x: 4, y: 4, width: 16, height: 16, rx: 2 });
+    add('line', { x1: 9, y1: 4, x2: 9, y2: 20 });
+    add('line', { x1: 15, y1: 4, x2: 15, y2: 20 });
+    add('line', { x1: 4, y1: 10, x2: 20, y2: 10 });
+    add('line', { x1: 4, y1: 15, x2: 20, y2: 15 });
+  } else {
+    add('rect', { x: 3, y: 6, width: 18, height: 12, rx: 2 });
+    add('line', { x1: 8, y1: 6, x2: 8, y2: 18 });
+    add('line', { x1: 12, y1: 6, x2: 12, y2: 18 });
+    add('line', { x1: 16, y1: 6, x2: 16, y2: 18 });
+    add('rect', { x: 6.7, y: 6, width: 2.6, height: 7, fill: 'currentColor', stroke: 'none' });
+    add('rect', { x: 14.7, y: 6, width: 2.6, height: 7, fill: 'currentColor', stroke: 'none' });
+  }
+  wrap.append(svg);
+  return wrap;
+}
+
 function syncPortalCssVars(themeObj) {
   const root = document.documentElement;
   const cs = getComputedStyle(root);
@@ -345,8 +380,10 @@ function renderAll() {
     SAYR_STUDIOS.forEach((st) => {
       const card = mkEl('article', 'portal-studio-card' + (st.status === 'roadmap' ? ' is-roadmap' : ''));
       const top = mkEl('div', 'portal-card-top');
+      const ident = mkEl('div', 'portal-card-identity');
+      ident.append(createStudioEmblemSvg(st.id), mkEl('h3', '', st.name));
       top.append(
-        mkEl('h3', '', st.name),
+        ident,
         mkEl('span', 'portal-badge' + (st.status === 'live' ? ' is-live' : ''), (st.version ? 'v' + st.version + ' · ' : '') + (st.status === 'live' ? c.liveBadge : (st.id === 'microlab' ? c.nextBadge : c.roadmapBadge)))
       );
       const desc = mkEl('p', 'portal-card-desc', descMap[st.id] || '');
@@ -537,6 +574,29 @@ function initPortal() {
     }
   });
   window.addEventListener('pagehide', () => portalSyncBridge?.close(), { once: true });
+
+  const btnApp = document.getElementById('btn-appearance-popover');
+  const popApp = document.getElementById('appearance-popover');
+  if (btnApp && popApp) {
+    const closePop = () => {
+      popApp.hidden = true;
+      btnApp.setAttribute('aria-expanded', 'false');
+    };
+    btnApp.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const willOpen = popApp.hidden;
+      popApp.hidden = !willOpen;
+      btnApp.setAttribute('aria-expanded', String(willOpen));
+    });
+    document.addEventListener('click', (ev) => {
+      if (!popApp.hidden && !popApp.contains(/** @type {Node} */ (ev.target)) && ev.target !== btnApp) {
+        closePop();
+      }
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && !popApp.hidden) closePop();
+    });
+  }
 
   hydrateSelectors();
   renderAll();

@@ -11,25 +11,60 @@
   <link rel="stylesheet" href="./portal/styles/portal.css" />
 </head>
 <body>
-  <main class="portal-shell">
-    <header class="portal-header">
-      <div class="portal-brand">
+  <header class="portal-topbar" role="banner">
+    <div class="portal-topbar-inner">
+      <div class="portal-topbar-brand">
         <div id="brand-medallion-slot"></div>
-        <div>
-          <span id="portal-kicker" class="portal-kicker">ECOSSISTEMA MICROTONAL · 24-TET / 53-TET / SCALA</span>
-          <h1 id="portal-title" class="portal-title">Sayr Audio Labs</h1>
-          <p id="portal-subtitle" class="portal-subtitle"></p>
+        <div class="portal-topbar-titles">
+          <span class="portal-topbar-kicker">SAYR AUDIO LABS</span>
+          <strong class="portal-topbar-name">Microtonal Studio Suite</strong>
         </div>
       </div>
-      <div class="portal-lang-block">
-        <span id="lbl-lang" class="portal-label">Idioma</span>
-        <div id="portal-lang-row" class="portal-chip-row" role="group" aria-label="Language"></div>
-      </div>
-    </header>
 
-    <section class="portal-panel" aria-labelledby="session-heading">
-      <div class="portal-pack-head">
-        <div>
+      <div class="portal-topbar-actions">
+        <div class="portal-lang-inline">
+          <span id="lbl-lang" class="portal-sr-only">Idioma</span>
+          <div id="portal-lang-row" class="portal-chip-row" role="group" aria-label="Language"></div>
+        </div>
+
+        <div class="portal-popover-anchor">
+          <button type="button" id="btn-appearance-popover" class="portal-btn portal-appearance-trigger" aria-expanded="false" aria-controls="appearance-popover">
+            <svg class="portal-ico" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="9.5" cy="9.5" r="1.2" fill="currentColor" stroke="none" />
+              <circle cx="14.5" cy="9.5" r="1.2" fill="currentColor" stroke="none" />
+              <circle cx="9.5" cy="14.5" r="1.2" fill="currentColor" stroke="none" />
+              <circle cx="14.5" cy="14.5" r="1.2" fill="currentColor" stroke="none" />
+            </svg>
+            <span id="btn-appearance-label">Aparência</span>
+          </button>
+
+          <div id="appearance-popover" class="portal-popover" role="dialog" aria-label="Aparência do Portal" hidden>
+            <div class="portal-field">
+              <span id="lbl-arch" class="portal-label">Arquitetura Visual</span>
+              <div id="portal-arch-row" class="portal-chip-row" role="group" aria-label="Visual Architecture"></div>
+            </div>
+            <div class="portal-popover-divider"></div>
+            <div class="portal-field">
+              <span id="lbl-theme" class="portal-label">Tema (16 paletas WCAG)</span>
+              <div id="portal-theme-grid" class="portal-theme-grid" role="group" aria-label="Theme Palette"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-shell">
+    <section class="portal-hero" aria-labelledby="portal-title">
+      <span id="portal-kicker" class="portal-kicker">ECOSSISTEMA MICROTONAL · 24-TET / 53-TET / SCALA</span>
+      <h1 id="portal-title" class="portal-title">Sayr Audio Labs</h1>
+      <p id="portal-subtitle" class="portal-subtitle"></p>
+    </section>
+
+    <section class="portal-session-bar" aria-labelledby="session-heading">
+      <div class="portal-session-head">
+        <div class="portal-session-meta">
           <h2 id="session-heading">Sessão Sincronizada (#s=...)</h2>
           <p id="session-hint" class="portal-muted"></p>
         </div>
@@ -53,31 +88,27 @@
           <select id="sel-temp" class="portal-select"></select>
         </label>
       </div>
-      <div class="portal-field">
-        <span id="lbl-arch" class="portal-label">Arquitetura Visual</span>
-        <div id="portal-arch-row" class="portal-chip-row" role="group" aria-label="Visual Architecture"></div>
-      </div>
-      <div class="portal-field">
-        <span id="lbl-theme" class="portal-label">Tema (16 paletas WCAG)</span>
-        <div id="portal-theme-grid" class="portal-theme-grid" role="group" aria-label="Theme Palette"></div>
-      </div>
     </section>
 
-    <section aria-labelledby="studios-heading">
-      <h2 id="studios-heading">Estúdios da Suíte</h2>
+    <section class="portal-studios-section" aria-labelledby="studios-heading">
+      <div class="portal-section-head">
+        <h2 id="studios-heading">Estúdios da Suíte</h2>
+      </div>
       <div id="portal-studios-grid" class="portal-studios-grid"></div>
     </section>
 
-    <section class="portal-panel" aria-labelledby="pack-heading">
-      <div>
-        <h2 id="pack-heading">Inspetor &amp; Roteador .sayrpack</h2>
-        <p id="pack-hint" class="portal-muted"></p>
-      </div>
-      <div class="portal-pack-bar">
-        <label class="portal-btn is-primary">
-          <span id="pack-btn-label">Selecionar arquivo .sayrpack</span>
-          <input type="file" id="inp-portal-pack" accept=".sayrpack,.oudpack,.json" hidden />
-        </label>
+    <section class="portal-panel portal-pack-panel" aria-labelledby="pack-heading">
+      <div class="portal-pack-row">
+        <div class="portal-pack-copy">
+          <h2 id="pack-heading">Inspetor &amp; Roteador .sayrpack</h2>
+          <p id="pack-hint" class="portal-muted"></p>
+        </div>
+        <div class="portal-pack-bar">
+          <label class="portal-btn is-primary">
+            <span id="pack-btn-label">Selecionar arquivo .sayrpack</span>
+            <input type="file" id="inp-portal-pack" accept=".sayrpack,.oudpack,.json" hidden />
+          </label>
+        </div>
       </div>
       <div id="pack-result"></div>
     </section>

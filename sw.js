@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-portal-v1.4.2';
+const CACHE_NAME = 'sayr-portal-v1.5.0';
 
 const PRECACHE_ASSETS = [
   './',
