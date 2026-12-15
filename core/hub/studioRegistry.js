@@ -59,7 +59,7 @@ export const SAYR_STUDIOS = Object.freeze([
   {
     id: 'melograph',
     name: 'Sayr Melograph',
-    version: '3.3.0',
+    version: '4.0.0',
     repo: 'App-Sayr-Melograph',
     url: 'https://thiago-rss.github.io/app-sayr-melograph/',
     status: 'live',

@@ -1,6 +1,6 @@
 {
   "schema": "sayr-core/v2",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "repos": {
     "oud": "../App-Oud-Visualizer",
     "melo": "../App-Sayr-Melograph",
@@ -118,6 +118,16 @@
       "source": "core/audio/bleMidiBridge.js",
       "targets": {
         "micro": "js/audio/bleMidiBridge.js"
+      }
+    },
+    {
+      "id": "soundPhysicsEngine",
+      "source": "core/theory/soundPhysicsEngine.js",
+      "targets": {
+        "oud": "js/core/soundPhysicsEngine.js",
+        "melo": "js/core/soundPhysicsEngine.js",
+        "fret": "js/core/soundPhysicsEngine.js",
+        "micro": "js/theory/soundPhysicsEngine.js"
       }
     }
   ]
