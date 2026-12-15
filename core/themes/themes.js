@@ -9,12 +9,13 @@ export const LEGACY_THEME_PALETTE_STORAGE_KEY = "oud_theme_palette_v1";
 export const THEME_MODE_STORAGE_KEY = "sayr_theme_mode_v1";
 export const LEGACY_THEME_MODE_STORAGE_KEY = "oud_theme_pref";
 export const THEME_STORAGE_KEY = "sayr_melo_theme_v1";
+export const SHAPE_STORAGE_KEY = "sayr_arch_shape_v1";
 
 export const ARCHITECTURES = Object.freeze([
-  Object.freeze({ id: "fluid", labelPt: "Fluido", labelEn: "Fluid" }),
-  Object.freeze({ id: "faceted", labelPt: "Facetado", labelEn: "Faceted" }),
-  Object.freeze({ id: "editorial", labelPt: "Editorial", labelEn: "Editorial" }),
-  Object.freeze({ id: "monolith", labelPt: "Monolito", labelEn: "Monolith" })
+  Object.freeze({ id: "fluid", meloShape: "pill_liquid", labelPt: "Fluido", labelEn: "Fluid" }),
+  Object.freeze({ id: "faceted", meloShape: "chamfer_architectural", labelPt: "Facetado", labelEn: "Faceted" }),
+  Object.freeze({ id: "editorial", meloShape: "arch_editorial", labelPt: "Editorial", labelEn: "Editorial" }),
+  Object.freeze({ id: "monolith", meloShape: "monolith_swiss", labelPt: "Monolito", labelEn: "Monolith" })
 ]);
 
 export const VALID_ARCHITECTURE_IDS = new Set(ARCHITECTURES.map((a) => a.id));
@@ -1662,6 +1663,13 @@ export function applyThemeToDocument(id, shapeId = null) {
     }
   }
 
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem(THEME_STORAGE_KEY, th.id);
+      window.localStorage.setItem(THEME_PALETTE_STORAGE_KEY, th.id);
+    }
+  } catch {}
+
   return th;
 }
 
@@ -1761,4 +1769,35 @@ export function applyStudioThemeToDom(themeId, shapeId = null) {
   }
 
   return th;
+}
+
+// Helpers canônicos de arquitetura/persistência (unificação Melograph + Suite v2.0.0)
+export function toCanonicalArchId(shapeId) {
+  return normalizeShapeId(shapeId) || "fluid";
+}
+export function loadSavedShapeOverride() {
+  try {
+    const saved = typeof window !== "undefined" ? window.localStorage?.getItem(SHAPE_STORAGE_KEY) : null;
+    return normalizeShapeId(saved);
+  } catch {}
+  return null;
+}
+export function saveShapeOverride(shapeId) {
+  const norm = normalizeShapeId(shapeId);
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      if (norm) window.localStorage.setItem(SHAPE_STORAGE_KEY, norm);
+      else window.localStorage.removeItem(SHAPE_STORAGE_KEY);
+    }
+  } catch {}
+  return norm;
+}
+export function loadSavedThemeId() {
+  try {
+    const saved = typeof window !== "undefined"
+      ? (window.localStorage?.getItem(THEME_PALETTE_STORAGE_KEY) || window.localStorage?.getItem(THEME_STORAGE_KEY))
+      : null;
+    if (saved) return resolveThemeId(saved);
+  } catch {}
+  return THEMES[0].id;
 }

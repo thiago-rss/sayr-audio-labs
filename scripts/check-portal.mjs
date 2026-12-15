@@ -13,6 +13,8 @@ const jsFiles = [
   'portal/js/portalI18n.js',
   'portal/js/packRouter.js',
   'core/hub/studioRegistry.js',
+  'core/hub/sayrSyncBridge.js',
+  'core/ui/audioCalibrationPanel.js',
   'core/themes/themes.js',
   'core/security/securityGuard.js',
   'core/theory/scalaKbm.js',
@@ -22,7 +24,7 @@ const jsFiles = [
   'sw.js'
 ];
 
-console.log('=== Portal & sayr-core v1.1 Check · Sayr Audio Labs ===');
+console.log('=== Portal & sayr-core v2.0 Check · Sayr Audio Labs ===');
 for (const rel of jsFiles) {
   execFileSync(process.execPath, ['--check', path.join(HUB, rel)], { stdio: 'inherit' });
   console.log(`  ✓ sintaxe ${rel}`);
@@ -145,4 +147,17 @@ const mtsOct = ble.buildMtsOctaveTuning2BytePacket(new Array(12).fill(0));
 assert.equal(mtsOct.length, 33);
 console.log('  ✓ bleMidiBridge v1.1 (parser BLE MIDI GATT + Running Status + MTS SysEx 1-nota e oitava)');
 
-console.log('\n✅ Check do Portal e sayr-core v1.1 passou 100%!');
+assert.ok(reg.PORTAL_TEMPERAMENTS.some((t) => t.id === 'equal_32tet'), '32-TET deve estar registrado em PORTAL_TEMPERAMENTS');
+assert.equal(reg.SAYR_STUDIOS.find((s) => s.id === 'microlab')?.version, '5.2.0', 'Sayr MicroLab deve estar em v5.2.0 no Portal');
+
+const syncMod = await import('file://' + path.join(HUB, 'core/hub/sayrSyncBridge.js'));
+let gotPatch = null;
+const br = syncMod.createSayrSyncBridge({ appId: 'portal_test', onContextPatch: (p) => { gotPatch = p; } });
+assert.equal(br.handleIncomingSyncMessage({ type: 'SAYR_CONTEXT_SYNC', senderId: br.senderId, payload: { a4Hz: 432 } }), false, 'Anti-eco deve bloquear mensagens proprias');
+assert.equal(br.handleIncomingSyncMessage({ type: 'SAYR_CONTEXT_SYNC', senderId: 'other_1', payload: { a4Hz: 432, themeId: 'fez_ivory', archId: 'editorial', lang: 'ar', temperamentId: 'equal_32tet' } }), true);
+assert.equal(gotPatch?.a4Hz, 432);
+assert.equal(gotPatch?.temperamentId, 'equal_32tet');
+br.close();
+console.log('  ✓ sayrSyncBridge v2.0 (BroadcastChannel anti-eco + sanitização + 32-TET + MicroLab v5.2.0)');
+
+console.log('\n✅ Check do Portal v1.4 e sayr-core v2.0 passou 100%!');

@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * studioRegistry.js — Registro canônico dos estúdios Sayr Audio Labs e codec de ponte #s=... (v1.2.0)
+ * studioRegistry.js — Registro canônico dos estúdios Sayr Audio Labs e codec de ponte #s=... (v1.4.0)
  */
 
 export const SAYR_PORTAL_URL = 'https://thiago-rss.github.io/sayr-audio-labs/';
@@ -34,6 +34,7 @@ export const PORTAL_ROOTS = Object.freeze([
 
 export const PORTAL_TEMPERAMENTS = Object.freeze([
   { id: 'arabic_24tet', label: '24-TET (Maqam)' },
+  { id: 'equal_32tet', label: '32-TET (Microtonal)' },
   { id: 'turkish_53tet', label: '53-TET (Otomano)' },
   { id: 'just_zalzal', label: 'Justo / Zalzal' },
   { id: 'equal_12tet', label: '12-TET (Igual)' },
@@ -76,11 +77,11 @@ export const SAYR_STUDIOS = Object.freeze([
   {
     id: 'microlab',
     name: 'Sayr MicroLab',
-    version: '2.0.0',
+    version: '5.2.0',
     repo: 'app-sayr-microlab',
     url: 'https://thiago-rss.github.io/app-sayr-microlab/',
     status: 'live',
-    capabilities: ['8 Teclados SVG', 'Comparador 53-TET', 'Scala .scl/.kbm', 'SRS & Rastro 4 Nós', 'Pedal MIDI/BT & Zen', 'USB/BLE MIDI + MPE']
+    capabilities: ['16 Teclados Escultóricos', '12/24/32-TET & 53-TET', 'Scala .scl/.kbm', 'Série Harmônica & Tonnetz', 'SRS & Modo Professor', 'USB/BLE MIDI + MPE']
   }
 ]);
 

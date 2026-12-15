@@ -19,12 +19,17 @@ import {
   buildPortalStudioUrls,
   parsePortalSessionHash
 } from '../../core/hub/studioRegistry.js';
+import { createSayrSyncBridge } from '../../core/hub/sayrSyncBridge.js';
 import { getPortalCopy } from './portalI18n.js';
 import { inspectSayrpackForPortal } from './packRouter.js';
 
 const STORAGE_LANG = 'sayr_portal_lang_v1';
 const STORAGE_ARCH = 'sayr_portal_arch_v1';
 const SVG_NS = 'http://www.w3.org/2000/svg';
+
+let applyingRemoteSync = false;
+/** @type {ReturnType<typeof createSayrSyncBridge> | null} */
+let portalSyncBridge = null;
 
 const state = {
   lang: 'pt',
@@ -147,6 +152,17 @@ function updateStudioLinks() {
     if (link instanceof HTMLAnchorElement) {
       link.href = url;
     }
+  }
+  if (!applyingRemoteSync && portalSyncBridge) {
+    portalSyncBridge.publishContext({
+      themeId: state.themeId,
+      archId: state.archId,
+      lang: state.lang,
+      a4Hz: state.a4Hz,
+      rootQ: state.rootQ,
+      entityId: state.entityId,
+      temperamentId: state.temperamentId
+    });
   }
   return urls;
 }
@@ -358,6 +374,17 @@ function renderAll() {
     studioGrid.replaceChildren(frag);
   }
 
+  if (!applyingRemoteSync && portalSyncBridge) {
+    portalSyncBridge.publishContext({
+      themeId: state.themeId,
+      archId: state.archId,
+      lang: state.lang,
+      a4Hz: state.a4Hz,
+      rootQ: state.rootQ,
+      entityId: state.entityId,
+      temperamentId: state.temperamentId
+    });
+  }
   renderPackResult();
 }
 
@@ -481,6 +508,35 @@ function initPortal() {
     if (hashState.themeId && THEMES.some((t) => t.id === hashState.themeId)) state.themeId = hashState.themeId;
     if (hashState.archId) state.archId = hashState.archId;
   }
+
+  portalSyncBridge = createSayrSyncBridge({
+    appId: 'portal',
+    onContextPatch: (patch) => {
+      if (!patch || applyingRemoteSync) return;
+      applyingRemoteSync = true;
+      try {
+        if (patch.lang && VALID_LANG_IDS.includes(patch.lang)) state.lang = patch.lang;
+        if (patch.themeId && THEMES.some((t) => t.id === patch.themeId)) state.themeId = patch.themeId;
+        if (patch.archId) state.archId = normalizeShapeId(patch.archId);
+        if (Number.isFinite(patch.a4Hz)) state.a4Hz = patch.a4Hz;
+        if (Number.isFinite(patch.rootQ) && PORTAL_ROOTS.some((r) => r.q === patch.rootQ)) state.rootQ = patch.rootQ;
+        if (patch.entityId && PORTAL_MAQAMAT.some((m) => m.id === patch.entityId)) state.entityId = patch.entityId;
+        if (patch.temperamentId && PORTAL_TEMPERAMENTS.some((tp) => tp.id === patch.temperamentId)) state.temperamentId = patch.temperamentId;
+        const selM = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-maqam'));
+        const selR = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-root'));
+        const selA = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-a4'));
+        const selT = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-temp'));
+        if (selM) selM.value = state.entityId;
+        if (selR) selR.value = String(state.rootQ);
+        if (selA) selA.value = String(state.a4Hz);
+        if (selT) selT.value = state.temperamentId;
+        renderAll();
+      } finally {
+        applyingRemoteSync = false;
+      }
+    }
+  });
+  window.addEventListener('pagehide', () => portalSyncBridge?.close(), { once: true });
 
   hydrateSelectors();
   renderAll();

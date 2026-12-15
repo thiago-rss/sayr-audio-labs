@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * portalI18n.js — Localização completa em 6 idiomas (incluindo Árabe RTL) para o Portal Sayr Audio Labs (v1.2.0)
+ * portalI18n.js — Localização completa em 6 idiomas (incluindo Árabe RTL) para o Portal Sayr Audio Labs (v1.4.0)
  */
 
 export const PORTAL_COPY = Object.freeze({
@@ -27,7 +27,7 @@ export const PORTAL_COPY = Object.freeze({
     oudDesc: 'Braço interativo de Oud, síntese física em 4 escolas acústicas, Zahfa/Hazza, 78 lições, Iqa’at e Coach de Taqsim.',
     meloDesc: 'Laboratório óptico de afinação em tempo real com Astrolábio 360°, 53-TET, Scala .scl, batimento acústico e Take Lab.',
     fretDesc: 'Estúdio para cordas trasteadas (4 a 8 cordas) com microtonalidade, 3NPS/CAGED, tensão de cordas e Modo Professor.',
-    microDesc: 'Piano e 8 teclados SVG microtonais: temperamentos históricos, Comparador A vs. B (53-TET), Scala .scl/.kbm, SRS auditivo, Rastro 4 nós, Setlist + Pedal MIDI/BT, Tap Tempo/Speed Trainer e USB/BLE MIDI + MPE/MTS.',
+    microDesc: '16 teclados escultóricos microtonais (12/24/32-TET e 53-TET), temperamentos históricos, Scala .scl/.kbm, Série Harmônica & Tonnetz, Radar de Modulação, Currículo SRS, Modo Professor .sayrpack e USB/BLE MIDI + MPE.',
     packHeading: 'Inspetor & Roteador .sayrpack',
     packHint: 'Importe uma tarefa de professor, relatório de aluno ou snapshot .sayrpack/.oudpack para inspecionar e abrir no estúdio ideal.',
     packBtn: 'Selecionar arquivo .sayrpack',
@@ -37,7 +37,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Relatório do Aluno',
     packKindSession: 'Pacote de Sessão',
     packOpenIn: 'Abrir contexto em',
-    footerNote: 'Sayr Audio Labs · Portal v1.2 · sayr-core v1.1 · Zero-Build · 100% Local & Privado · Licença MIT'
+    footerNote: 'Sayr Audio Labs · Portal v1.4 · sayr-core v2.0 · Zero-Build · 100% Local & Privado · Licença MIT'
   },
   en: {
     kicker: 'MICROTONAL ECOSYSTEM · 24-TET / 53-TET / SCALA / TEMPERAMENTS',
@@ -72,7 +72,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Student Report',
     packKindSession: 'Session Pack',
     packOpenIn: 'Launch context in',
-    footerNote: 'Sayr Audio Labs · Portal v1.2 · sayr-core v1.1 · Zero-Build · 100% Local & Private · MIT License'
+    footerNote: 'Sayr Audio Labs · Portal v1.4 · sayr-core v2.0 · Zero-Build · 100% Local & Private · MIT License'
   },
   es: {
     kicker: 'ECOSISTEMA MICROTONAL · 24-TET / 53-TET / SCALA / TEMPERAMENTOS',
@@ -107,7 +107,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Informe del Alumno',
     packKindSession: 'Paquete de Sesión',
     packOpenIn: 'Abrir contexto en',
-    footerNote: 'Sayr Audio Labs · Portal v1.2 · sayr-core v1.1 · Zero-Build · 100% Local y Privado · Licencia MIT'
+    footerNote: 'Sayr Audio Labs · Portal v1.4 · sayr-core v2.0 · Zero-Build · 100% Local y Privado · Licencia MIT'
   },
   fr: {
     kicker: 'ÉCOSYSTÈME MICROTONAL · 24-TET / 53-TET / SCALA / TEMPÉRAMENTS',
@@ -142,7 +142,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Rapport Élève',
     packKindSession: 'Paquet de Session',
     packOpenIn: 'Ouvrir le contexte dans',
-    footerNote: 'Sayr Audio Labs · Portal v1.2 · sayr-core v1.1 · Zero-Build · 100% Local & Privé · Licence MIT'
+    footerNote: 'Sayr Audio Labs · Portal v1.4 · sayr-core v2.0 · Zero-Build · 100% Local & Privé · Licence MIT'
   },
   ar: {
     kicker: 'منظومة ربع النغمة · 24-TET / 53-TET / SCALA / الأنظمة التاريخية',
@@ -177,7 +177,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'تقرير الطالب',
     packKindSession: 'حزمة جلسة',
     packOpenIn: 'فتح السياق في',
-    footerNote: 'Sayr Audio Labs · Portal v1.2 · sayr-core v1.1 · بنية Zero-Build · محلي وخاص 100% · رخصة MIT'
+    footerNote: 'Sayr Audio Labs · Portal v1.4 · sayr-core v2.0 · بنية Zero-Build · محلي وخاص 100% · رخصة MIT'
   },
   tr: {
     kicker: 'MİKROTONAL EKOSİSTEM · 24-TET / 53-TET / SCALA / TARİHSEL AKORTLAR',
@@ -212,7 +212,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Öğrenci Raporu',
     packKindSession: 'Oturum Paketi',
     packOpenIn: 'Bağlamı şurada aç:',
-    footerNote: 'Sayr Audio Labs · Portal v1.2 · sayr-core v1.1 · Zero-Build · %100 Yerel ve Gizli · MIT Lisansı'
+    footerNote: 'Sayr Audio Labs · Portal v1.4 · sayr-core v2.0 · Zero-Build · %100 Yerel ve Gizli · MIT Lisansı'
   }
 });
 

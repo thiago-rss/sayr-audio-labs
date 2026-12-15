@@ -1,0 +1,131 @@
+// @ts-check
+/**
+ * sayrSyncBridge.js — Ponte BroadcastChannel Live Anti-Eco da Suite Sayr Audio Labs (sayr-core v2.0.0)
+ * Sincroniza contexto (tema, arquitetura, idioma, A4, tonica, modo/entidade, temperamento)
+ * e notas tocadas ao vivo entre abas do Portal e dos 4 estudios, mantendo compatibilidade
+ * retroativa com o canal legado "sayr-audio-labs-sync" (SAYR_SYNC_STATE).
+ */
+
+export const SAYR_SYNC_CHANNEL = 'sayr-audio-labs-sync-v1';
+export const SAYR_LEGACY_SYNC_CHANNEL = 'sayr-audio-labs-sync';
+
+const VALID_ARCHS = new Set(['fluid', 'faceted', 'editorial', 'monolith']);
+const VALID_LANGS = new Set(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
+const VALID_MODES = new Set(['MAQAM', 'JINS', 'SCALE', 'CHORD', 'CADENCE']);
+
+export function sanitizeIncomingContext(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  /** @type {Record<string, any>} */
+  const patch = {};
+  if (typeof raw.themeId === 'string' && /^[a-z0-9_]{2,32}$/.test(raw.themeId)) patch.themeId = raw.themeId;
+  if (typeof raw.archId === 'string' && VALID_ARCHS.has(raw.archId)) patch.archId = raw.archId;
+  if (typeof raw.lang === 'string' && VALID_LANGS.has(raw.lang)) patch.lang = raw.lang;
+  if (Number.isFinite(Number(raw.a4Hz))) patch.a4Hz = Math.max(415, Math.min(446, Math.round(Number(raw.a4Hz) * 10) / 10));
+  if (Number.isFinite(Number(raw.rootQ))) {
+    const rq = ((Math.trunc(Number(raw.rootQ)) % 24) + 24) % 24;
+    patch.rootQ = rq;
+    if (!Number.isFinite(Number(raw.rootPc))) patch.rootPc = Math.floor(rq / 2) % 12;
+  }
+  if (Number.isFinite(Number(raw.rootPc))) {
+    const pc = ((Math.trunc(Number(raw.rootPc)) % 12) + 12) % 12;
+    patch.rootPc = pc;
+    if (patch.rootQ === undefined) patch.rootQ = pc * 2;
+  }
+  if (typeof raw.entityId === 'string' && /^[a-z0-9_-]{2,48}$/i.test(raw.entityId)) patch.entityId = raw.entityId;
+  if (typeof raw.mode === 'string' && VALID_MODES.has(raw.mode)) patch.mode = raw.mode;
+  if (typeof raw.temperamentId === 'string' && /^[a-z0-9_]{2,32}$/.test(raw.temperamentId)) patch.temperamentId = raw.temperamentId;
+  return Object.keys(patch).length ? patch : null;
+}
+
+export function sanitizeIncomingNote(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const freqHz = Number(raw.freqHz);
+  const midi = Number(raw.midi);
+  return {
+    kind: raw.kind === 'off' ? 'off' : 'on',
+    midi: Number.isFinite(midi) ? Math.max(0, Math.min(127, Math.trunc(midi))) : 60,
+    freqHz: Number.isFinite(freqHz) && freqHz >= 0 && freqHz <= 16000 ? freqHz : 0,
+    noteName: String(raw.noteName || '').replace(/[\u0000-\u001f\u007f<>"]/g, '').slice(0, 16),
+    centsFrom12Tet: Number.isFinite(Number(raw.centsFrom12Tet)) ? Math.max(-200, Math.min(200, Number(raw.centsFrom12Tet))) : 0,
+    src: typeof raw.src === 'string' ? raw.src.slice(0, 24) : ''
+  };
+}
+
+export function createSayrSyncBridge({ appId = 'studio', onContextPatch, onLiveNote, enableLegacyChannel = true } = {}) {
+  const safeAppId = String(appId || 'studio').replace(/[^a-z0-9_-]/gi, '').slice(0, 20) || 'studio';
+  const senderId = safeAppId + '_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 99999).toString(36);
+  let enabled = true;
+  /** @type {BroadcastChannel | null} */
+  let channel = null;
+  /** @type {BroadcastChannel | null} */
+  let legacyChannel = null;
+
+  const handleIncomingSyncMessage = (msg) => {
+    if (!enabled || !msg || typeof msg !== 'object') return false;
+    if (msg.senderId && msg.senderId === senderId) return false;
+    const meta = {
+      src: typeof msg.src === 'string' ? msg.src.slice(0, 24) : 'unknown',
+      ts: Number.isFinite(Number(msg.ts)) ? Number(msg.ts) : Date.now()
+    };
+    if (msg.type === 'SAYR_CONTEXT_SYNC') {
+      const patch = sanitizeIncomingContext(msg.payload);
+      if (patch && typeof onContextPatch === 'function') { onContextPatch(patch, meta); return true; }
+      return false;
+    }
+    if (msg.type === 'SAYR_SYNC_STATE') {
+      const patch = sanitizeIncomingContext(msg);
+      if (patch && typeof onContextPatch === 'function') { onContextPatch(patch, meta); return true; }
+      return false;
+    }
+    if (msg.type === 'SAYR_NOTE_LIVE' && typeof onLiveNote === 'function') {
+      const note = sanitizeIncomingNote({ ...(msg.payload || {}), src: meta.src });
+      if (note) { onLiveNote(note, meta); return true; }
+    }
+    return false;
+  };
+
+  if (typeof BroadcastChannel === 'function') {
+    try {
+      channel = new BroadcastChannel(SAYR_SYNC_CHANNEL);
+      channel.addEventListener('message', (ev) => handleIncomingSyncMessage(ev?.data));
+    } catch { channel = null; }
+    if (enableLegacyChannel) {
+      try {
+        legacyChannel = new BroadcastChannel(SAYR_LEGACY_SYNC_CHANNEL);
+        legacyChannel.addEventListener('message', (ev) => handleIncomingSyncMessage(ev?.data));
+      } catch { legacyChannel = null; }
+    }
+  }
+
+  return {
+    senderId,
+    appId: safeAppId,
+    setEnabled(v) { enabled = Boolean(v); },
+    isEnabled() { return enabled; },
+    handleIncomingSyncMessage,
+    publishContext(state) {
+      if (!enabled || !channel || !state) return false;
+      const payload = sanitizeIncomingContext(state);
+      if (!payload) return false;
+      try {
+        channel.postMessage({ type: 'SAYR_CONTEXT_SYNC', senderId, src: safeAppId, ts: Date.now(), payload });
+        return true;
+      } catch { return false; }
+    },
+    publishNoteEvent(kind, note) {
+      if (!enabled || !channel || !note) return false;
+      const clean = sanitizeIncomingNote({ ...(note || {}), kind, src: safeAppId });
+      if (!clean) return false;
+      try {
+        channel.postMessage({ type: 'SAYR_NOTE_LIVE', senderId, src: safeAppId, ts: Date.now(), payload: clean });
+        return true;
+      } catch { return false; }
+    },
+    close() {
+      try { channel?.close(); } catch {}
+      try { legacyChannel?.close(); } catch {}
+      channel = null;
+      legacyChannel = null;
+    }
+  };
+}

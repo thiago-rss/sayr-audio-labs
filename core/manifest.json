@@ -1,6 +1,6 @@
 {
-  "schema": "sayr-core/v1",
-  "version": "1.1.0",
+  "schema": "sayr-core/v2",
+  "version": "2.0.0",
   "repos": {
     "oud": "../App-Oud-Visualizer",
     "melo": "../App-Sayr-Melograph",
@@ -59,12 +59,43 @@
       }
     },
     {
+      "id": "audioCalibrationPanel",
+      "source": "core/ui/audioCalibrationPanel.js",
+      "targets": {
+        "oud": "js/ui/audioCalibrationPanel.js",
+        "melo": "js/ui/audioCalibrationPanel.js",
+        "fret": "js/views/audioCalibrationPanel.js",
+        "micro": "js/ui/audioCalibrationPanel.js"
+      }
+    },
+    {
       "id": "themes",
       "source": "core/themes/themes.js",
       "targets": {
         "oud": "js/core/themes.js",
+        "melo": "js/core/themes.js",
         "fret": "js/core/themes.js",
         "micro": "js/core/themes.js"
+      }
+    },
+    {
+      "id": "securityGuard",
+      "source": "core/security/securityGuard.js",
+      "targets": {
+        "oud": "js/core/securityGuard.js",
+        "melo": "js/core/securityGuard.js",
+        "fret": "js/core/securityGuard.js",
+        "micro": "js/security/securityGuard.js"
+      }
+    },
+    {
+      "id": "sayrSyncBridge",
+      "source": "core/hub/sayrSyncBridge.js",
+      "targets": {
+        "oud": "js/core/sayrSyncBridge.js",
+        "melo": "js/core/sayrSyncBridge.js",
+        "fret": "js/core/sayrSyncBridge.js",
+        "micro": "js/core/sayrSyncBridge.js"
       }
     },
     {
@@ -73,13 +104,6 @@
       "targets": {
         "oud": "js/core/modalEngine.js",
         "melo": "js/core/modalEngine.js"
-      }
-    },
-    {
-      "id": "securityGuard",
-      "source": "core/security/securityGuard.js",
-      "targets": {
-        "micro": "js/security/securityGuard.js"
       }
     },
     {
