@@ -1,6 +1,6 @@
 /* styles/themes.css v2.5 — 16 Temas Matéricos Sóbrios × 4 Arquiteturas Estruturais de Forma */
 
-:root[data-theme="damascus_oud"] {
+:root[data-sayr-theme="damascus_oud"] {
   color-scheme: dark;
   --bg-primary: #110e0b;
   --bg-stage: #110e0b;
@@ -21,7 +21,7 @@
   --glass-bg-strong: color-mix(in srgb, #191511 90%, transparent);
 }
 
-:root[data-theme="cairo_night"] {
+:root[data-sayr-theme="cairo_night"] {
   color-scheme: dark;
   --bg-primary: #0b1017;
   --bg-stage: #0b1017;
@@ -42,7 +42,7 @@
   --glass-bg-strong: color-mix(in srgb, #121923 90%, transparent);
 }
 
-:root[data-theme="istanbul_ebony"] {
+:root[data-sayr-theme="istanbul_ebony"] {
   color-scheme: dark;
   --bg-primary: #140d10;
   --bg-stage: #140d10;
@@ -63,7 +63,7 @@
   --glass-bg-strong: color-mix(in srgb, #1d1317 90%, transparent);
 }
 
-:root[data-theme="baghdad_cedar"] {
+:root[data-sayr-theme="baghdad_cedar"] {
   color-scheme: dark;
   --bg-primary: #130f0b;
   --bg-stage: #130f0b;
@@ -84,7 +84,7 @@
   --glass-bg-strong: color-mix(in srgb, #1c1610 90%, transparent);
 }
 
-:root[data-theme="isfahan_lapis"] {
+:root[data-sayr-theme="isfahan_lapis"] {
   color-scheme: dark;
   --bg-primary: #0c121e;
   --bg-stage: #0c121e;
@@ -105,7 +105,7 @@
   --glass-bg-strong: color-mix(in srgb, #131c2e 90%, transparent);
 }
 
-:root[data-theme="aleppo_obsidian"] {
+:root[data-sayr-theme="aleppo_obsidian"] {
   color-scheme: dark;
   --bg-primary: #0f1215;
   --bg-stage: #0f1215;
@@ -126,7 +126,7 @@
   --glass-bg-strong: color-mix(in srgb, #171b20 90%, transparent);
 }
 
-:root[data-theme="chiaroscuro"] {
+:root[data-sayr-theme="chiaroscuro"] {
   color-scheme: dark;
   --bg-primary: #080808;
   --bg-stage: #080808;
@@ -147,7 +147,7 @@
   --glass-bg-strong: color-mix(in srgb, #111111 90%, transparent);
 }
 
-:root[data-theme="samarqand_teal"] {
+:root[data-sayr-theme="samarqand_teal"] {
   color-scheme: dark;
   --bg-primary: #0a1517;
   --bg-stage: #0a1517;
@@ -168,7 +168,7 @@
   --glass-bg-strong: color-mix(in srgb, #112023 90%, transparent);
 }
 
-:root[data-theme="fez_ivory"] {
+:root[data-sayr-theme="fez_ivory"] {
   color-scheme: light;
   --bg-primary: #f2ede4;
   --bg-stage: #f2ede4;
@@ -189,7 +189,7 @@
   --glass-bg-strong: color-mix(in srgb, #f9f6f0 92%, transparent);
 }
 
-:root[data-theme="tezhip_parchment"] {
+:root[data-sayr-theme="tezhip_parchment"] {
   color-scheme: light;
   --bg-primary: #f2eadc;
   --bg-stage: #f2eadc;
@@ -210,7 +210,7 @@
   --glass-bg-strong: color-mix(in srgb, #faf5eb 92%, transparent);
 }
 
-:root[data-theme="kufic_linen"] {
+:root[data-sayr-theme="kufic_linen"] {
   color-scheme: light;
   --bg-primary: #f1f2f4;
   --bg-stage: #f1f2f4;
@@ -231,7 +231,7 @@
   --glass-bg-strong: color-mix(in srgb, #fafafa 92%, transparent);
 }
 
-:root[data-theme="andalus_sand"] {
+:root[data-sayr-theme="andalus_sand"] {
   color-scheme: light;
   --bg-primary: #f3eae2;
   --bg-stage: #f3eae2;
@@ -252,7 +252,7 @@
   --glass-bg-strong: color-mix(in srgb, #fbf6f1 92%, transparent);
 }
 
-:root[data-theme="cordoba_stone"] {
+:root[data-sayr-theme="cordoba_stone"] {
   color-scheme: light;
   --bg-primary: #eeece7;
   --bg-stage: #eeece7;
@@ -273,7 +273,7 @@
   --glass-bg-strong: color-mix(in srgb, #f7f6f2 92%, transparent);
 }
 
-:root[data-theme="nile_papyrus"] {
+:root[data-sayr-theme="nile_papyrus"] {
   color-scheme: light;
   --bg-primary: #edf2ec;
   --bg-stage: #edf2ec;
@@ -294,7 +294,7 @@
   --glass-bg-strong: color-mix(in srgb, #f7faf6 92%, transparent);
 }
 
-:root[data-theme="levant_marble"] {
+:root[data-sayr-theme="levant_marble"] {
   color-scheme: light;
   --bg-primary: #f2eef2;
   --bg-stage: #f2eef2;
@@ -315,7 +315,7 @@
   --glass-bg-strong: color-mix(in srgb, #faf8fa 92%, transparent);
 }
 
-:root[data-theme="bosphorus_day"] {
+:root[data-sayr-theme="bosphorus_day"] {
   color-scheme: light;
   --bg-primary: #ecf1f6;
   --bg-stage: #ecf1f6;

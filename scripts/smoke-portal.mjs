@@ -147,19 +147,27 @@ try {
 
   // Trocar para Árabe RTL + Tema claro fez_ivory + Arquitetura editorial
   const rtlCheck = await evalJs(`(() => {
+    const bgBefore = getComputedStyle(document.body).backgroundColor;
     document.querySelector('[data-lang="ar"]')?.click();
     document.querySelector('[data-theme-id="fez_ivory"]')?.click();
     document.querySelector('[data-arch="editorial"]')?.click();
+    const bgAfter = getComputedStyle(document.body).backgroundColor;
     return {
       dir: document.documentElement.dir,
       shape: document.documentElement.dataset.shape,
       mode: document.documentElement.dataset.portalMode,
+      bgBefore,
+      bgAfter,
+      bgChanged: bgBefore !== bgAfter,
+      hasHeroSvg: Boolean(document.querySelector('#hero-graphic-slot svg')),
       oudHref: document.getElementById('studio-link-oud')?.href || ''
     };
   })()`);
   assert.equal(rtlCheck.dir, 'rtl');
   assert.equal(rtlCheck.shape, 'editorial');
   assert.equal(rtlCheck.mode, 'light');
+  assert.ok(rtlCheck.bgChanged, `Tema claro fez_ivory deve alterar a cor real de fundo (${rtlCheck.bgBefore} -> ${rtlCheck.bgAfter})`);
+  assert.ok(rtlCheck.hasHeroSvg, 'Hero deve renderizar o grafismo SVG escultórico');
   console.log('  ✓ Árabe RTL + tema claro (fez_ivory) + arquitetura editorial sincronizados');
 
   // Mobile 390×844 sem overflow horizontal

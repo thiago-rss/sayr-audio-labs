@@ -21,6 +21,7 @@ import {
 } from '../../core/hub/studioRegistry.js';
 import { createSayrSyncBridge } from '../../core/hub/sayrSyncBridge.js';
 import { getPortalCopy } from './portalI18n.js';
+import { createPortalHeroGraphicSvg } from './portalMotifs.js';
 import { inspectSayrpackForPortal } from './packRouter.js';
 
 const STORAGE_LANG = 'sayr_portal_lang_v1';
@@ -136,11 +137,28 @@ function createStudioEmblemSvg(studioId) {
 function syncPortalCssVars(themeObj) {
   const root = document.documentElement;
   const isLight = themeObj?.mode === 'light' || themeObj?.isLight === true;
+  const sw = Array.isArray(themeObj?.swatch) ? themeObj.swatch : [];
+  const bg = themeObj?.bgPrimary || sw[0] || (isLight ? '#f6f1e7' : '#110e0b');
+  const panel = themeObj?.bgPanel || (isLight ? '#fdfaf3' : '#191511');
+  const text = themeObj?.textPrimary || (isLight ? '#1f1a14' : '#f2eadf');
+  const muted = themeObj?.textMuted || (isLight ? '#5a4f42' : '#bfb3a3');
+  const accent = themeObj?.accentGold || sw[1] || (isLight ? '#9c6b1c' : '#dfb86c');
+  const accent2 = themeObj?.accentMicro || sw[2] || (isLight ? '#78489c' : '#c8a3de');
+  const accent3 = themeObj?.accentCompare || (isLight ? '#1e6b99' : '#7bb8de');
+  const border = isLight ? 'rgba(31, 26, 20, 0.16)' : 'rgba(242, 234, 223, 0.15)';
+
+  root.style.setProperty('--portal-bg', bg);
+  root.style.setProperty('--portal-surface', 'color-mix(in srgb, ' + panel + ' 82%, transparent)');
+  root.style.setProperty('--portal-surface-solid', panel);
+  root.style.setProperty('--portal-text', text);
+  root.style.setProperty('--portal-muted', muted);
+  root.style.setProperty('--portal-accent', accent);
+  root.style.setProperty('--portal-accent-2', accent2);
+  root.style.setProperty('--portal-accent-3', accent3);
+  root.style.setProperty('--portal-border', border);
   root.dataset.portalMode = isLight ? 'light' : 'dark';
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme && themeObj?.swatch?.[0]) {
-    metaTheme.setAttribute('content', themeObj.swatch[0]);
-  }
+  if (metaTheme) metaTheme.setAttribute('content', bg);
 }
 
 function applyVisualState() {
@@ -320,6 +338,11 @@ function renderAll() {
   });
 
   // Cabeçalho & Marca
+  const heroGraphicSlot = document.getElementById('hero-graphic-slot');
+  if (heroGraphicSlot) {
+    heroGraphicSlot.replaceChildren(createPortalHeroGraphicSvg(state.themeId, state.archId));
+  }
+
   const brandSlot = document.getElementById('brand-medallion-slot');
   if (brandSlot) {
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--portal-accent').trim();
