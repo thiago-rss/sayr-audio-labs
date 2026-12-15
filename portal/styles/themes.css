@@ -1,0 +1,566 @@
+/* styles/themes.css v2.5 — 16 Temas Matéricos Sóbrios × 4 Arquiteturas Estruturais de Forma */
+
+:root[data-theme="damascus_oud"] {
+  color-scheme: dark;
+  --bg-primary: #110e0b;
+  --bg-stage: #110e0b;
+  --bg-panel: #191511;
+  --bg-elevated: #211c17;
+  --bg-control: #2b241e;
+  --text-primary: #f2eadf;
+  --text-muted: #bfb3a3;
+  --accent-gold: #dfb86c;
+  --accent-micro: #c8a3de;
+  --accent-compare: #7bb8de;
+  --status-ok: #5bc994;
+  --status-warn: #e3a452;
+  --status-danger: #e07575;
+  --border-subtle: rgba(242, 234, 223, 0.12);
+  --border-strong: rgba(223, 184, 108, 0.34);
+  --glass-bg: color-mix(in srgb, #191511 76%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #191511 90%, transparent);
+}
+
+:root[data-theme="cairo_night"] {
+  color-scheme: dark;
+  --bg-primary: #0b1017;
+  --bg-stage: #0b1017;
+  --bg-panel: #121923;
+  --bg-elevated: #182230;
+  --bg-control: #202d3f;
+  --text-primary: #edf2f7;
+  --text-muted: #a8b7c9;
+  --accent-gold: #e3bc6b;
+  --accent-micro: #c9a3de;
+  --accent-compare: #73bfe3;
+  --status-ok: #57cf98;
+  --status-warn: #e6aa57;
+  --status-danger: #e37878;
+  --border-subtle: rgba(220, 234, 248, 0.12);
+  --border-strong: rgba(227, 188, 107, 0.34);
+  --glass-bg: color-mix(in srgb, #121923 76%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #121923 90%, transparent);
+}
+
+:root[data-theme="istanbul_ebony"] {
+  color-scheme: dark;
+  --bg-primary: #140d10;
+  --bg-stage: #140d10;
+  --bg-panel: #1d1317;
+  --bg-elevated: #26191e;
+  --bg-control: #312027;
+  --text-primary: #f5ecee;
+  --text-muted: #c9b2b9;
+  --accent-gold: #e3b96d;
+  --accent-micro: #dda1bc;
+  --accent-compare: #80bddc;
+  --status-ok: #5dce98;
+  --status-warn: #e6a855;
+  --status-danger: #e87b88;
+  --border-subtle: rgba(245, 228, 234, 0.13);
+  --border-strong: rgba(227, 185, 109, 0.35);
+  --glass-bg: color-mix(in srgb, #1d1317 76%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #1d1317 90%, transparent);
+}
+
+:root[data-theme="baghdad_cedar"] {
+  color-scheme: dark;
+  --bg-primary: #130f0b;
+  --bg-stage: #130f0b;
+  --bg-panel: #1c1610;
+  --bg-elevated: #251d16;
+  --bg-control: #30261d;
+  --text-primary: #f4ece2;
+  --text-muted: #c7b5a3;
+  --accent-gold: #e6ae5c;
+  --accent-micro: #d1a0b6;
+  --accent-compare: #7abed4;
+  --status-ok: #5fce96;
+  --status-warn: #e6a450;
+  --status-danger: #e37770;
+  --border-subtle: rgba(244, 232, 218, 0.13);
+  --border-strong: rgba(230, 174, 92, 0.36);
+  --glass-bg: color-mix(in srgb, #1c1610 76%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #1c1610 90%, transparent);
+}
+
+:root[data-theme="isfahan_lapis"] {
+  color-scheme: dark;
+  --bg-primary: #0c121e;
+  --bg-stage: #0c121e;
+  --bg-panel: #131c2e;
+  --bg-elevated: #1a263d;
+  --bg-control: #22314f;
+  --text-primary: #edf2fa;
+  --text-muted: #aabbd4;
+  --accent-gold: #e3bf6e;
+  --accent-micro: #bea6e6;
+  --accent-compare: #6bc9c4;
+  --status-ok: #5bd19d;
+  --status-warn: #e6ad5a;
+  --status-danger: #e67c84;
+  --border-subtle: rgba(218, 230, 250, 0.14);
+  --border-strong: rgba(107, 201, 196, 0.36);
+  --glass-bg: color-mix(in srgb, #131c2e 76%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #131c2e 90%, transparent);
+}
+
+:root[data-theme="aleppo_obsidian"] {
+  color-scheme: dark;
+  --bg-primary: #0f1215;
+  --bg-stage: #0f1215;
+  --bg-panel: #171b20;
+  --bg-elevated: #1f252c;
+  --bg-control: #293038;
+  --text-primary: #eff3f6;
+  --text-muted: #aeb9c4;
+  --accent-gold: #dcc07b;
+  --accent-micro: #b8a8e0;
+  --accent-compare: #7dc0e3;
+  --status-ok: #58cf98;
+  --status-warn: #e3aa56;
+  --status-danger: #e37878;
+  --border-subtle: rgba(226, 236, 245, 0.12);
+  --border-strong: rgba(220, 192, 123, 0.34);
+  --glass-bg: color-mix(in srgb, #171b20 76%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #171b20 90%, transparent);
+}
+
+:root[data-theme="chiaroscuro"] {
+  color-scheme: dark;
+  --bg-primary: #080808;
+  --bg-stage: #080808;
+  --bg-panel: #111111;
+  --bg-elevated: #1a1a1a;
+  --bg-control: #242424;
+  --text-primary: #f5f5f5;
+  --text-muted: #b5b5b5;
+  --accent-gold: #e5c87a;
+  --accent-micro: #ccaee6;
+  --accent-compare: #82bfe8;
+  --status-ok: #5cd69a;
+  --status-warn: #e8b058;
+  --status-danger: #e87a7a;
+  --border-subtle: rgba(255, 255, 255, 0.13);
+  --border-strong: rgba(229, 200, 122, 0.38);
+  --glass-bg: color-mix(in srgb, #111111 76%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #111111 90%, transparent);
+}
+
+:root[data-theme="samarqand_teal"] {
+  color-scheme: dark;
+  --bg-primary: #0a1517;
+  --bg-stage: #0a1517;
+  --bg-panel: #112023;
+  --bg-elevated: #172b2f;
+  --bg-control: #1f383d;
+  --text-primary: #eaf4f4;
+  --text-muted: #a3bebe;
+  --accent-gold: #e3bc6d;
+  --accent-micro: #c9a6e0;
+  --accent-compare: #70cfe0;
+  --status-ok: #5bd49e;
+  --status-warn: #e6ae5a;
+  --status-danger: #e67c7c;
+  --border-subtle: rgba(214, 240, 240, 0.14);
+  --border-strong: rgba(112, 207, 224, 0.36);
+  --glass-bg: color-mix(in srgb, #112023 76%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #112023 90%, transparent);
+}
+
+:root[data-theme="fez_ivory"] {
+  color-scheme: light;
+  --bg-primary: #f2ede4;
+  --bg-stage: #f2ede4;
+  --bg-panel: #e8e1d5;
+  --bg-elevated: #f9f6f0;
+  --bg-control: #dcd3c3;
+  --text-primary: #1c1712;
+  --text-muted: #52493f;
+  --accent-gold: #7c4d0e;
+  --accent-micro: #652e8a;
+  --accent-compare: #165285;
+  --status-ok: #136641;
+  --status-warn: #854a0a;
+  --status-danger: #9e2424;
+  --border-subtle: rgba(28, 23, 18, 0.14);
+  --border-strong: rgba(124, 77, 14, 0.38);
+  --glass-bg: color-mix(in srgb, #f9f6f0 80%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #f9f6f0 92%, transparent);
+}
+
+:root[data-theme="tezhip_parchment"] {
+  color-scheme: light;
+  --bg-primary: #f2eadc;
+  --bg-stage: #f2eadc;
+  --bg-panel: #e7ddc9;
+  --bg-elevated: #faf5eb;
+  --bg-control: #dbd0b8;
+  --text-primary: #21180e;
+  --text-muted: #574835;
+  --accent-gold: #7e490a;
+  --accent-micro: #702a73;
+  --accent-compare: #175080;
+  --status-ok: #14663f;
+  --status-warn: #82480a;
+  --status-danger: #9e2328;
+  --border-subtle: rgba(33, 24, 14, 0.15);
+  --border-strong: rgba(126, 73, 10, 0.40);
+  --glass-bg: color-mix(in srgb, #faf5eb 80%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #faf5eb 92%, transparent);
+}
+
+:root[data-theme="kufic_linen"] {
+  color-scheme: light;
+  --bg-primary: #f1f2f4;
+  --bg-stage: #f1f2f4;
+  --bg-panel: #e6e8ec;
+  --bg-elevated: #fafafa;
+  --bg-control: #d8dce3;
+  --text-primary: #14171c;
+  --text-muted: #4a515c;
+  --accent-gold: #6e4b10;
+  --accent-micro: #58308c;
+  --accent-compare: #145082;
+  --status-ok: #136643;
+  --status-warn: #82490a;
+  --status-danger: #9e2328;
+  --border-subtle: rgba(20, 23, 28, 0.15);
+  --border-strong: rgba(20, 23, 28, 0.34);
+  --glass-bg: color-mix(in srgb, #fafafa 80%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #fafafa 92%, transparent);
+}
+
+:root[data-theme="andalus_sand"] {
+  color-scheme: light;
+  --bg-primary: #f3eae2;
+  --bg-stage: #f3eae2;
+  --bg-panel: #e8dcd1;
+  --bg-elevated: #fbf6f1;
+  --bg-control: #dbccbe;
+  --text-primary: #221610;
+  --text-muted: #59463b;
+  --accent-gold: #854312;
+  --accent-micro: #732c70;
+  --accent-compare: #16537d;
+  --status-ok: #15633e;
+  --status-warn: #85450a;
+  --status-danger: #9c2424;
+  --border-subtle: rgba(34, 22, 16, 0.15);
+  --border-strong: rgba(133, 67, 18, 0.38);
+  --glass-bg: color-mix(in srgb, #fbf6f1 80%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #fbf6f1 92%, transparent);
+}
+
+:root[data-theme="cordoba_stone"] {
+  color-scheme: light;
+  --bg-primary: #eeece7;
+  --bg-stage: #eeece7;
+  --bg-panel: #e3e0d8;
+  --bg-elevated: #f7f6f2;
+  --bg-control: #d6d2c7;
+  --text-primary: #1c1a17;
+  --text-muted: #504c45;
+  --accent-gold: #754a12;
+  --accent-micro: #663182;
+  --accent-compare: #174e7c;
+  --status-ok: #156341;
+  --status-warn: #82480a;
+  --status-danger: #9e2424;
+  --border-subtle: rgba(28, 26, 23, 0.15);
+  --border-strong: rgba(117, 74, 18, 0.36);
+  --glass-bg: color-mix(in srgb, #f7f6f2 80%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #f7f6f2 92%, transparent);
+}
+
+:root[data-theme="nile_papyrus"] {
+  color-scheme: light;
+  --bg-primary: #edf2ec;
+  --bg-stage: #edf2ec;
+  --bg-panel: #e0e8df;
+  --bg-elevated: #f7faf6;
+  --bg-control: #d2ddd0;
+  --text-primary: #141e16;
+  --text-muted: #425446;
+  --accent-gold: #6b4d0e;
+  --accent-micro: #613085;
+  --accent-compare: #14547a;
+  --status-ok: #12633c;
+  --status-warn: #80480a;
+  --status-danger: #9c2424;
+  --border-subtle: rgba(20, 30, 22, 0.14);
+  --border-strong: rgba(18, 99, 60, 0.36);
+  --glass-bg: color-mix(in srgb, #f7faf6 80%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #f7faf6 92%, transparent);
+}
+
+:root[data-theme="levant_marble"] {
+  color-scheme: light;
+  --bg-primary: #f2eef2;
+  --bg-stage: #f2eef2;
+  --bg-panel: #e7e1e7;
+  --bg-elevated: #faf8fa;
+  --bg-control: #dad2da;
+  --text-primary: #1e161e;
+  --text-muted: #534653;
+  --accent-gold: #754910;
+  --accent-micro: #69298a;
+  --accent-compare: #174e82;
+  --status-ok: #146340;
+  --status-warn: #82480a;
+  --status-danger: #9c232b;
+  --border-subtle: rgba(30, 22, 30, 0.14);
+  --border-strong: rgba(105, 41, 138, 0.36);
+  --glass-bg: color-mix(in srgb, #faf8fa 80%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #faf8fa 92%, transparent);
+}
+
+:root[data-theme="bosphorus_day"] {
+  color-scheme: light;
+  --bg-primary: #ecf1f6;
+  --bg-stage: #ecf1f6;
+  --bg-panel: #dfe7ef;
+  --bg-elevated: #f7fafc;
+  --bg-control: #d0dce8;
+  --text-primary: #121c26;
+  --text-muted: #415263;
+  --accent-gold: #734a0e;
+  --accent-micro: #5b2f8f;
+  --accent-compare: #125088;
+  --status-ok: #126341;
+  --status-warn: #82480a;
+  --status-danger: #9e2229;
+  --border-subtle: rgba(18, 28, 38, 0.14);
+  --border-strong: rgba(18, 80, 136, 0.36);
+  --glass-bg: color-mix(in srgb, #f7fafc 80%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #f7fafc 92%, transparent);
+}
+
+/* =========================================================================
+   4 ARQUITETURAS ESTRUTURAIS DE FORMA (UI REALMENTE MUDA DE FORMA POR TEMA!)
+   ========================================================================= */
+
+/* 1. FLUIDO (Liquid Glass Orgânico — Damasco, Cairo, Nilo, Bósforo) */
+:root[data-shape="pill_liquid"] ,
+:root[data-shape="fluid"]  {
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+}
+
+/* 2. FACETADO (Hardware Chanfrado em 45° — Bagdá, Isfahan, Samarqand, Fez) */
+:root[data-shape="chamfer_architectural"] ,
+:root[data-shape="faceted"]  {
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 6px;
+}
+
+:root[data-shape="chamfer_architectural"] .sayr-strobe-hud ,
+:root[data-shape="faceted"] .sayr-strobe-hud  {
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  border-radius: 0;
+  border-color: var(--border-strong);
+}
+
+:root[data-shape="chamfer_architectural"] .sayr-glass-pod ,
+:root[data-shape="faceted"] .sayr-glass-pod  {
+  position: relative;
+}
+
+:root[data-shape="chamfer_architectural"] .sayr-glass-pod,
+:root[data-shape="faceted"] .sayr-glass-pod,
+:root[data-shape="chamfer_architectural"] .sayr-dock ,
+:root[data-shape="faceted"] .sayr-dock  {
+  clip-path: none;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:root[data-shape="chamfer_architectural"] .sayr-glass-pod::before,
+:root[data-shape="faceted"] .sayr-glass-pod::before,
+:root[data-shape="chamfer_architectural"] .sayr-dock::before ,
+:root[data-shape="faceted"] .sayr-dock::before  {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--glass-sheen), var(--glass-bg);
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  box-shadow: inset 0 1px 0 var(--border-strong), inset 0 -1px 0 var(--border-strong);
+}
+
+:root[data-shape="chamfer_architectural"] .sayr-popover,
+:root[data-shape="faceted"] .sayr-popover,
+:root[data-shape="chamfer_architectural"] .sayr-drawer ,
+:root[data-shape="faceted"] .sayr-drawer  {
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--border-subtle), var(--glass-shadow);
+}
+
+:root[data-shape="chamfer_architectural"] .sayr-hud-track ,
+:root[data-shape="faceted"] .sayr-hud-track  {
+  border-radius: 3px;
+}
+
+/* 3. EDITORIAL (Manuscrito Iluminado & Tipografia Serifada — Istambul, Tezhip, Andalus, Córdoba) */
+:root[data-shape="arch_editorial"] ,
+:root[data-shape="editorial"]  {
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 12px;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+
+:root[data-shape="arch_editorial"] .sayr-brand strong,
+:root[data-shape="editorial"] .sayr-brand strong,
+:root[data-shape="arch_editorial"] .sayr-hud-note-main,
+:root[data-shape="editorial"] .sayr-hud-note-main,
+:root[data-shape="arch_editorial"] #modal-pill-summary,
+:root[data-shape="editorial"] #modal-pill-summary,
+:root[data-shape="arch_editorial"] .sayr-card-head h2,
+:root[data-shape="editorial"] .sayr-card-head h2,
+:root[data-shape="arch_editorial"] .sayr-guide-title ,
+:root[data-shape="editorial"] .sayr-guide-title  {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+:root[data-shape="arch_editorial"] .sayr-glass-pod,
+:root[data-shape="editorial"] .sayr-glass-pod,
+:root[data-shape="arch_editorial"] .sayr-dock,
+:root[data-shape="editorial"] .sayr-dock,
+:root[data-shape="arch_editorial"] .sayr-strobe-hud ,
+:root[data-shape="editorial"] .sayr-strobe-hud  {
+  border: 1px solid var(--border-strong);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bg-primary) 55%, transparent), inset 0 0 0 3px var(--border-subtle), var(--glass-shadow);
+}
+
+/* 4. MONOLITO (Galeria Contemporânea / Osciloscópio Suíço — Chiaroscuro, Alepo, Kufic, Levante) */
+:root[data-shape="monolith_swiss"] ,
+:root[data-shape="monolith"]  {
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-pill: 3px;
+}
+
+:root[data-shape="monolith_swiss"] .sayr-glass-pod,
+:root[data-shape="monolith"] .sayr-glass-pod,
+:root[data-shape="monolith_swiss"] .sayr-dock,
+:root[data-shape="monolith"] .sayr-dock,
+:root[data-shape="monolith_swiss"] .sayr-strobe-hud,
+:root[data-shape="monolith"] .sayr-strobe-hud,
+:root[data-shape="monolith_swiss"] .sayr-popover,
+:root[data-shape="monolith"] .sayr-popover,
+:root[data-shape="monolith_swiss"] .sayr-drawer ,
+:root[data-shape="monolith"] .sayr-drawer  {
+  border: 1px solid var(--border-strong);
+  background: var(--glass-bg-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-shape="monolith_swiss"] .sayr-brand strong,
+:root[data-shape="monolith"] .sayr-brand strong,
+:root[data-shape="monolith_swiss"] .sayr-seg-btn,
+:root[data-shape="monolith"] .sayr-seg-btn,
+:root[data-shape="monolith_swiss"] .sayr-tab ,
+:root[data-shape="monolith"] .sayr-tab  {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+/* INTEGRAÇÃO DA FAIXA DE MISSÃO NAS 4 ARQUITETURAS DE FORMA */
+:root[data-shape="chamfer_architectural"] .sayr-mission-hud ,
+:root[data-shape="faceted"] .sayr-mission-hud  {
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  border-radius: 0;
+  border-color: var(--border-strong);
+}
+
+:root[data-shape="arch_editorial"] .sayr-mission-hud ,
+:root[data-shape="editorial"] .sayr-mission-hud  {
+  border: 1px solid var(--border-strong);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bg-primary) 55%, transparent), inset 0 0 0 3px var(--border-subtle), var(--glass-shadow);
+}
+
+:root[data-shape="arch_editorial"] #mission-title,
+:root[data-shape="editorial"] #mission-title,
+:root[data-shape="arch_editorial"] .sayr-dossier-title ,
+:root[data-shape="editorial"] .sayr-dossier-title  {
+  font-family: var(--font-display);
+}
+
+:root[data-shape="monolith_swiss"] .sayr-mission-hud ,
+:root[data-shape="monolith"] .sayr-mission-hud  {
+  border: 1px solid var(--border-strong);
+  background: var(--glass-bg-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+/* INTEGRAÇÃO DO CARTÃO DE VEREDITO NAS 4 ARQUITETURAS DE FORMA */
+:root[data-shape="chamfer_architectural"] .sayr-verdict-card ,
+:root[data-shape="faceted"] .sayr-verdict-card  {
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--border-subtle), var(--glass-shadow);
+}
+
+:root[data-shape="arch_editorial"] .sayr-verdict-card ,
+:root[data-shape="editorial"] .sayr-verdict-card  {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bg-primary) 55%, transparent), inset 0 0 0 3px var(--border-subtle), var(--glass-shadow);
+}
+
+:root[data-shape="arch_editorial"] #verdict-headline ,
+:root[data-shape="editorial"] #verdict-headline  {
+  font-family: var(--font-display);
+}
+
+:root[data-shape="monolith_swiss"] .sayr-verdict-card ,
+:root[data-shape="monolith"] .sayr-verdict-card  {
+  border-radius: 3px;
+  background: var(--glass-bg-strong);
+}
+
+/* CALIBRAÇÃO CLARO / ESCURO */
+:root[data-color-scheme="dark"] {
+  --gutter-bg: color-mix(in srgb, var(--bg-panel) 84%, #000000 16%);
+  --glass-rim: color-mix(in srgb, var(--accent-gold) 18%, rgba(255, 255, 255, 0.14));
+}
+
+:root[data-color-scheme="light"] {
+  --gutter-bg: color-mix(in srgb, var(--bg-panel) 92%, #000000 8%);
+  --glass-rim: rgba(255, 255, 255, 0.92);
+}
+
+:root[data-color-scheme="light"] .sayr-vu-track,
+:root[data-color-scheme="light"] .sayr-hud-track {
+  background: rgba(20, 16, 12, 0.09);
+}
+
+:root[data-color-scheme="light"] .sayr-segmented,
+:root[data-color-scheme="light"] .sayr-tabs {
+  background: rgba(20, 16, 12, 0.06);
+}
+
+:root[data-color-scheme="light"] .sayr-hud-pill {
+  background: rgba(255, 255, 255, 0.65);
+  border-color: rgba(20, 16, 12, 0.12);
+}
+
+:root[data-color-scheme="light"] .sayr-diag-row,
+:root[data-color-scheme="light"] .sayr-expr-box,
+:root[data-color-scheme="light"] .sayr-badge {
+  background: rgba(255, 255, 255, 0.58);
+}

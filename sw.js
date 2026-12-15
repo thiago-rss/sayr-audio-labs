@@ -1,10 +1,11 @@
-const CACHE_NAME = 'sayr-portal-v1.5.0';
+const CACHE_NAME = 'sayr-portal-v2.0.0';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './assets/icon.svg',
+  './portal/styles/themes.css',
   './portal/styles/portal.css',
   './portal/js/portal.js',
   './portal/js/portalI18n.js',

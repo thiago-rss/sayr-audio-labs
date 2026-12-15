@@ -135,29 +135,12 @@ function createStudioEmblemSvg(studioId) {
 
 function syncPortalCssVars(themeObj) {
   const root = document.documentElement;
-  const cs = getComputedStyle(root);
-  const pick = (...names) => {
-    for (const n of names) {
-      const v = cs.getPropertyValue(n).trim();
-      if (v) return v;
-    }
-    return '';
-  };
   const isLight = themeObj?.mode === 'light' || themeObj?.isLight === true;
-  const bg = pick('--bg-app', '--bg-deep', '--bg-primary', '--bg-canvas') || (isLight ? '#f4efe6' : '#12100d');
-  const surface = pick('--bg-panel', '--bg-card', '--bg-surface', '--surface-elevated') || (isLight ? '#fcf9f2' : '#1b1713');
-  const text = pick('--text-main', '--text-primary', '--fg-main') || (isLight ? '#1f1a14' : '#f3ebe0');
-  const muted = pick('--text-secondary', '--text-muted', '--fg-muted') || (isLight ? '#574c3e' : '#b7aa97');
-  const accent = pick('--accent-gold', '--accent-primary', '--accent') || (themeObj?.swatch?.[1] || '#d4a654');
-  const border = pick('--border-subtle', '--border-color', '--line-subtle') || (isLight ? 'rgba(31,26,20,0.16)' : 'rgba(243,235,224,0.16)');
-
-  root.style.setProperty('--portal-bg', bg);
-  root.style.setProperty('--portal-surface', surface);
-  root.style.setProperty('--portal-text', text);
-  root.style.setProperty('--portal-muted', muted);
-  root.style.setProperty('--portal-accent', accent);
-  root.style.setProperty('--portal-border', border);
   root.dataset.portalMode = isLight ? 'light' : 'dark';
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme && themeObj?.swatch?.[0]) {
+    metaTheme.setAttribute('content', themeObj.swatch[0]);
+  }
 }
 
 function applyVisualState() {
@@ -172,7 +155,68 @@ function applyVisualState() {
   safeWriteStorage(STORAGE_LANG, state.lang);
 }
 
+function updateSessionSummaryPill() {
+  const pill = document.getElementById('session-pill-summary');
+  if (!pill) return;
+  const m = PORTAL_MAQAMAT.find((x) => x.id === state.entityId);
+  const r = PORTAL_ROOTS.find((x) => x.q === state.rootQ);
+  const mName = m ? m.label.replace(/^Maqam\s+/, '') : state.entityId;
+  const rName = r ? r.label.split(' ')[0] : 'C';
+  pill.textContent = mName + ' · ' + rName + ' · ' + state.a4Hz + ' Hz';
+}
+
+function showPortalToast(msg) {
+  const el = document.getElementById('portal-toast');
+  if (!el || !msg) return;
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(/** @type {any} */ (el)._t);
+  /** @type {any} */ (el)._t = setTimeout(() => { el.hidden = true; }, 2200);
+}
+
+function renderHelpModalTab(tabId) {
+  const body = document.getElementById('portal-help-body');
+  if (!body) return;
+  document.querySelectorAll('[data-help-tab]').forEach((b) => {
+    const on = b.getAttribute('data-help-tab') === tabId;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+  const frag = document.createDocumentFragment();
+  const addItem = (title, desc) => {
+    const box = mkEl('div', 'portal-help-item');
+    box.append(mkEl('strong', '', title), mkEl('p', '', desc));
+    frag.append(box);
+  };
+  if (tabId === 'manual') {
+    addItem('1. Escolha um Estúdio da Suíte', 'Oud Visualizer (braço 24-TET/53-TET), Sayr Melograph (afinação óptica + Física Sonora), Sayr FretLab (cordas trasteadas 4–8c) e Sayr MicroLab (teclados microtonais, 32-TET e Tonnetz).');
+    addItem('2. Sessão Sincronizada (#s=...)', 'Abra o botão Sessão na barra superior para escolher Maqam, Tônica, A4 e Temperamento. Todos os links dos estúdios herdam esse contexto automaticamente.');
+    addItem('3. Sincronia ao Vivo entre Abas', 'Com dois ou mais estúdios abertos no mesmo navegador, tema, idioma, A4, tônica e notas tocam em sincronia via BroadcastChannel anti-eco.');
+    addItem('4. Modo Professor (.sayrpack)', 'Use o Inspetor .sayrpack para validar tarefas de professor ou relatórios de aluno e abrir diretamente no estúdio recomendado.');
+  } else if (tabId === 'legends') {
+    addItem('Ativo · PWA Offline', 'O estúdio funciona 100% localmente no navegador após o primeiro carregamento, sem telemetria e com CSP estrita.');
+    addItem('Sessão #s=...', 'Payload Base64URL sanitizado que transporta Maqam, Tônica, A4, Temperamento, Tema, Arquitetura e Idioma entre estúdios.');
+    addItem('16 Temas WCAG × 4 Arquiteturas', '8 paletas escuras e 8 claras com contraste AA/AAA combináveis com geometria Fluido, Facetado, Editorial ou Monolito.');
+    addItem('Modo Daltonismo', 'Ativa contornos de foco explícitos e sublinhado nos estados ativos para independência de cor.');
+  } else {
+    addItem('Atalho S', 'Abre ou recolhe a gaveta de Sessão Sincronizada (#s=...).');
+    addItem('Atalho T', 'Abre o seletor flutuante de 16 Temas WCAG e 4 Arquiteturas.');
+    addItem('Atalho ?', 'Abre este modal de Manual, Legendas e Atalhos.');
+    addItem('Tecla Esc', 'Fecha qualquer popover ou modal aberto instantaneamente.');
+  }
+  body.replaceChildren(frag);
+}
+
+function openHelpModal(tabId = 'manual') {
+  const modal = document.getElementById('portal-help-modal');
+  if (!modal) return;
+  renderHelpModalTab(tabId);
+  modal.hidden = false;
+  document.getElementById('btn-close-help-modal')?.focus();
+}
+
 function updateStudioLinks() {
+  updateSessionSummaryPill();
   const urls = buildPortalStudioUrls({
     entityId: state.entityId,
     rootQ: state.rootQ,
@@ -598,8 +642,95 @@ function initPortal() {
     });
   }
 
+  const sessionDrawer = document.getElementById('session-drawer');
+  const btnSession = document.getElementById('btn-session-toggle');
+  const setSessionOpen = (open) => {
+    if (!sessionDrawer || !btnSession) return;
+    sessionDrawer.hidden = !open;
+    btnSession.setAttribute('aria-expanded', String(open));
+    btnSession.classList.toggle('is-active', open);
+  };
+  btnSession?.addEventListener('click', () => setSessionOpen(Boolean(sessionDrawer?.hidden)));
+  document.getElementById('btn-close-session')?.addEventListener('click', () => setSessionOpen(false));
+  document.getElementById('btn-hero-session')?.addEventListener('click', () => {
+    setSessionOpen(true);
+    sessionDrawer?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  const btnMenu = document.getElementById('btn-menu-popover');
+  const popMenu = document.getElementById('menu-popover');
+  const closeMenu = () => {
+    if (popMenu) popMenu.hidden = true;
+    btnMenu?.setAttribute('aria-expanded', 'false');
+  };
+  btnMenu?.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    if (!popMenu) return;
+    const willOpen = popMenu.hidden;
+    popMenu.hidden = !willOpen;
+    btnMenu.setAttribute('aria-expanded', String(willOpen));
+  });
+  document.addEventListener('click', (ev) => {
+    if (popMenu && !popMenu.hidden && !popMenu.contains(/** @type {Node} */ (ev.target)) && ev.target !== btnMenu) {
+      closeMenu();
+    }
+  });
+
+  const CB_KEY = 'sayr_portal_colorblind_v1';
+  let cbOn = safeReadStorage(CB_KEY, '0') === '1';
+  const applyCb = () => {
+    document.body.dataset.colorblind = cbOn ? '1' : '0';
+    const b = document.getElementById('btn-menu-colorblind');
+    if (b) {
+      b.setAttribute('aria-pressed', String(cbOn));
+      b.classList.toggle('is-active', cbOn);
+    }
+  };
+  applyCb();
+  document.getElementById('btn-menu-colorblind')?.addEventListener('click', () => {
+    cbOn = !cbOn;
+    safeWriteStorage(CB_KEY, cbOn ? '1' : '0');
+    applyCb();
+    showPortalToast(cbOn ? 'Modo Daltonismo ativado' : 'Modo Daltonismo desativado');
+  });
+
+  const helpModal = document.getElementById('portal-help-modal');
+  const closeHelp = () => { if (helpModal) helpModal.hidden = true; };
+  document.getElementById('btn-close-help-modal')?.addEventListener('click', closeHelp);
+  helpModal?.addEventListener('click', (ev) => { if (ev.target === helpModal) closeHelp(); });
+  document.querySelectorAll('[data-help-tab]').forEach((b) => {
+    b.addEventListener('click', () => renderHelpModalTab(b.getAttribute('data-help-tab') || 'manual'));
+  });
+  document.getElementById('btn-menu-manual')?.addEventListener('click', () => { closeMenu(); openHelpModal('manual'); });
+  document.getElementById('btn-menu-legends')?.addEventListener('click', () => { closeMenu(); openHelpModal('legends'); });
+  document.getElementById('btn-menu-shortcuts')?.addEventListener('click', () => { closeMenu(); openHelpModal('shortcuts'); });
+  document.getElementById('btn-hero-manual')?.addEventListener('click', () => openHelpModal('manual'));
+  document.getElementById('btn-hero-legends')?.addEventListener('click', () => openHelpModal('legends'));
+  document.getElementById('btn-menu-pack')?.addEventListener('click', () => {
+    closeMenu();
+    document.getElementById('pack-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    const tag = (/** @type {HTMLElement | null} */ (ev.target))?.tagName || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (ev.key === 'Escape') {
+      closeMenu();
+      closeHelp();
+      setSessionOpen(false);
+    } else if (ev.key === '?') {
+      ev.preventDefault();
+      openHelpModal('shortcuts');
+    } else if (ev.key === 's' || ev.key === 'S') {
+      setSessionOpen(Boolean(sessionDrawer?.hidden));
+    } else if (ev.key === 't' || ev.key === 'T') {
+      document.getElementById('btn-appearance-popover')?.click();
+    }
+  });
+
   hydrateSelectors();
   renderAll();
+  updateSessionSummaryPill();
 
   if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
