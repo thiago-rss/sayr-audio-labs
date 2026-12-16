@@ -132,16 +132,17 @@ try {
     const meloHref = document.getElementById('studio-link-melograph')?.href || '';
     const fretHref = document.getElementById('studio-link-fretlab')?.href || '';
     const microHref = document.getElementById('studio-link-microlab')?.href || '';
+  const iqaHref = document.getElementById('studio-link-iqa')?.href || '';
     const gridText = document.getElementById('portal-studios-grid')?.textContent || '';
-    return { themes, archs, langs, studios, oudHref, meloHref, fretHref, microHref, gridText };
+    return { themes, archs, langs, studios, oudHref, meloHref, fretHref, microHref, iqaHref, gridText };
   })()`);
 
   assert.equal(snap.themes, 16, 'Deve renderizar 16 temas');
   assert.equal(snap.archs, 4, 'Deve renderizar 4 arquiteturas');
   assert.equal(snap.langs, 6, 'Deve renderizar 6 idiomas');
-  assert.equal(snap.studios, 4, 'Deve renderizar 4 cards de estúdios ativos (Oud, Melograph, FretLab, MicroLab)');
+  assert.equal(snap.studios, 5, 'Deve renderizar 5 cards de estúdios ativos');
   assert.ok(snap.oudHref.includes('#s=') && snap.meloHref.includes('#s=') && snap.fretHref.includes('#s=') && snap.microHref.includes('#s='));
-  assert.ok(!snap.gridText.includes("Iqa' Studio") && !snap.gridText.includes('Sayr Iqa'), 'Portal não deve anunciar Sayr Iqa Studio');
+  assert.ok(snap.gridText.includes("Iqa' Studio") && snap.iqaHref.includes('#s='), 'Portal deve exibir o 5º estúdio com #s=... ativo');
   assert.ok(snap.gridText.includes('v5.2.0') && snap.gridText.includes('v5.13.0') && snap.gridText.includes('v4.0.0') && snap.gridText.includes('v11.2.0'), 'Cards devem exibir as versões oficiais dos 4 estúdios');
   console.log('  ✓ Desktop 1366×840: 16 temas × 4 arquiteturas × 6 idiomas × 4 estúdios ativos (v5.13 / v4.0 / v11.2 / v5.2)');
 

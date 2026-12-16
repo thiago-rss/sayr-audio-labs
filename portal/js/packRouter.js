@@ -17,7 +17,9 @@ export function inspectSayrpackForPortal(rawText) {
   }
 
   const appRaw = sanitizeTextField(parsed.app || '', 32).toLowerCase();
-  const recommendedStudio = appRaw.includes('micro') || appRaw.includes('piano')
+  const recommendedStudio = appRaw.includes('iqa') || appRaw.includes('drum')
+    ? 'iqa'
+    : appRaw.includes('micro') || appRaw.includes('piano')
     ? 'microlab'
     : appRaw.includes('melo')
       ? 'melograph'

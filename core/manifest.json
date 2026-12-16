@@ -5,7 +5,8 @@
     "oud": "../App-Oud-Visualizer",
     "melo": "../App-Sayr-Melograph",
     "fret": "../app-sayr-fretlab",
-    "micro": "../app-sayr-microlab"
+    "micro": "../app-sayr-microlab",
+    "iqa": "../app-sayr-iqa"
   },
   "modules": [
     {
@@ -35,7 +36,8 @@
         "oud": "js/audio/midiMpeBridge.js",
         "melo": "js/audio/midiMpeBridge.js",
         "fret": "js/audio/midiMpeBridge.js",
-        "micro": "js/audio/midiMpeBridge.js"
+        "micro": "js/audio/midiMpeBridge.js",
+        "iqa": "js/audio/midiMpeBridge.js"
       }
     },
     {
@@ -45,7 +47,8 @@
         "oud": "js/audio/audioSignalChain.js",
         "melo": "js/audio/audioSignalChain.js",
         "fret": "js/audio/audioSignalChain.js",
-        "micro": "js/audio/audioSignalChain.js"
+        "micro": "js/audio/audioSignalChain.js",
+        "iqa": "js/audio/audioSignalChain.js"
       }
     },
     {
@@ -55,7 +58,8 @@
         "oud": "js/audio/instrumentAudioRegistry.js",
         "melo": "js/audio/instrumentAudioRegistry.js",
         "fret": "js/audio/instrumentAudioRegistry.js",
-        "micro": "js/audio/instrumentAudioRegistry.js"
+        "micro": "js/audio/instrumentAudioRegistry.js",
+        "iqa": "js/audio/instrumentAudioRegistry.js"
       }
     },
     {
@@ -75,7 +79,8 @@
         "oud": "js/core/themes.js",
         "melo": "js/core/themes.js",
         "fret": "js/core/themes.js",
-        "micro": "js/core/themes.js"
+        "micro": "js/core/themes.js",
+        "iqa": "js/core/themes.js"
       }
     },
     {
@@ -85,7 +90,8 @@
         "oud": "js/core/securityGuard.js",
         "melo": "js/core/securityGuard.js",
         "fret": "js/core/securityGuard.js",
-        "micro": "js/security/securityGuard.js"
+        "micro": "js/security/securityGuard.js",
+        "iqa": "js/security/securityGuard.js"
       }
     },
     {
@@ -95,7 +101,8 @@
         "oud": "js/core/sayrSyncBridge.js",
         "melo": "js/core/sayrSyncBridge.js",
         "fret": "js/core/sayrSyncBridge.js",
-        "micro": "js/core/sayrSyncBridge.js"
+        "micro": "js/core/sayrSyncBridge.js",
+        "iqa": "js/core/sayrSyncBridge.js"
       }
     },
     {

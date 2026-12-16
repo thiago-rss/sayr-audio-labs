@@ -62,10 +62,10 @@ for (const asset of [
 console.log('  ✓ sw.js cobre 100% dos assets do Portal no disco');
 
 const reg = await import('file://' + path.join(HUB, 'core/hub/studioRegistry.js'));
-assert.equal(reg.SAYR_STUDIOS.length, 4);
+assert.equal(reg.SAYR_STUDIOS.length, 5);
 assert.ok(reg.SAYR_STUDIOS.every((s) => s.status === 'live'), 'Todos os 4 estúdios registrados devem estar live');
 assert.ok(reg.SAYR_STUDIOS.some((s) => s.id === 'microlab'));
-assert.ok(!reg.SAYR_STUDIOS.some((s) => s.id === 'iqa'), 'Sayr Iqa Studio não deve ser anunciado no Portal');
+assert.ok(reg.SAYR_STUDIOS.some((s) => s.id === 'iqa' && s.status === 'live'));
 const urls = reg.buildPortalStudioUrls({
   entityId: 'bayati', rootQ: 4, a4Hz: 432, lang: 'ar', themeId: 'fez_ivory', archId: 'editorial', temperamentId: 'werckmeister_iii'
 });
@@ -73,6 +73,7 @@ assert.ok(urls.oud.startsWith('https://thiago-rss.github.io/app-oud-visualizer/#
 assert.ok(urls.melograph.startsWith('https://thiago-rss.github.io/app-sayr-melograph/#s='));
 assert.ok(urls.fretlab.startsWith('https://thiago-rss.github.io/app-sayr-fretlab/#s='));
 assert.ok(urls.microlab.startsWith('https://thiago-rss.github.io/app-sayr-microlab/#s='));
+assert.ok(urls.iqa.startsWith('https://thiago-rss.github.io/app-sayr-iqa/#s='));
 assert.ok(reg.SAYR_STUDIOS.every((s) => typeof s.version === 'string' && s.version.length >= 5), 'Todos os 4 estúdios devem declarar version');
 const parsedHash = reg.parsePortalSessionHash(urls.microlab.slice(urls.microlab.indexOf('#s=')));
 assert.equal(parsedHash?.entityId, 'bayati');

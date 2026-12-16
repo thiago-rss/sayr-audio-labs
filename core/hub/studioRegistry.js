@@ -83,6 +83,16 @@ export const SAYR_STUDIOS = Object.freeze([
     status: 'live',
     capabilities: ['16 Teclados Escultóricos', '12/24/32-TET & 53-TET', 'Scala .scl/.kbm', 'Série Harmônica & Tonnetz', 'SRS & Modo Professor', 'USB/BLE MIDI + MPE']
   }
+,
+  {
+    id: 'iqa',
+    name: "Sayr Iqa' Studio",
+    version: '2.1.0',
+    repo: 'app-sayr-iqa',
+    url: 'https://thiago-rss.github.io/app-sayr-iqa/',
+    status: 'live',
+    capabilities: ['Roda 360° (60fps)', 'Bateria 8 Pistas', '19 Ritmos Culturais', 'Polirritmia LCM', 'Drone & Improviso', 'Onset AudioWorklet']
+  }
 ]);
 
 function toBase64Url(str) {
@@ -114,11 +124,16 @@ export function buildPortalStudioUrls(opts = {}) {
     v: 1, e: entityId, r: rootQ, t: temperamentId, a: a4Hz, l: lang, lang, th, arch
   }));
 
+  const iqaHash = '#s=' + toBase64Url(JSON.stringify({
+    v: 1, app: 'iqa', e: entityId, th, arch, l: lang, lang
+  }));
+
   return {
     oud: SAYR_STUDIOS[0].url + oudHash,
     melograph: SAYR_STUDIOS[1].url + meloHash,
     fretlab: SAYR_STUDIOS[2].url + fretHash,
-    microlab: SAYR_STUDIOS[3].url + microHash
+    microlab: SAYR_STUDIOS[3].url + microHash,
+    iqa: SAYR_STUDIOS[4].url + iqaHash
   };
 }
 
