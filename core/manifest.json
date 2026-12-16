@@ -1,6 +1,6 @@
 {
   "schema": "sayr-core/v2",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "repos": {
     "oud": "../App-Oud-Visualizer",
     "melo": "../App-Sayr-Melograph",
@@ -176,6 +176,17 @@
         "fret": "js/audio/fieldReportEngine.js",
         "micro": "js/audio/fieldReportEngine.js",
         "iqa": "js/audio/fieldReportEngine.js"
+      }
+    },
+    {
+      "id": "sayrUrlCodec",
+      "source": "core/hub/sayrUrlCodec.js",
+      "targets": {
+        "oud": "js/core/sayrUrlCodec.js",
+        "melo": "js/core/sayrUrlCodec.js",
+        "fret": "js/core/sayrUrlCodec.js",
+        "micro": "js/core/sayrUrlCodec.js",
+        "iqa": "js/core/sayrUrlCodec.js"
       }
     }
   ]

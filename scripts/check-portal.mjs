@@ -16,7 +16,8 @@ const jsFiles = [
   'portal/js/packVaultStore.js',
   'portal/js/portalWorkbench.js',
   'portal/js/portalAudioMidiHub.js',
-  'core/hub/sayrpackCodec.js', 'core/audio/fieldReportEngine.js',
+  'core/hub/sayrpackCodec.js',
+  'core/hub/sayrUrlCodec.js', 'core/audio/fieldReportEngine.js',
   'core/audio/pitchEngine.js',
   'core/audio/fieldReportEngine.js',
   'scripts/probe-live.mjs',
@@ -247,3 +248,13 @@ assert.equal(sampleRep.environment.viewport.width, 1366);
 const sampleMd = fieldMod.formatFieldReportMarkdown(sampleRep);
 assert.ok(sampleMd.includes('# Sayr Audio Labs — Field Validation Report') && sampleMd.includes('sayr-field-report/v1'));
 console.log('  ✓ Portal v2.4 & sayr-core v2.4: 10 Micro-Demos (#s=...) nos 5 estúdios + fieldReportEngine.js (JSON/MD) OK');
+
+const urlCodec = await import(new URL('../core/hub/sayrUrlCodec.js', import.meta.url).href);
+assert.equal(Object.keys(urlCodec.SAYR_STUDIO_URLS).length, 6);
+const builtHash = urlCodec.buildStudioDeepLinkHash('melograph', { entityId: 'bayati', rootQ: 4, a4Hz: 432, temperamentId: 'turkish_53tet', lang: 'ar', themeId: 'fez_ivory', archId: 'editorial' });
+const decodedPayload = urlCodec.decodeStudioDeepLinkPayload(builtHash, (txt) => JSON.parse(txt));
+assert.equal(decodedPayload?.e, 'bayati');
+assert.equal(decodedPayload?.a, 432);
+assert.equal(decodedPayload?.lang, 'ar');
+assert.equal(urlCodec.decodeStudioDeepLinkPayload('#s=<script>bad</script>', (txt) => JSON.parse(txt)), null);
+console.log('  ✓ sayr-core v2.5: sayrUrlCodec.js SSOT (6 URLs + Base64URL + 5 estúdios + anti-XSS) OK');

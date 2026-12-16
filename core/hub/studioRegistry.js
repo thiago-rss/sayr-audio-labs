@@ -1,3 +1,4 @@
+import { encodeBase64UrlUtf8, decodeBase64UrlUtf8 } from './sayrUrlCodec.js';
 // @ts-check
 /**
  * studioRegistry.js — Registro canônico dos estúdios Sayr Audio Labs e codec de ponte #s=... (v1.4.0)
@@ -95,12 +96,7 @@ export const SAYR_STUDIOS = Object.freeze([
   }
 ]);
 
-function toBase64Url(str) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
+function toBase64Url(str) { return encodeBase64UrlUtf8(str); }
 
 export function buildPortalStudioUrls(opts = {}) {
   const entityId = String(opts.entityId || 'rast').replace(/^maqam_/, '').trim().slice(0, 48) || 'rast';
@@ -137,14 +133,7 @@ export function buildPortalStudioUrls(opts = {}) {
   };
 }
 
-function fromBase64Url(b64u) {
-  const padded = String(b64u || '').replace(/-/g, '+').replace(/_/g, '/');
-  const padLen = (4 - (padded.length % 4)) % 4;
-  const bin = atob(padded + '='.repeat(padLen));
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
-}
+function fromBase64Url(b64u) { return decodeBase64UrlUtf8(b64u); }
 
 /**
  * Decodifica e sanitiza um hash #s=... aberto diretamente no Portal.
