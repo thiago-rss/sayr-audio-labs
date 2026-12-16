@@ -18,6 +18,7 @@ const jsFiles = [
   'portal/js/portalAudioMidiHub.js',
   'core/hub/sayrpackCodec.js',
   'core/audio/pitchEngine.js',
+  'core/theory/bibliographyRegistry.js',
   'core/hub/studioRegistry.js',
   'core/hub/sayrSyncBridge.js',
   'core/ui/audioCalibrationPanel.js',
@@ -41,7 +42,7 @@ assert.ok(html.includes("script-src 'self'") && html.includes("object-src 'none'
 console.log('  ✓ CSP estrita em index.html');
 
 const emojiRe = /\p{Extended_Pictographic}/u;
-for (const rel of ['portal/js/portal.js', 'portal/js/portalI18n.js', 'portal/js/packRouter.js', 'portal/js/portalAudioMidiHub.js', 'core/hub/sayrpackCodec.js', 'core/theory/scalaKbm.js', 'core/audio/bleMidiBridge.js']) {
+for (const rel of ['portal/js/portal.js', 'portal/js/portalI18n.js', 'portal/js/packRouter.js', 'portal/js/portalAudioMidiHub.js', 'core/hub/sayrpackCodec.js', 'core/theory/bibliographyRegistry.js', 'core/theory/scalaKbm.js', 'core/audio/bleMidiBridge.js']) {
   const src = fs.readFileSync(path.join(HUB, rel), 'utf8');
   assert.ok(!/\b(innerHTML|outerHTML)\s*=/.test(src), `Sink innerHTML/outerHTML detectado em ${rel}`);
   assert.ok(!/\beval\s*\(|new\s+Function\s*\(/.test(src), `eval/Function detectado em ${rel}`);
@@ -212,3 +213,13 @@ const capsCheck = audioHubMod.detectPortalAudioMidiCapabilities(null, null);
 assert.equal(typeof capsCheck.hasWebAudio, 'boolean');
 assert.equal(typeof capsCheck.hasBleMidi, 'boolean');
 console.log('  ✓ sayr-core v2.2: sayrpackCodec.js SSOT (sayrpack/v1 + oudpack/v1 + 5 estúdios) & Central Áudio/MIDI OK');
+
+const bibMod = await import(new URL('../core/theory/bibliographyRegistry.js', import.meta.url).href);
+assert.ok(bibMod.BIBLIOGRAPHY_ENTRIES.length >= 35, 'Catálogo bibliográfico deve ter >=35 obras');
+assert.equal(bibMod.BIBLIOGRAPHY_DOMAINS.length, 7);
+for (const lg of ['pt', 'en', 'es', 'fr', 'ar', 'tr']) {
+  assert.ok(bibMod.getBibliographyHeading(lg).length > 4);
+}
+const bibSample = bibMod.resolveBibliographyForLesson({ studioId: 'oud', lessonId: 'les_56_istanbul_aqsaq_9_8_53tet', textHint: '53-TET Aqsaq Segah' });
+assert.ok(bibSample.length >= 2 && bibSample.some((r) => r.domain === 'makam_ottoman'));
+console.log('  ✓ sayr-core v2.3: bibliographyRegistry.js (' + bibMod.BIBLIOGRAPHY_ENTRIES.length + ' obras · 7 domínios · 6 idiomas) OK');

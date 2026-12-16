@@ -421,3 +421,13 @@ body[data-colorblind="1"] .portal-menu-row.is-active {
 .wb-audio-calib-slot .sayr-calib-body { display: grid; gap: 10px; margin-top: 12px; }
 .wb-audio-calib-slot .sayr-calib-slider { display: grid; gap: 4px; font-size: 0.86rem; }
 .wb-audio-calib-slot .sayr-calib-slider-head { display: flex; justify-content: space-between; gap: 8px; }
+
+/* Catálogo Bibliográfico Curado (Portal + sayr-core v2.3.0) */
+.wb-biblio-heading { margin-top: 18px; }
+.wb-biblio-groups { display: grid; gap: 8px; margin-top: 8px; }
+.wb-biblio-domain { border: 1px solid var(--border-subtle, rgba(255,255,255,0.14)); border-radius: 14px; padding: 10px 14px; background: var(--bg-panel, rgba(255,255,255,0.03)); }
+.wb-biblio-summary { cursor: pointer; font-weight: 600; font-size: 0.92rem; }
+.wb-biblio-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.wb-biblio-item { display: grid; gap: 2px; padding-top: 6px; border-top: 1px dashed var(--border-subtle, rgba(255,255,255,0.12)); }
+.wb-biblio-cite { font-size: 0.86rem; font-weight: 600; }
+.wb-biblio-note { font-size: 0.82rem; }

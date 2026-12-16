@@ -21,7 +21,9 @@ Hub unificado, vitrine e biblioteca compartilhada (`sayr-core`) da suíte **Sayr
 node scripts/test-suite.mjs
 ```
 
-### Novidades v2.3.0 & sayr-core v2.2.0
+### Novidades v2.3.0 & sayr-core v2.3.0
 - **`core/hub/sayrpackCodec.js` (SSOT):** codec canônico `sayrpack/v1` (retrocompatível `oudpack/v1`) sincronizado nos 5 estúdios + Portal.
 - **`core/audio/pitchEngine.js` (SSOT):** motor YIN/DI unificado em paridade SHA-256 entre *Oud Visualizer* e *Sayr Melograph*.
 - **Central de Calibração Áudio & MIDI:** 5ª aba da Bancada do Portal com diagnóstico de navegador, 11 perfis de instrumento, teste de microfone VU + auto-calibração de ruído, painel de EQ/pré-ganho com broadcast ao vivo (`BroadcastChannel`) e scanner USB/BLE MIDI.
+
+- **`core/theory/bibliographyRegistry.js` (SSOT · sayr-core v2.3.0):** 38 referências bibliográficas verificadas em 7 domínios (6 idiomas) acopladas às 185 lições dos 5 estúdios e à Biblioteca do Portal.

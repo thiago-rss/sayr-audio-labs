@@ -77,7 +77,7 @@ export const HISTORICAL_TEMPERAMENTS = Object.freeze([
     namePt: 'Entonação Justa (7-Limit / Blue)',
     nameEn: '7-Limit Just Intonation (Septimal)',
     family: 'just',
-    wolfInterval: null,
+    wolfInterval: 'D–A (-21.5c)',
     offsetsCents: Object.freeze([0, 11.73, 3.91, -33.13, -13.69, -1.96, -17.49, 1.96, 13.69, -15.64, -31.17, -11.73])
   }),
   Object.freeze({
@@ -93,7 +93,7 @@ export const HISTORICAL_TEMPERAMENTS = Object.freeze([
     namePt: 'Otomano 53-TET (Holdrian)',
     nameEn: 'Ottoman 53-TET (Holdrian)',
     family: 'maqam',
-    wolfInterval: null,
+    wolfInterval: 'G#–Eb (-22.6c)',
     offsetsCents: Object.freeze([0, 13.21, 3.77, -5.66, 7.55, -1.89, 11.32, 1.89, 15.09, 5.66, -3.77, 9.43])
   }),
   Object.freeze({
@@ -101,7 +101,7 @@ export const HISTORICAL_TEMPERAMENTS = Object.freeze([
     namePt: 'Justo / Zalzal (11/9 · 12/11)',
     nameEn: 'Just / Zalzal (11/9 · 12/11)',
     family: 'maqam',
-    wolfInterval: null,
+    wolfInterval: 'D–A (-21.5c)',
     offsetsCents: Object.freeze([0, 11.73, 3.91, 15.64, -52.59, -1.96, -9.78, 1.96, 13.69, -15.64, 17.6, -50.64])
   })
 ]);

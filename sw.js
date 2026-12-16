@@ -23,7 +23,8 @@ const PRECACHE_ASSETS = [
   './core/audio/audioSignalChain.js',
   './core/audio/instrumentAudioRegistry.js',
   './core/ui/audioCalibrationPanel.js',
-  './core/audio/bleMidiBridge.js'
+  './core/audio/bleMidiBridge.js',
+  './core/theory/bibliographyRegistry.js'
 ];
 
 self.addEventListener('install', (event) => {

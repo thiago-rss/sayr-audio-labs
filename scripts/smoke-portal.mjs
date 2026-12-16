@@ -177,6 +177,8 @@ try {
     document.querySelector('[data-recipe-id="rec_hijaz_strings_432"]')?.click();
     const afterRecipeHref = document.getElementById('studio-link-iqa')?.href || '';
     document.querySelector('[data-wb-tab="library"]')?.click();
+    const bibDomains = document.querySelectorAll('.wb-biblio-domain').length;
+    if (bibDomains !== 7) throw new Error('Esperava 7 domínios bibliográficos na Biblioteca, obteve ' + bibDomains);
     document.querySelector('[data-curated-vault="ref_melo_report_sample"]')?.click();
     document.querySelector('[data-wb-tab="evolution"]')?.click();
     const evoText = document.getElementById('portal-workbench-body')?.textContent || '';

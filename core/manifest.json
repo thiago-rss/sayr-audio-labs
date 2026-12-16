@@ -1,6 +1,6 @@
 {
   "schema": "sayr-core/v2",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "repos": {
     "oud": "../App-Oud-Visualizer",
     "melo": "../App-Sayr-Melograph",
@@ -154,6 +154,17 @@
       "targets": {
         "oud": "js/audio/pitchEngine.js",
         "melo": "js/audio/pitchEngine.js"
+      }
+    },
+    {
+      "id": "bibliographyRegistry",
+      "source": "core/theory/bibliographyRegistry.js",
+      "targets": {
+        "oud": "js/core/bibliographyRegistry.js",
+        "melo": "js/core/bibliographyRegistry.js",
+        "fret": "js/core/bibliographyRegistry.js",
+        "micro": "js/theory/bibliographyRegistry.js",
+        "iqa": "js/core/bibliographyRegistry.js"
       }
     }
   ]

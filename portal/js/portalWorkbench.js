@@ -5,6 +5,7 @@
 import { SAYR_STUDIOS, buildPortalStudioUrls } from '../../core/hub/studioRegistry.js';
 import { getPortalCopy } from './portalI18n.js';
 import { STUDY_RECIPES, CURATED_SCL_FILES, CURATED_PACKS } from './curatedLibrary.js';
+import { listBibliographyByDomain, getBibliographyHeading, getBibliographyDomainLabel, formatCitationText } from '../../core/theory/bibliographyRegistry.js';
 import { createPortalAudioMidiHub } from './portalAudioMidiHub.js';
 import {
   loadVaultPacks,
@@ -277,7 +278,7 @@ export function createPortalWorkbench(api) {
     pane.replaceChildren(bar, listWrap);
   }
 
-  function renderLibraryPane(pane, copy) {
+  function renderLibraryPane(pane, copy, lang = 'pt') {
     const frag = document.createDocumentFragment();
 
     frag.append(mkEl('h3', 'wb-sub-heading', copy.wbSclHeading));
@@ -343,6 +344,28 @@ export function createPortalWorkbench(api) {
       packGrid.append(card);
     }
     frag.append(packGrid);
+
+    const bibHeading = mkEl('h3', 'wb-sub-heading wb-biblio-heading', getBibliographyHeading(lang) + ' (38)');
+    frag.append(bibHeading);
+    const bibGroups = mkEl('div', 'wb-biblio-groups');
+    const isPt = String(lang || 'pt').toLowerCase().startsWith('pt');
+    for (const dom of listBibliographyByDomain()) {
+      const det = document.createElement('details');
+      det.className = 'wb-biblio-domain';
+      const sum = mkEl('summary', 'wb-biblio-summary', getBibliographyDomainLabel(dom.id, lang) + ' (' + dom.entries.length + ')');
+      const ul = mkEl('ul', 'wb-biblio-list');
+      for (const ref of dom.entries) {
+        const li = mkEl('li', 'wb-biblio-item');
+        li.append(
+          mkEl('strong', 'wb-biblio-cite', formatCitationText(ref)),
+          mkEl('span', 'portal-muted wb-biblio-note', isPt ? ref.notePt : ref.noteEn)
+        );
+        ul.append(li);
+      }
+      det.append(sum, ul);
+      bibGroups.append(det);
+    }
+    frag.append(bibGroups);
 
     pane.replaceChildren(frag);
   }
@@ -421,7 +444,7 @@ export function createPortalWorkbench(api) {
 
     if (wbState.activeTab === 'recipes') renderRecipesPane(host, copy, st);
     else if (wbState.activeTab === 'vault') renderVaultPane(host, copy, st);
-    else if (wbState.activeTab === 'library') renderLibraryPane(host, copy);
+    else if (wbState.activeTab === 'library') renderLibraryPane(host, copy, st.lang);
     else if (wbState.activeTab === 'evolution') renderEvolutionPane(host, copy);
     else audioMidiHub.renderInto(host, copy, st.lang);
   }
