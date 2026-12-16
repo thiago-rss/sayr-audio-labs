@@ -77,6 +77,11 @@ export const PORTAL_COPY = Object.freeze({
     wbMidiOutputs: "Saídas MIDI",
     wbMidiNone: "Nenhuma detectada",
     wbMidiHint: "Escaneie controladores USB MIDI ou use BLE MIDI direto nos estúdios compatíveis.",
+    wbDemosHeading: "Links Rápidos / Micro-Demos (#s=...)",
+    wbDemosSubtitle: "10 atalhos prontos para validação de campo e demonstrações imediatas nos 5 estúdios.",
+    wbDemoOpen: "Abrir Demo",
+    wbDemoCopy: "Copiar #s=...",
+    wbDemoCopied: "Link da demo copiado",
     packHeading: 'Inspetor & Roteador .sayrpack',
     packHint: 'Importe uma tarefa de professor, relatório de aluno ou snapshot .sayrpack/.oudpack para inspecionar e abrir no estúdio ideal.',
     packBtn: 'Selecionar arquivo .sayrpack',
@@ -86,7 +91,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Relatório do Aluno',
     packKindSession: 'Pacote de Sessão',
     packOpenIn: 'Abrir contexto em',
-    footerNote: 'Sayr Audio Labs · Portal v1.4 · sayr-core v2.2 · Zero-Build · 100% Local & Privado · Licença MIT'
+    footerNote: 'Sayr Audio Labs · Portal v2.4 · sayr-core v2.4 · Zero-Build · 100% Local & Privado · Licença MIT'
   },
   en: {
     kicker: 'MICROTONAL ECOSYSTEM · 24-TET / 53-TET / SCALA / TEMPERAMENTS',
@@ -161,6 +166,11 @@ export const PORTAL_COPY = Object.freeze({
     wbMidiOutputs: "MIDI Outputs",
     wbMidiNone: "None detected",
     wbMidiHint: "Scan connected USB MIDI devices or pair BLE MIDI directly inside compatible studios.",
+    wbDemosHeading: "Quick Links / Micro-Demos (#s=...)",
+    wbDemosSubtitle: "10 ready-to-launch links for field testing and instant demos across all 5 studios.",
+    wbDemoOpen: "Launch Demo",
+    wbDemoCopy: "Copy #s=...",
+    wbDemoCopied: "Demo link copied",
     packHeading: '.sayrpack Inspector & Router',
     packHint: 'Load any teacher assignment, student report, or session .sayrpack/.oudpack to inspect and launch in the matching studio.',
     packBtn: 'Choose .sayrpack file',
@@ -170,7 +180,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Student Report',
     packKindSession: 'Session Pack',
     packOpenIn: 'Launch context in',
-    footerNote: 'Sayr Audio Labs · Portal v1.4 · sayr-core v2.2 · Zero-Build · 100% Local & Private · MIT License'
+    footerNote: 'Sayr Audio Labs · Portal v2.4 · sayr-core v2.4 · Zero-Build · 100% Local & Private · MIT License'
   },
   es: {
     kicker: 'ECOSISTEMA MICROTONAL · 24-TET / 53-TET / SCALA / TEMPERAMENTOS',
@@ -245,6 +255,11 @@ export const PORTAL_COPY = Object.freeze({
     wbMidiOutputs: "Salidas MIDI",
     wbMidiNone: "Ninguna detectada",
     wbMidiHint: "Escanea controladores USB MIDI o usa BLE MIDI en los estudios compatibles.",
+    wbDemosHeading: "Enlaces Rápidos / Micro-Demos (#s=...)",
+    wbDemosSubtitle: "10 accesos directos para pruebas de campo y demos inmediatas en los 5 estudios.",
+    wbDemoOpen: "Abrir Demo",
+    wbDemoCopy: "Copiar #s=...",
+    wbDemoCopied: "Enlace de demo copiado",
     packHeading: 'Inspector y Enrutador .sayrpack',
     packHint: 'Carga una tarea de profesor, informe de alumno o paquete .sayrpack/.oudpack para inspeccionar y abrir en el estudio ideal.',
     packBtn: 'Elegir archivo .sayrpack',
@@ -254,7 +269,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Informe del Alumno',
     packKindSession: 'Paquete de Sesión',
     packOpenIn: 'Abrir contexto en',
-    footerNote: 'Sayr Audio Labs · Portal v1.4 · sayr-core v2.2 · Zero-Build · 100% Local y Privado · Licencia MIT'
+    footerNote: 'Sayr Audio Labs · Portal v2.4 · sayr-core v2.4 · Zero-Build · 100% Local y Privado · Licencia MIT'
   },
   fr: {
     kicker: 'ÉCOSYSTÈME MICROTONAL · 24-TET / 53-TET / SCALA / TEMPÉRAMENTS',
@@ -329,6 +344,11 @@ export const PORTAL_COPY = Object.freeze({
     wbMidiOutputs: "Sorties MIDI",
     wbMidiNone: "Aucun détecté",
     wbMidiHint: "Analysez vos contrôleurs USB MIDI ou utilisez le BLE MIDI dans les studios compatibles.",
+    wbDemosHeading: "Liens Rapides / Micro-Démos (#s=...)",
+    wbDemosSubtitle: "10 raccourcis prêts pour les tests de terrain et démos immédiates sur les 5 studios.",
+    wbDemoOpen: "Ouvrir la Démo",
+    wbDemoCopy: "Copier #s=...",
+    wbDemoCopied: "Lien de démo copié",
     packHeading: 'Inspecteur & Routeur .sayrpack',
     packHint: 'Importez un devoir professeur, rapport élève ou snapshot .sayrpack/.oudpack pour l’inspecter et l’ouvrir dans le studio adapté.',
     packBtn: 'Choisir un fichier .sayrpack',
@@ -338,7 +358,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Rapport Élève',
     packKindSession: 'Paquet de Session',
     packOpenIn: 'Ouvrir le contexte dans',
-    footerNote: 'Sayr Audio Labs · Portal v1.4 · sayr-core v2.2 · Zero-Build · 100% Local & Privé · Licence MIT'
+    footerNote: 'Sayr Audio Labs · Portal v2.4 · sayr-core v2.4 · Zero-Build · 100% Local & Privé · Licence MIT'
   },
   ar: {
     kicker: 'منظومة ربع النغمة · 24-TET / 53-TET / SCALA / الأنظمة التاريخية',
@@ -413,6 +433,11 @@ export const PORTAL_COPY = Object.freeze({
     wbMidiOutputs: "مخارج MIDI",
     wbMidiNone: "لم يتم العثور على أجهزة",
     wbMidiHint: "افحص أجهزة USB MIDI المتصلة أو استخدم BLE MIDI داخل الاستوديوهات.",
+    wbDemosHeading: "روابط سريعة / عروض مصغّرة (#s=...)",
+    wbDemosSubtitle: "10 اختصارات جاهزة للاختبار الميداني والعروض الفورية عبر الاستوديوهات الخمسة.",
+    wbDemoOpen: "فتح العرض",
+    wbDemoCopy: "نسخ #s=...",
+    wbDemoCopied: "تم نسخ رابط العرض",
     packHeading: 'فاحص وموجّه حزم .sayrpack',
     packHint: 'استورد واجب معلم أو تقرير طالب أو حزمة جلسة .sayrpack/.oudpack لمعاينتها وفتحها في الاستوديو المناسب.',
     packBtn: 'اختر ملف .sayrpack',
@@ -422,7 +447,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'تقرير الطالب',
     packKindSession: 'حزمة جلسة',
     packOpenIn: 'فتح السياق في',
-    footerNote: 'Sayr Audio Labs · Portal v1.4 · sayr-core v2.2 · بنية Zero-Build · محلي وخاص 100% · رخصة MIT'
+    footerNote: 'Sayr Audio Labs · Portal v2.4 · sayr-core v2.4 · بنية Zero-Build · محلي وخاص 100% · رخصة MIT'
   },
   tr: {
     kicker: 'MİKROTONAL EKOSİSTEM · 24-TET / 53-TET / SCALA / TARİHSEL AKORTLAR',
@@ -497,6 +522,11 @@ export const PORTAL_COPY = Object.freeze({
     wbMidiOutputs: "MIDI Çıkışları",
     wbMidiNone: "Algılanmadı",
     wbMidiHint: "Bağlı USB MIDI denetleyicilerini tarayın veya uyumlu stüdyolarda BLE MIDI kullanın.",
+    wbDemosHeading: "Hızlı Bağlantılar / Mikro-Demolar (#s=...)",
+    wbDemosSubtitle: "5 stüdyoda saha testi ve anında tanıtım için 10 hazır #s=... kısayolu.",
+    wbDemoOpen: "Demoyu Aç",
+    wbDemoCopy: "#s=... Kopyala",
+    wbDemoCopied: "Demo bağlantısı kopyalandı",
     packHeading: '.sayrpack İnceleyici & Yönlendirici',
     packHint: 'Öğretmen ödevi, öğrenci raporu veya oturum .sayrpack/.oudpack dosyasını inceleyip uygun stüdyoda açın.',
     packBtn: '.sayrpack dosyası seç',
@@ -506,7 +536,7 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Öğrenci Raporu',
     packKindSession: 'Oturum Paketi',
     packOpenIn: 'Bağlamı şurada aç:',
-    footerNote: 'Sayr Audio Labs · Portal v1.4 · sayr-core v2.2 · Zero-Build · %100 Yerel ve Gizli · MIT Lisansı'
+    footerNote: 'Sayr Audio Labs · Portal v2.4 · sayr-core v2.4 · Zero-Build · %100 Yerel ve Gizli · MIT Lisansı'
   }
 });
 

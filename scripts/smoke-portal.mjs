@@ -209,6 +209,20 @@ try {
   await new Promise((r) => setTimeout(r, 300));
   const overflow = await evalJs(`document.documentElement.scrollWidth - window.innerWidth`);
   assert.ok(overflow <= 2, `Overflow horizontal no mobile: ${overflow}px`);
+  const e1Check = await evalJs(`(() => {
+    document.querySelector('[data-wb-tab="recipes"]')?.click();
+    const demoCards = document.querySelectorAll('#portal-workbench-body .wb-demo-card').length;
+    const demoLinks = [...document.querySelectorAll('#portal-workbench-body .wb-demo-card a[href]')].every((a) => a.href.includes('#s='));
+    document.querySelector('[data-wb-tab="audio"]')?.click();
+    const hasFieldJson = Boolean(document.querySelector('[data-sayr-role="field-report-json"]'));
+    const hasFieldMd = Boolean(document.querySelector('[data-sayr-role="field-report-md"]'));
+    return { demoCards, demoLinks, hasFieldJson, hasFieldMd };
+  })()`);
+  assert.equal(e1Check.demoCards, 10, 'Deve renderizar 10 Micro-Demos rápidas #s=...');
+  assert.equal(e1Check.demoLinks, true, 'Todas as Micro-Demos devem gerar links #s=...');
+  assert.equal(e1Check.hasFieldJson && e1Check.hasFieldMd, true, 'Painel Áudio & MIDI deve expor botões JSON/MD do Relatório de Campo');
+  console.log('  ✓ Portal v2.4: 10 Micro-Demos (#s=...) + Exportador de Relatório de Campo (JSON/MD) OK');
+
   assert.equal(errors.length, 0, `Exceções de runtime no Portal: ${errors.join('; ')}`);
   console.log('  ✓ Mobile 390×844 sem overflow horizontal e 0 exceções de runtime');
 

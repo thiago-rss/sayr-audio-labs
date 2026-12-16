@@ -1,6 +1,6 @@
 {
   "name": "sayr-audio-labs",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "type": "module",
   "description": "Sayr Audio Labs — Núcleo compartilhado (sayr-core), sincronizador SSOT e Portal Vitrine da suíte",
@@ -12,6 +12,7 @@
     "check:portal": "node scripts/check-portal.mjs",
     "smoke:portal": "node scripts/smoke-portal.mjs",
     "test:portal": "node scripts/check-portal.mjs && node scripts/smoke-portal.mjs",
-    "check:mesh": "node scripts/check-mesh-5x5.mjs"
+    "check:mesh": "node scripts/check-mesh-5x5.mjs",
+    "probe:live": "node scripts/probe-live.mjs"
   }
 }

@@ -212,7 +212,16 @@ export function createPortalAudioMidiHub({ onToast } = {}) {
     calibWrap.id = 'portal-audio-calib-slot';
     mountAudioCalibrationPanel(calibWrap, {
       lang,
-      includeRoom: true,
+      showRoomControl: true,
+      appId: 'portal',
+      appName: 'Sayr Audio Labs Portal',
+      appVersion: '2.4.0',
+      getFieldContext: () => ({
+        audioContext: audioCtx,
+        instrumentProfileId: selectedProfileId,
+        lastNoiseSummary,
+        midiScan
+      }),
       getCaptureConfig: () => ({ ...chainState.capture }),
       setCaptureConfig: (patch) => {
         chainState = { ...chainState, capture: normalizeCaptureConfig(patch, chainState.capture) };

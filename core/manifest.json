@@ -1,6 +1,6 @@
 {
   "schema": "sayr-core/v2",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "repos": {
     "oud": "../App-Oud-Visualizer",
     "melo": "../App-Sayr-Melograph",
@@ -165,6 +165,17 @@
         "fret": "js/core/bibliographyRegistry.js",
         "micro": "js/theory/bibliographyRegistry.js",
         "iqa": "js/core/bibliographyRegistry.js"
+      }
+    },
+    {
+      "id": "fieldReportEngine",
+      "source": "core/audio/fieldReportEngine.js",
+      "targets": {
+        "oud": "js/audio/fieldReportEngine.js",
+        "melo": "js/audio/fieldReportEngine.js",
+        "fret": "js/audio/fieldReportEngine.js",
+        "micro": "js/audio/fieldReportEngine.js",
+        "iqa": "js/audio/fieldReportEngine.js"
       }
     }
   ]

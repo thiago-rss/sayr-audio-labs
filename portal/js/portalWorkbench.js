@@ -4,7 +4,7 @@
  */
 import { SAYR_STUDIOS, buildPortalStudioUrls } from '../../core/hub/studioRegistry.js';
 import { getPortalCopy } from './portalI18n.js';
-import { STUDY_RECIPES, CURATED_SCL_FILES, CURATED_PACKS } from './curatedLibrary.js';
+import { STUDY_RECIPES, QUICK_DEMOS, CURATED_SCL_FILES, CURATED_PACKS } from './curatedLibrary.js';
 import { listBibliographyByDomain, getBibliographyHeading, getBibliographyDomainLabel, formatCitationText } from '../../core/theory/bibliographyRegistry.js';
 import { createPortalAudioMidiHub } from './portalAudioMidiHub.js';
 import {
@@ -149,7 +149,54 @@ export function createPortalWorkbench(api) {
       grid.append(card);
     }
 
-    pane.replaceChildren(grid);
+    const frag = document.createDocumentFragment();
+    frag.append(grid);
+
+    const demoWrap = mkEl('div', 'wb-demos-section');
+    demoWrap.append(
+      mkEl('h3', 'wb-sub-heading', copy.wbDemosHeading + ' (' + QUICK_DEMOS.length + ')'),
+      mkEl('p', 'portal-muted wb-demos-sub', copy.wbDemosSubtitle)
+    );
+    const demoGrid = mkEl('div', 'wb-demos-grid');
+    for (const dm of QUICK_DEMOS) {
+      const card = mkEl('article', 'wb-demo-card');
+      card.dataset.demoId = dm.id;
+      const head = mkEl('div', 'wb-card-head');
+      head.append(
+        mkEl('strong', 'wb-card-title', isPt ? dm.titlePt : dm.titleEn),
+        mkEl('span', 'wb-badge', getStudioLabel(dm.studio) + ' · ' + dm.tag)
+      );
+      const desc = mkEl('p', 'portal-muted wb-card-desc', isPt ? dm.descPt : dm.descEn);
+      const urls = buildPortalStudioUrls({
+        entityId: dm.context.entityId,
+        rootQ: dm.context.rootQ,
+        a4Hz: dm.context.a4Hz,
+        temperamentId: dm.context.temperamentId,
+        themeId: st.themeId,
+        archId: st.archId,
+        lang: st.lang
+      });
+      const href = urls[/** @type {keyof typeof urls} */ (dm.studio)] || '';
+      const row = mkEl('div', 'wb-actions-row');
+      const openLink = mkEl('a', 'wb-btn is-primary', copy.wbDemoOpen);
+      openLink.href = href;
+      openLink.target = '_blank';
+      openLink.rel = 'noopener noreferrer';
+      const copyBtn = mkEl('button', 'wb-btn', copy.wbDemoCopy);
+      copyBtn.type = 'button';
+      copyBtn.addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(href);
+        } catch {}
+        api.showToast?.(copy.wbDemoCopied);
+      });
+      row.append(openLink, copyBtn);
+      card.append(head, desc, row);
+      demoGrid.append(card);
+    }
+    demoWrap.append(demoGrid);
+    frag.append(demoWrap);
+    pane.replaceChildren(frag);
   }
 
   function renderVaultPane(pane, copy, st) {

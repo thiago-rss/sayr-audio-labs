@@ -217,3 +217,106 @@ export const CURATED_PACKS = Object.freeze([
     })
   })
 ]);
+
+export const QUICK_DEMOS = Object.freeze([
+  Object.freeze({
+    id: 'demo_micro_wolf',
+    studio: 'microlab',
+    tag: 'Meantone · 1/4-Coma',
+    titlePt: 'Ouvir a Quinta do Lobo (Meantone)',
+    titleEn: 'Hear the Wolf Fifth (Meantone)',
+    descPt: 'Compare terças puras 5/4 e a quinta do lobo histórica direto no teclado escultórico.',
+    descEn: 'Compare pure 5/4 thirds and the historical wolf fifth on the sculptural keyboard.',
+    context: Object.freeze({ entityId: 'nahawand', rootQ: 0, a4Hz: 440, temperamentId: 'meantone_quarter' })
+  }),
+  Object.freeze({
+    id: 'demo_melo_sikah_53',
+    studio: 'melograph',
+    tag: '24-TET vs 53-TET',
+    titlePt: 'Comparar Sikah 24-TET vs Segah 53-TET',
+    titleEn: 'Compare Sikah 24-TET vs Segah 53-TET',
+    descPt: 'Visualize komas Holdrian no Astrolábio 360° e meça batimentos em tempo real.',
+    descEn: 'Inspect Holdrian commas on the 360° Astrolabe and track real-time beating.',
+    context: Object.freeze({ entityId: 'sikah', rootQ: 7, a4Hz: 440, temperamentId: 'turkish_53tet' })
+  }),
+  Object.freeze({
+    id: 'demo_oud_rast_takht',
+    studio: 'oud',
+    tag: 'Maqam Rast · 24-TET',
+    titlePt: 'Explorar Maqam Rast no Braço do Oud',
+    titleEn: 'Explore Maqam Rast on the Oud Neck',
+    descPt: 'Abra Rast em Dó (C) com quartos de tom E½♭ e B½♭ prontos para audição Karplus-Strong.',
+    descEn: 'Open Rast on C with E½♭ and B½♭ quarter-tones ready for Karplus-Strong playback.',
+    context: Object.freeze({ entityId: 'rast', rootQ: 0, a4Hz: 440, temperamentId: 'arabic_24tet' })
+  }),
+  Object.freeze({
+    id: 'demo_iqa_samai_drone',
+    studio: 'iqa',
+    tag: 'Roda 360° · Drone',
+    titlePt: 'Treinar Ciclo Modal + Drone no Iqa Studio',
+    titleEn: 'Practice Modal Cycle + Drone in Iqa Studio',
+    descPt: 'Roda rítmica 360° com ornamentos Zakhrafa e detecção de precisão via AudioWorklet.',
+    descEn: '360° rhythm wheel with Zakhrafa fills and AudioWorklet onset precision.',
+    context: Object.freeze({ entityId: 'bayati', rootQ: 4, a4Hz: 440, temperamentId: 'arabic_24tet' })
+  }),
+  Object.freeze({
+    id: 'demo_fret_hijaz_432',
+    studio: 'fretlab',
+    tag: 'Cordas · A4=432 Hz',
+    titlePt: 'Maqam Hijaz em A4=432 Hz no FretLab',
+    titleEn: 'Maqam Hijaz at A4=432 Hz in FretLab',
+    descPt: 'Mapeie a 2ª aumentada do Hijaz no braço trasteado com microtonalidade e CAGED.',
+    descEn: 'Map the Hijaz augmented second on the fretted neck with microtonality and CAGED.',
+    context: Object.freeze({ entityId: 'hijaz', rootQ: 4, a4Hz: 432, temperamentId: 'arabic_24tet' })
+  }),
+  Object.freeze({
+    id: 'demo_micro_baroque_415',
+    studio: 'microlab',
+    tag: 'Barroco · 415 Hz',
+    titlePt: 'Werckmeister III em Diapasão Barroco (415 Hz)',
+    titleEn: 'Werckmeister III at Baroque Pitch (415 Hz)',
+    descPt: 'Sinta a cor de cada tonalidade no bom-temperamento de 1691 com Série Harmônica.',
+    descEn: 'Hear historical key colors in 1691 well-temperament with Harmonic Series.',
+    context: Object.freeze({ entityId: 'nahawand', rootQ: 0, a4Hz: 415, temperamentId: 'werckmeister_iii' })
+  }),
+  Object.freeze({
+    id: 'demo_oud_saba_d',
+    studio: 'oud',
+    tag: 'Maqam Saba · Expressivo',
+    titlePt: 'Maqam Saba em Ré (D) no Oud Visualizer',
+    titleEn: 'Maqam Saba on D in Oud Visualizer',
+    descPt: 'Estude o Jins Saba e sua quarta diminuta característica com Zahfa/Hazza.',
+    descEn: 'Study Jins Saba and its signature diminished fourth with Zahfa/Hazza.',
+    context: Object.freeze({ entityId: 'saba', rootQ: 4, a4Hz: 440, temperamentId: 'arabic_24tet' })
+  }),
+  Object.freeze({
+    id: 'demo_melo_just_zalzal',
+    studio: 'melograph',
+    tag: 'Justo · Zalzal',
+    titlePt: 'Terça Neutra de Zalzal (27/22) no Melograph',
+    titleEn: 'Zalzal Neutral Third (27/22) in Melograph',
+    descPt: 'Afine quartos de tom puros de Zalzal comparando razões justas no espectrômetro.',
+    descEn: 'Tune pure Zalzal quarter-tones comparing just ratios in the pitch trace.',
+    context: Object.freeze({ entityId: 'bayati', rootQ: 4, a4Hz: 440, temperamentId: 'just_zalzal' })
+  }),
+  Object.freeze({
+    id: 'demo_fret_kurd_32tet',
+    studio: 'fretlab',
+    tag: '32-TET · Microtonal',
+    titlePt: 'Escala Kurd em 32-TET no Sayr FretLab',
+    titleEn: 'Kurd Scale in 32-TET in Sayr FretLab',
+    descPt: 'Experimente intervalos estendidos e tensão de cordas no estúdio de trastes.',
+    descEn: 'Explore extended intervals and string tension physics in the fretboard studio.',
+    context: Object.freeze({ entityId: 'kurd', rootQ: 4, a4Hz: 440, temperamentId: 'equal_32tet' })
+  }),
+  Object.freeze({
+    id: 'demo_iqa_ajam_bb',
+    studio: 'iqa',
+    tag: 'Maqam Ajam · Bateria',
+    titlePt: 'Groove Modal em Ajam (Si♭) no Iqa Studio',
+    titleEn: 'Modal Groove in Ajam (B♭) in Iqa Studio',
+    descPt: 'Combine Drone em Si♭ com matriz percussiva de 8 pistas e treino de tempo.',
+    descEn: 'Combine a B♭ Drone with the 8-track drum matrix and timing trainer.',
+    context: Object.freeze({ entityId: 'ajam', rootQ: 20, a4Hz: 440, temperamentId: 'arabic_24tet' })
+  })
+]);

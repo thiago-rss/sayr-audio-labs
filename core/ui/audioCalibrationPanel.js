@@ -9,6 +9,10 @@ import {
   MASTER_FX_PRESETS,
   parseSignalChainState
 } from "../audio/audioSignalChain.js";
+import {
+  collectFieldDiagnostics,
+  downloadFieldReport
+} from "../audio/fieldReportEngine.js";
 
 const SYNC_CHANNEL_NAME = "sayr-audio-labs-sync";
 
@@ -56,6 +60,10 @@ function getLabels(lang) {
       masterPreset: "Output Preset",
       room: "Room Ambience",
       resetBtn: "Reset Flat",
+      fieldTitle: "Field Validation Report (100% Local)",
+      fieldJsonBtn: "Export JSON",
+      fieldMdBtn: "Export Markdown",
+      fieldDone: "Field report exported",
       presetsCapture: {
         FLAT: "Flat (Transparent)",
         ACOUSTIC_MIC: "Acoustic Mic",
@@ -87,6 +95,10 @@ function getLabels(lang) {
       masterPreset: "Preset de Saída",
       room: "Ambiência / Room",
       resetBtn: "Zerar EQ",
+      fieldTitle: "Relatório de Campo (100% Local)",
+      fieldJsonBtn: "Exportar JSON",
+      fieldMdBtn: "Exportar Markdown",
+      fieldDone: "Relatório de campo exportado",
       presetsCapture: {
         FLAT: "Flat (Transparente)",
         ACOUSTIC_MIC: "Mic Acústico",
@@ -118,6 +130,10 @@ function getLabels(lang) {
       masterPreset: "Preset de Salida",
       room: "Ambiente / Sala",
       resetBtn: "Reiniciar EQ",
+      fieldTitle: "Informe de Campo (100% Local)",
+      fieldJsonBtn: "Exportar JSON",
+      fieldMdBtn: "Exportar Markdown",
+      fieldDone: "Informe de campo exportado",
       presetsCapture: {
         FLAT: "Plano (Transparente)",
         ACOUSTIC_MIC: "Mic Acústico",
@@ -149,6 +165,10 @@ function getLabels(lang) {
       masterPreset: "Préréglage de Sortie",
       room: "Ambiance / Salle",
       resetBtn: "Réinitialiser EQ",
+      fieldTitle: "Rapport de Terrain (100% Local)",
+      fieldJsonBtn: "Exporter JSON",
+      fieldMdBtn: "Exporter Markdown",
+      fieldDone: "Rapport de terrain exporté",
       presetsCapture: {
         FLAT: "Plat (Transparent)",
         ACOUSTIC_MIC: "Micro Acoustique",
@@ -180,6 +200,10 @@ function getLabels(lang) {
       masterPreset: "إعداد الإخراج",
       room: "صدى الغرفة",
       resetBtn: "إعادة ضبط المعادل",
+      fieldTitle: "تقرير الاختبار الميداني (محلي 100%)",
+      fieldJsonBtn: "تصدير JSON",
+      fieldMdBtn: "تصدير Markdown",
+      fieldDone: "تم تصدير التقرير الميداني",
       presetsCapture: {
         FLAT: "مسطح (شفاف)",
         ACOUSTIC_MIC: "ميكروفون صوتي",
@@ -211,6 +235,10 @@ function getLabels(lang) {
       masterPreset: "Çıkış Ön Ayarı",
       room: "Oda Akustiği",
       resetBtn: "EQ Sıfırla",
+      fieldTitle: "Saha Test Raporu (%100 Yerel)",
+      fieldJsonBtn: "JSON Dışa Aktar",
+      fieldMdBtn: "Markdown Dışa Aktar",
+      fieldDone: "Saha raporu dışa aktarıldı",
       presetsCapture: {
         FLAT: "Düz (Şeffaf)",
         ACOUSTIC_MIC: "Akustik Mikrofon",
@@ -285,6 +313,8 @@ export function mountAudioCalibrationPanel(mountEl, deps) {
   details.appendChild(summary);
 
   const body = el("div", "sayr-calib-body");
+  /** @type {any} */
+  let lastNoiseResult = null;
   details.appendChild(body);
 
   /**
@@ -392,6 +422,7 @@ export function mountAudioCalibrationPanel(mountEl, deps) {
       const qLabel = /** @type {any} */ (L.qualities)[res.quality] || res.quality;
       const summaryTxt = qLabel + " · Gate " + Number(res.suggestedGate).toFixed(3) + " · Trim " + Number(res.recommendedTrimGain).toFixed(2) + "x";
       calStatus.textContent = summaryTxt;
+      lastNoiseResult = res;
       deps.onCalibrationResult?.(res);
       deps.onNotify?.(summaryTxt);
       syncFromEngines();
@@ -456,6 +487,57 @@ export function mountAudioCalibrationPanel(mountEl, deps) {
     mstSection.appendChild(roomRow.el);
   }
   body.appendChild(mstSection);
+
+  // --- Seção 3: Relatório de Campo (100% Local) ---
+  const fieldSection = el("div", "sayr-calib-section");
+  fieldSection.appendChild(el("div", "sayr-calib-heading", L.fieldTitle));
+  const fieldRow = el("div", "sayr-calib-actions");
+  const btnFieldJson = /** @type {HTMLButtonElement} */ (el("button", "sayr-calib-btn", L.fieldJsonBtn));
+  btnFieldJson.type = "button";
+  btnFieldJson.dataset.sayrRole = "field-report-json";
+  const btnFieldMd = /** @type {HTMLButtonElement} */ (el("button", "sayr-calib-btn sayr-calib-btn-ghost", L.fieldMdBtn));
+  btnFieldMd.type = "button";
+  btnFieldMd.dataset.sayrRole = "field-report-md";
+  const fieldStatus = el("div", "sayr-calib-status", "");
+  fieldStatus.dir = "ltr";
+
+  /** @param {'json' | 'md'} fmt */
+  const handleFieldExport = async (fmt) => {
+    btnFieldJson.disabled = true;
+    btnFieldMd.disabled = true;
+    try {
+      const ctxExtra = typeof deps.getFieldContext === "function" ? (deps.getFieldContext() || {}) : {};
+      const report = await collectFieldDiagnostics({
+        appId: deps.appId || ctxExtra.appId,
+        appName: deps.appName || ctxExtra.appName,
+        appVersion: deps.appVersion || ctxExtra.appVersion,
+        lang: deps.lang || "pt",
+        audioContext: ctxExtra.audioContext || null,
+        probeAudioContext: !ctxExtra.audioContext,
+        probeMidi: !ctxExtra.midiScan,
+        instrumentProfileId: ctxExtra.instrumentProfileId || "",
+        midiScan: ctxExtra.midiScan || null,
+        captureConfig: deps.getCaptureConfig?.() || null,
+        masterConfig: deps.getMasterConfig?.() || null,
+        noiseCalibration: ctxExtra.lastNoiseSummary || lastNoiseResult || null,
+        extra: ctxExtra.extra || null
+      });
+      const file = downloadFieldReport(report, fmt);
+      const msg = L.fieldDone + (file ? ": " + file : "");
+      fieldStatus.textContent = msg;
+      deps.onNotify?.(msg);
+    } finally {
+      btnFieldJson.disabled = false;
+      btnFieldMd.disabled = false;
+    }
+  };
+  btnFieldJson.addEventListener("click", () => { void handleFieldExport("json"); });
+  btnFieldMd.addEventListener("click", () => { void handleFieldExport("md"); });
+  fieldRow.appendChild(btnFieldJson);
+  fieldRow.appendChild(btnFieldMd);
+  fieldSection.appendChild(fieldRow);
+  fieldSection.appendChild(fieldStatus);
+  body.appendChild(fieldSection);
 
   function syncFromEngines() {
     const cap = deps.getCaptureConfig?.() || CAPTURE_PRESETS.FLAT;

@@ -16,8 +16,10 @@ const jsFiles = [
   'portal/js/packVaultStore.js',
   'portal/js/portalWorkbench.js',
   'portal/js/portalAudioMidiHub.js',
-  'core/hub/sayrpackCodec.js',
+  'core/hub/sayrpackCodec.js', 'core/audio/fieldReportEngine.js',
   'core/audio/pitchEngine.js',
+  'core/audio/fieldReportEngine.js',
+  'scripts/probe-live.mjs',
   'core/theory/bibliographyRegistry.js',
   'core/hub/studioRegistry.js',
   'core/hub/sayrSyncBridge.js',
@@ -31,7 +33,7 @@ const jsFiles = [
   'sw.js'
 ];
 
-console.log('=== Portal v2.3 & sayr-core v2.2 Check · Sayr Audio Labs ===');
+console.log('=== Portal v2.4 & sayr-core v2.4 Check · Sayr Audio Labs ===');
 for (const rel of jsFiles) {
   execFileSync(process.execPath, ['--check', path.join(HUB, rel)], { stdio: 'inherit' });
   console.log(`  ✓ sintaxe ${rel}`);
@@ -48,7 +50,7 @@ for (const rel of ['portal/js/portal.js', 'portal/js/portalI18n.js', 'portal/js/
   assert.ok(!/\beval\s*\(|new\s+Function\s*\(/.test(src), `eval/Function detectado em ${rel}`);
   assert.ok(!emojiRe.test(src), `Emoji pictográfico detectado em ${rel}`);
 }
-console.log('  ✓ Zero sinks XSS (innerHTML/eval) e Zero Emojis no Portal e sayr-core v2.1');
+console.log('  ✓ Zero sinks XSS (innerHTML/eval) e Zero Emojis no Portal e sayr-core v2.4');
 
 const swSrc = fs.readFileSync(path.join(HUB, 'sw.js'), 'utf8');
 for (const asset of [
@@ -169,7 +171,7 @@ assert.equal(gotPatch?.temperamentId, 'equal_32tet');
 br.close();
 console.log('  ✓ sayrSyncBridge v2.0 (BroadcastChannel anti-eco + sanitização + 32-TET + MicroLab v5.2.0)');
 
-console.log('\n✅ Check do Portal v2.3 e sayr-core v2.2 passou 100%!');
+console.log('\n✅ Check do Portal v2.4 e sayr-core v2.4 passou 100%!');
 
 const lib = await import(new URL('../portal/js/curatedLibrary.js', import.meta.url).href);
 assert.equal(lib.STUDY_RECIPES.length, 6);
@@ -223,3 +225,25 @@ for (const lg of ['pt', 'en', 'es', 'fr', 'ar', 'tr']) {
 const bibSample = bibMod.resolveBibliographyForLesson({ studioId: 'oud', lessonId: 'les_56_istanbul_aqsaq_9_8_53tet', textHint: '53-TET Aqsaq Segah' });
 assert.ok(bibSample.length >= 2 && bibSample.some((r) => r.domain === 'makam_ottoman'));
 console.log('  ✓ sayr-core v2.3: bibliographyRegistry.js (' + bibMod.BIBLIOGRAPHY_ENTRIES.length + ' obras · 7 domínios · 6 idiomas) OK');
+
+assert.equal(lib.QUICK_DEMOS.length, 10, 'Portal deve oferecer 10 Micro-Demos rápidas #s=...');
+for (const sid of ['oud', 'melograph', 'fretlab', 'microlab', 'iqa']) {
+  assert.ok(lib.QUICK_DEMOS.some((d) => d.studio === sid), 'QUICK_DEMOS deve cobrir o estúdio ' + sid);
+}
+const fieldMod = await import(new URL('../core/audio/fieldReportEngine.js', import.meta.url).href);
+const sampleRep = await fieldMod.collectFieldDiagnostics({
+  appId: 'portal',
+  appName: 'Sayr Audio Labs Portal',
+  appVersion: '2.4.0',
+  lang: 'pt',
+  probeAudioContext: false,
+  probeMidi: false,
+  nav: { userAgent: 'SayrTest/1.0', platform: 'macOS', language: 'pt-BR', hardwareConcurrency: 8, maxTouchPoints: 0 },
+  win: { innerWidth: 1366, innerHeight: 840, devicePixelRatio: 2, isSecureContext: true, location: { protocol: 'https:', pathname: '/sayr-audio-labs/' } }
+});
+assert.equal(sampleRep.schema, 'sayr-field-report/v1');
+assert.equal(sampleRep.app.id, 'portal');
+assert.equal(sampleRep.environment.viewport.width, 1366);
+const sampleMd = fieldMod.formatFieldReportMarkdown(sampleRep);
+assert.ok(sampleMd.includes('# Sayr Audio Labs — Field Validation Report') && sampleMd.includes('sayr-field-report/v1'));
+console.log('  ✓ Portal v2.4 & sayr-core v2.4: 10 Micro-Demos (#s=...) nos 5 estúdios + fieldReportEngine.js (JSON/MD) OK');
