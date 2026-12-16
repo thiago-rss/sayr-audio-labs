@@ -345,3 +345,65 @@ body[data-colorblind="1"] .portal-menu-row.is-active {
   max-width: 260px;
   filter: drop-shadow(0 10px 26px color-mix(in srgb, var(--portal-accent) 22%, transparent));
 }
+
+/* Portal v2.2.0 — Bancada Multi-Estudio, Cofre .sayrpack, Biblioteca Offline & Evolucao Local */
+.portal-workbench-panel { display: flex; flex-direction: column; gap: 16px; }
+.wb-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.wb-header h2 { margin: 0 0 4px; }
+.wb-header p { margin: 0; font-size: 0.88rem; }
+.wb-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.wb-tab {
+  appearance: none; border: 1px solid var(--portal-border, rgba(255,255,255,0.14));
+  background: transparent; color: var(--portal-muted, #bdb2a2);
+  border-radius: 999px; padding: 7px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+}
+.wb-tab.is-active { background: var(--portal-accent, #dfb86c); border-color: var(--portal-accent, #dfb86c); color: #14110c; }
+.wb-body { display: flex; flex-direction: column; gap: 14px; }
+.wb-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.wb-input, .wb-select {
+  background: var(--portal-bg, #110e0b); color: var(--portal-text, #f2eadf);
+  border: 1px solid var(--portal-border, rgba(255,255,255,0.14));
+  border-radius: 999px; padding: 7px 12px; font-size: 0.82rem; min-width: 170px; max-width: 100%;
+}
+.wb-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.wb-card {
+  background: var(--portal-elevated, rgba(255,255,255,0.03));
+  border: 1px solid var(--portal-border, rgba(255,255,255,0.14));
+  border-radius: 14px; padding: 13px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+}
+.wb-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 6px; }
+.wb-card-title { font-size: 0.92rem; line-height: 1.25; }
+.wb-card-desc { margin: 0; font-size: 0.81rem; line-height: 1.4; }
+.wb-badge {
+  font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid var(--portal-border, rgba(255,255,255,0.16)); color: var(--portal-accent, #dfb86c);
+}
+.wb-actions-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: auto; }
+.wb-btn {
+  appearance: none; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--portal-border, rgba(255,255,255,0.16));
+  background: transparent; color: var(--portal-text, #f2eadf);
+  border-radius: 999px; padding: 5px 11px; font-size: 0.77rem; font-weight: 600; cursor: pointer;
+}
+.wb-btn:hover { border-color: var(--portal-accent, #dfb86c); }
+.wb-btn.is-primary { background: var(--portal-accent, #dfb86c); border-color: var(--portal-accent, #dfb86c); color: #14110c; }
+.wb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.wb-sub-heading { margin: 4px 0 0; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--portal-muted, #bdb2a2); }
+.wb-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.wb-kpi-card {
+  background: var(--portal-elevated, rgba(255,255,255,0.03));
+  border: 1px solid var(--portal-border, rgba(255,255,255,0.14));
+  border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px;
+}
+.wb-kpi-label { font-size: 0.74rem; color: var(--portal-muted, #bdb2a2); }
+.wb-kpi-value { font-size: 1.35rem; color: var(--portal-accent, #dfb86c); }
+.wb-chart-box {
+  background: var(--portal-elevated, rgba(255,255,255,0.03));
+  border: 1px solid var(--portal-border, rgba(255,255,255,0.14));
+  border-radius: 12px; padding: 10px;
+}
+.wb-sparkline-svg { width: 100%; max-width: 480px; height: auto; display: block; }
+.wb-spark-grid { stroke: var(--portal-border, rgba(255,255,255,0.14)); stroke-dasharray: 3 4; stroke-width: 1; }
+.wb-spark-line { fill: none; stroke: var(--portal-accent, #dfb86c); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.wb-spark-dot { fill: var(--portal-accent, #dfb86c); }
+.wb-privacy-note { margin: 0; font-size: 0.78rem; }

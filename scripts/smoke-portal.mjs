@@ -171,6 +171,26 @@ try {
   assert.ok(rtlCheck.hasHeroSvg, 'Hero deve renderizar o grafismo SVG escultórico');
   console.log('  ✓ Árabe RTL + tema claro (fez_ivory) + arquitetura editorial sincronizados');
 
+  const wbCheck = await evalJs(`(() => {
+    const tabs = document.querySelectorAll('#portal-workbench-tabs button').length;
+    const recipes = document.querySelectorAll('#portal-workbench-body [data-recipe-id]').length;
+    document.querySelector('[data-recipe-id="rec_hijaz_strings_432"]')?.click();
+    const afterRecipeHref = document.getElementById('studio-link-iqa')?.href || '';
+    document.querySelector('[data-wb-tab="library"]')?.click();
+    document.querySelector('[data-curated-vault="ref_melo_report_sample"]')?.click();
+    document.querySelector('[data-wb-tab="evolution"]')?.click();
+    const evoText = document.getElementById('portal-workbench-body')?.textContent || '';
+    const hasSpark = Boolean(document.querySelector('.wb-sparkline-svg'));
+    document.querySelector('[data-wb-tab="vault"]')?.click();
+    const vaultCount = document.querySelectorAll('#portal-workbench-body .wb-card').length;
+    return { tabs, recipes, afterRecipeHref, evoHas92: evoText.includes('92%'), hasSpark, vaultCount };
+  })()`);
+  assert.equal(wbCheck.tabs, 4, 'Workbench deve renderizar 4 abas');
+  assert.equal(wbCheck.recipes, 6, 'Workbench deve renderizar 6 receitas multi-estúdio');
+  assert.ok(wbCheck.afterRecipeHref.includes('#s='), 'Receita deve atualizar links #s=...');
+  assert.equal(wbCheck.evoHas92 && wbCheck.hasSpark && wbCheck.vaultCount >= 1, true, 'Cofre + Evolução Local falhou: ' + JSON.stringify(wbCheck));
+  console.log('  ✓ Workbench v2.2.0: 4 abas, 6 Receitas Multi-Estúdio, Biblioteca Offline, Cofre .sayrpack & Sparkline Evolução OK');
+
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-portal-v2.1.0';
+const CACHE_NAME = 'sayr-portal-v2.2.0';
 
 const PRECACHE_ASSETS = [
   './',
@@ -11,6 +11,9 @@ const PRECACHE_ASSETS = [
   './portal/js/portalMotifs.js',
   './portal/js/portalI18n.js',
   './portal/js/packRouter.js',
+  './portal/js/curatedLibrary.js',
+  './portal/js/packVaultStore.js',
+  './portal/js/portalWorkbench.js',
   './core/themes/themes.js',
   './core/hub/studioRegistry.js',
   './core/hub/sayrSyncBridge.js',

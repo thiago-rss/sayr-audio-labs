@@ -23,6 +23,7 @@ import { createSayrSyncBridge } from '../../core/hub/sayrSyncBridge.js';
 import { getPortalCopy } from './portalI18n.js';
 import { createPortalHeroGraphicSvg } from './portalMotifs.js';
 import { inspectSayrpackForPortal } from './packRouter.js';
+import { createPortalWorkbench } from './portalWorkbench.js';
 
 const STORAGE_LANG = 'sayr_portal_lang_v1';
 const STORAGE_ARCH = 'sayr_portal_arch_v1';
@@ -31,6 +32,8 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 let applyingRemoteSync = false;
 /** @type {ReturnType<typeof createSayrSyncBridge> | null} */
 let portalSyncBridge = null;
+/** @type {ReturnType<typeof createPortalWorkbench> | null} */
+let workbench = null;
 
 const state = {
   lang: 'pt',
@@ -42,7 +45,8 @@ const state = {
   temperamentId: 'arabic_24tet',
   /** @type {any} */
   inspectedPack: null,
-  packError: false
+  packError: false,
+  lastPackRaw: ''
 };
 
 function safeReadStorage(key, fallback) {
@@ -122,6 +126,13 @@ function createStudioEmblemSvg(studioId) {
     add('line', { x1: 15, y1: 4, x2: 15, y2: 20 });
     add('line', { x1: 4, y1: 10, x2: 20, y2: 10 });
     add('line', { x1: 4, y1: 15, x2: 20, y2: 15 });
+  } else if (studioId === 'iqa') {
+    add('circle', { cx: 12, cy: 12, r: 8.5 });
+    add('circle', { cx: 12, cy: 3.5, r: 1.7, fill: 'currentColor', stroke: 'none' });
+    add('circle', { cx: 20.5, cy: 12, r: 1.5, fill: 'currentColor', stroke: 'none' });
+    add('circle', { cx: 12, cy: 20.5, r: 1.7, fill: 'currentColor', stroke: 'none' });
+    add('circle', { cx: 3.5, cy: 12, r: 1.3, fill: 'currentColor', stroke: 'none' });
+    add('line', { x1: 12, y1: 12, x2: 12, y2: 5.5 });
   } else {
     add('rect', { x: 3, y: 6, width: 18, height: 12, rx: 2 });
     add('line', { x1: 8, y1: 6, x2: 8, y2: 18 });
@@ -491,6 +502,8 @@ function renderAll() {
     });
   }
   renderPackResult();
+
+  workbench?.render();
 }
 
 function hydrateSelectors() {
@@ -584,7 +597,7 @@ function hydrateSelectors() {
       inpPack.value = '';
       if (!file) return;
       const text = await file.text();
-      const res = inspectSayrpackForPortal(text);
+      const res = (state.lastPackRaw = String(text || ''), inspectSayrpackForPortal(text));
       if (!res.ok) {
         state.inspectedPack = null;
         state.packError = true;
@@ -764,3 +777,34 @@ function initPortal() {
 if (typeof document !== 'undefined') {
   initPortal();
 }
+
+workbench = createPortalWorkbench({
+  getState: () => state,
+  getLastInspectedRaw: () => state.lastPackRaw || '',
+  showToast: (msg) => {  },
+  applyContext(ctx) {
+    if (!ctx) return;
+    if (ctx.entityId) state.entityId = ctx.entityId;
+    if (Number.isFinite(Number(ctx.rootQ))) state.rootQ = Number(ctx.rootQ);
+    if (Number.isFinite(Number(ctx.a4Hz))) state.a4Hz = Number(ctx.a4Hz);
+    if (ctx.temperamentId) state.temperamentId = ctx.temperamentId;
+    portalSyncBridge?.publishContext({ entityId: state.entityId, rootQ: state.rootQ, a4Hz: state.a4Hz, temperamentId: state.temperamentId, themeId: state.themeId, archId: state.archId, lang: state.lang });
+    renderAll();
+  },
+  inspectRawPack(rawText) {
+    const res = inspectSayrpackForPortal(rawText);
+    state.lastPackRaw = String(rawText || '');
+    state.inspectedPack = res.ok ? res : null;
+    state.packError = !res.ok;
+    if (res.ok && res.context) {
+      state.entityId = res.context.entityId || state.entityId;
+      state.rootQ = res.context.rootQ ?? state.rootQ;
+      state.a4Hz = res.context.a4Hz ?? state.a4Hz;
+      if (res.context.temperamentId) state.temperamentId = res.context.temperamentId;
+    }
+    renderPackResult();
+    renderAll();
+    document.getElementById('pack-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+});
+workbench.render();

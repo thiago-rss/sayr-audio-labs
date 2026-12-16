@@ -12,6 +12,9 @@ const jsFiles = [
   'portal/js/portal.js',
   'portal/js/portalI18n.js',
   'portal/js/packRouter.js',
+  'portal/js/curatedLibrary.js',
+  'portal/js/packVaultStore.js',
+  'portal/js/portalWorkbench.js',
   'core/hub/studioRegistry.js',
   'core/hub/sayrSyncBridge.js',
   'core/ui/audioCalibrationPanel.js',
@@ -162,3 +165,24 @@ br.close();
 console.log('  ✓ sayrSyncBridge v2.0 (BroadcastChannel anti-eco + sanitização + 32-TET + MicroLab v5.2.0)');
 
 console.log('\n✅ Check do Portal v1.4 e sayr-core v2.0 passou 100%!');
+
+const lib = await import(new URL('../portal/js/curatedLibrary.js', import.meta.url).href);
+assert.equal(lib.STUDY_RECIPES.length, 6);
+assert.equal(lib.CURATED_SCL_FILES.length, 6);
+assert.equal(lib.CURATED_PACKS.length, 4);
+
+const vaultMod = await import(new URL('../portal/js/packVaultStore.js', import.meta.url).href);
+const mem = new Map();
+const mockStore = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)) };
+const refReport = JSON.stringify(lib.CURATED_PACKS[3].payload);
+const saved = vaultMod.savePackToVault(refReport, 'Relatorio Teste', mockStore);
+assert.equal(saved.ok, true);
+assert.equal(vaultMod.loadVaultPacks(mockStore).length, 1);
+const renamed = vaultMod.renameVaultPack(saved.entry.id, 'Rast 92%', mockStore);
+assert.equal(renamed[0].title, 'Rast 92%');
+const evo = vaultMod.computeLocalEvolutionStats(renamed);
+assert.equal(evo.reportCount, 1);
+assert.equal(evo.avgScorePct, 92);
+assert.equal(evo.completedSteps, 11);
+assert.equal(vaultMod.deleteVaultPack(saved.entry.id, mockStore).length, 0);
+console.log('  ✓ Portal v2.2.0: 6 Receitas Multi-Estúdio, 6 .scl, 4 .sayrpack, Cofre Local & Evolução OK');
