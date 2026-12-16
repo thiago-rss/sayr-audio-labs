@@ -445,7 +445,7 @@ function renderAll() {
     themeGrid.replaceChildren(frag);
   }
 
-  // Cards dos Estúdios
+  // Os Cinco Portais dos Estúdios (constelação simétrica 3 + 2)
   const studioGrid = document.getElementById('portal-studios-grid');
   if (studioGrid) {
     const descMap = {
@@ -453,27 +453,29 @@ function renderAll() {
       melograph: c.meloDesc,
       fretlab: c.fretDesc,
       microlab: c.microDesc,
-    iqa: c.iqaDesc
+      iqa: c.iqaDesc
     };
+    const romanNumerals = ['I', 'II', 'III', 'IV', 'V'];
     const frag = document.createDocumentFragment();
-    SAYR_STUDIOS.forEach((st) => {
-      const card = mkEl('article', 'portal-studio-card' + (st.status === 'roadmap' ? ' is-roadmap' : ''));
-      const top = mkEl('div', 'portal-card-top');
-      const ident = mkEl('div', 'portal-card-identity');
-      ident.append(createStudioEmblemSvg(st.id), mkEl('h3', '', st.name));
-      top.append(
-        ident,
-        mkEl('span', 'portal-badge' + (st.status === 'live' ? ' is-live' : ''), (st.version ? 'v' + st.version + ' · ' : '') + (st.status === 'live' ? c.liveBadge : (st.id === 'microlab' ? c.nextBadge : c.roadmapBadge)))
+    SAYR_STUDIOS.forEach((st, idx) => {
+      const card = mkEl('article', 'portal-studio-card portal-arch-card' + (st.status === 'roadmap' ? ' is-roadmap' : ''));
+      card.dataset.studio = st.id;
+      const crown = mkEl('div', 'portal-arch-crown');
+      crown.append(
+        mkEl('span', 'portal-arch-numeral', romanNumerals[idx] || String(idx + 1)),
+        createStudioEmblemSvg(st.id),
+        mkEl('span', 'portal-arch-version', st.version ? 'v' + st.version : '')
       );
+      const title = mkEl('h3', 'portal-arch-title', st.name);
       const desc = mkEl('p', 'portal-card-desc', descMap[st.id] || '');
       const caps = mkEl('div', 'portal-caps');
-      st.capabilities.forEach((cap) => caps.append(mkEl('span', 'portal-cap-pill', cap)));
+      st.capabilities.slice(0, 3).forEach((cap) => caps.append(mkEl('span', 'portal-cap-pill', cap)));
 
       const foot = mkEl('div', 'portal-card-foot');
       if (st.status === 'live') {
         const a = document.createElement('a');
         a.id = 'studio-link-' + st.id;
-        a.className = 'portal-btn is-primary';
+        a.className = 'portal-btn is-primary portal-arch-cta';
         a.href = urls[st.id];
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
@@ -484,7 +486,7 @@ function renderAll() {
         foot.append(span);
       }
 
-      card.append(top, desc, caps, foot);
+      card.append(crown, title, desc, caps, foot);
       frag.append(card);
     });
     studioGrid.replaceChildren(frag);
@@ -743,9 +745,29 @@ function initPortal() {
   document.getElementById('btn-menu-shortcuts')?.addEventListener('click', () => { closeMenu(); openHelpModal('shortcuts'); });
   document.getElementById('btn-hero-manual')?.addEventListener('click', () => openHelpModal('manual'));
   document.getElementById('btn-hero-legends')?.addEventListener('click', () => openHelpModal('legends'));
+  const wbSection = document.getElementById('workbench-section');
+  const packSection = document.getElementById('pack-section');
+  const btnToggleWb = document.getElementById('btn-toggle-workbench');
+  const btnTogglePack = document.getElementById('btn-toggle-pack');
+
+  const setChamberOpen = (section, btn, open) => {
+    if (!section || !btn) return;
+    section.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.classList.toggle('is-active', open);
+    if (open) section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  btnToggleWb?.addEventListener('click', () => {
+    setChamberOpen(wbSection, btnToggleWb, Boolean(wbSection?.hidden));
+  });
+  btnTogglePack?.addEventListener('click', () => {
+    setChamberOpen(packSection, btnTogglePack, Boolean(packSection?.hidden));
+  });
+
   document.getElementById('btn-menu-pack')?.addEventListener('click', () => {
     closeMenu();
-    document.getElementById('pack-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setChamberOpen(packSection, btnTogglePack, true);
   });
 
   document.addEventListener('keydown', (ev) => {
@@ -802,9 +824,16 @@ workbench = createPortalWorkbench({
       state.a4Hz = res.context.a4Hz ?? state.a4Hz;
       if (res.context.temperamentId) state.temperamentId = res.context.temperamentId;
     }
+    const packEl = document.getElementById('pack-section');
+    const packBtn = document.getElementById('btn-toggle-pack');
+    if (packEl) packEl.hidden = false;
+    if (packBtn) {
+      packBtn.setAttribute('aria-expanded', 'true');
+      packBtn.classList.add('is-active');
+    }
     renderPackResult();
     renderAll();
-    document.getElementById('pack-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    packEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 });
 workbench.render();
