@@ -5,6 +5,7 @@
 import { SAYR_STUDIOS, buildPortalStudioUrls } from '../../core/hub/studioRegistry.js';
 import { getPortalCopy } from './portalI18n.js';
 import { STUDY_RECIPES, CURATED_SCL_FILES, CURATED_PACKS } from './curatedLibrary.js';
+import { createPortalAudioMidiHub } from './portalAudioMidiHub.js';
 import {
   loadVaultPacks,
   savePackToVault,
@@ -92,6 +93,7 @@ function createEvolutionSparklineSvg(series) {
 }
 
 export function createPortalWorkbench(api) {
+  const audioMidiHub = createPortalAudioMidiHub({ onToast: (msg) => api.showToast?.(msg) });
   const wbState = {
     activeTab: 'recipes',
     vaultFilter: 'all',
@@ -398,7 +400,8 @@ export function createPortalWorkbench(api) {
       ['recipes', copy.wbTabRecipes + ' (' + STUDY_RECIPES.length + ')'],
       ['vault', copy.wbTabVault + ' (' + wbState.vault.length + ')'],
       ['library', copy.wbTabLibrary],
-      ['evolution', copy.wbTabEvolution]
+      ['evolution', copy.wbTabEvolution],
+      ['audio', copy.wbTabAudio]
     ];
 
     const tFrag = document.createDocumentFragment();
@@ -419,7 +422,8 @@ export function createPortalWorkbench(api) {
     if (wbState.activeTab === 'recipes') renderRecipesPane(host, copy, st);
     else if (wbState.activeTab === 'vault') renderVaultPane(host, copy, st);
     else if (wbState.activeTab === 'library') renderLibraryPane(host, copy);
-    else renderEvolutionPane(host, copy);
+    else if (wbState.activeTab === 'evolution') renderEvolutionPane(host, copy);
+    else audioMidiHub.renderInto(host, copy, st.lang);
   }
 
   return {
@@ -427,6 +431,9 @@ export function createPortalWorkbench(api) {
     refreshVault() {
       wbState.vault = loadVaultPacks();
       render();
+    },
+    stopAudio() {
+      audioMidiHub.stop();
     }
   };
 }

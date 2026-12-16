@@ -185,11 +185,22 @@ try {
     const vaultCount = document.querySelectorAll('#portal-workbench-body .wb-card').length;
     return { tabs, recipes, afterRecipeHref, evoHas92: evoText.includes('92%'), hasSpark, vaultCount };
   })()`);
-  assert.equal(wbCheck.tabs, 4, 'Workbench deve renderizar 4 abas');
+  assert.equal(wbCheck.tabs, 5, 'Workbench deve renderizar 5 abas');
   assert.equal(wbCheck.recipes, 6, 'Workbench deve renderizar 6 receitas multi-estúdio');
   assert.ok(wbCheck.afterRecipeHref.includes('#s='), 'Receita deve atualizar links #s=...');
   assert.equal(wbCheck.evoHas92 && wbCheck.hasSpark && wbCheck.vaultCount >= 1, true, 'Cofre + Evolução Local falhou: ' + JSON.stringify(wbCheck));
-  console.log('  ✓ Workbench v2.2.0: 4 abas, 6 Receitas Multi-Estúdio, Biblioteca Offline, Cofre .sayrpack & Sparkline Evolução OK');
+  const audioHubCheck = await evalJs(`(() => {
+    document.querySelector('[data-wb-tab="audio"]')?.click();
+    const profCount = document.querySelectorAll('#portal-audio-profile-select option').length;
+    const hasCalib = Boolean(document.querySelector('[data-sayr-audio-calib="1"]'));
+    const hasMidiBtn = Boolean(document.getElementById('btn-portal-midi-scan'));
+    const hasVu = Boolean(document.querySelector('.wb-vu-meter'));
+    document.querySelector('[data-wb-tab="recipes"]')?.click();
+    return { profCount, hasCalib, hasMidiBtn, hasVu };
+  })()`);
+  assert.ok(audioHubCheck.profCount >= 11, 'Central de Áudio deve listar >=11 perfis: ' + JSON.stringify(audioHubCheck));
+  assert.equal(audioHubCheck.hasCalib && audioHubCheck.hasMidiBtn && audioHubCheck.hasVu, true, 'Central Áudio & MIDI incompleta: ' + JSON.stringify(audioHubCheck));
+  console.log('  ✓ Workbench v2.3.0: 5 abas, 6 Receitas, Cofre, Evolução & Central Áudio/MIDI (11 perfis + EQ + MIDI) OK');
 
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });

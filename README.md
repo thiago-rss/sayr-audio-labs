@@ -1,4 +1,4 @@
-# Sayr Audio Labs — Portal & `sayr-core` (v2.2.0)
+# Sayr Audio Labs — Portal & `sayr-core` (v2.3.0)
 
 Hub unificado, vitrine e biblioteca compartilhada (`sayr-core`) da suíte **Sayr Audio Labs** — 100% *Zero-Build*, offline-first (PWA), CSP estrita e sem backend.
 
@@ -9,7 +9,7 @@ Hub unificado, vitrine e biblioteca compartilhada (`sayr-core`) da suíte **Sayr
 4. **Sayr MicroLab** (`app-sayr-microlab`) — Teclado microtonal (12/19/24/31/32/53-TET), temperamentos históricos, Tonnetz e BLE MIDI.
 5. **Sayr Iqa' Studio & DrumLab** (`app-sayr-iqa`) — Roda Rítmica 360° a 60 fps, bateria eletrônica de 8 pistas, 19 ritmos culturais, polirritmia `LCM`, Drone para improviso e *Onset* via `AudioWorklet`.
 
-## Recursos do Portal (v2.2.0)
+## Recursos do Portal (v2.3.0)
 - **Identidade Atelier Unificada:** 16 temas WCAG AA/AAA × 4 arquiteturas × 6 idiomas (`PT/EN/ES/FR/AR-RTL/TR`) com sincronização `BroadcastChannel`.
 - **Receitas de Estudo Multi-Estúdio:** 6 fluxos prontos que configuram contexto modal, A4 e temperamento em 1 clique para todos os estúdios.
 - **Cofre Local de `.sayrpack`:** salve, filtre, renomeie, baixe e reabra sessões, tarefas e relatórios 100% offline no navegador.
@@ -20,3 +20,8 @@ Hub unificado, vitrine e biblioteca compartilhada (`sayr-core`) da suíte **Sayr
 ```bash
 node scripts/test-suite.mjs
 ```
+
+### Novidades v2.3.0 & sayr-core v2.2.0
+- **`core/hub/sayrpackCodec.js` (SSOT):** codec canônico `sayrpack/v1` (retrocompatível `oudpack/v1`) sincronizado nos 5 estúdios + Portal.
+- **`core/audio/pitchEngine.js` (SSOT):** motor YIN/DI unificado em paridade SHA-256 entre *Oud Visualizer* e *Sayr Melograph*.
+- **Central de Calibração Áudio & MIDI:** 5ª aba da Bancada do Portal com diagnóstico de navegador, 11 perfis de instrumento, teste de microfone VU + auto-calibração de ruído, painel de EQ/pré-ganho com broadcast ao vivo (`BroadcastChannel`) e scanner USB/BLE MIDI.

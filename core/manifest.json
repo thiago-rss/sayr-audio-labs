@@ -1,6 +1,6 @@
 {
   "schema": "sayr-core/v2",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "repos": {
     "oud": "../App-Oud-Visualizer",
     "melo": "../App-Sayr-Melograph",
@@ -135,6 +135,25 @@
         "melo": "js/core/soundPhysicsEngine.js",
         "fret": "js/core/soundPhysicsEngine.js",
         "micro": "js/theory/soundPhysicsEngine.js"
+      }
+    },
+    {
+      "id": "sayrpackCodec",
+      "source": "core/hub/sayrpackCodec.js",
+      "targets": {
+        "oud": "js/core/sayrpackCodec.js",
+        "melo": "js/core/sayrpackCodec.js",
+        "fret": "js/core/sayrpackCodec.js",
+        "micro": "js/core/sayrpackCodec.js",
+        "iqa": "js/core/sayrpackCodec.js"
+      }
+    },
+    {
+      "id": "pitchEngine",
+      "source": "core/audio/pitchEngine.js",
+      "targets": {
+        "oud": "js/audio/pitchEngine.js",
+        "melo": "js/audio/pitchEngine.js"
       }
     }
   ]

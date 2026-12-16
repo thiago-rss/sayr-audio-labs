@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-portal-v2.2.0';
+const CACHE_NAME = 'sayr-portal-v2.3.0';
 
 const PRECACHE_ASSETS = [
   './',
@@ -17,7 +17,13 @@ const PRECACHE_ASSETS = [
   './core/themes/themes.js',
   './core/hub/studioRegistry.js',
   './core/hub/sayrSyncBridge.js',
-  './core/security/securityGuard.js'
+  './core/security/securityGuard.js',
+  './portal/js/portalAudioMidiHub.js',
+  './core/hub/sayrpackCodec.js',
+  './core/audio/audioSignalChain.js',
+  './core/audio/instrumentAudioRegistry.js',
+  './core/ui/audioCalibrationPanel.js',
+  './core/audio/bleMidiBridge.js'
 ];
 
 self.addEventListener('install', (event) => {

@@ -407,3 +407,17 @@ body[data-colorblind="1"] .portal-menu-row.is-active {
 .wb-spark-line { fill: none; stroke: var(--portal-accent, #dfb86c); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .wb-spark-dot { fill: var(--portal-accent, #dfb86c); }
 .wb-privacy-note { margin: 0; font-size: 0.78rem; }
+
+/* Central de Calibração Áudio & MIDI (Portal v2.3.0) */
+.wb-audio-card { margin-bottom: 12px; }
+.wb-audio-select { min-width: 240px; max-width: 100%; }
+.wb-audio-meta { font-size: 0.85rem; }
+.wb-audio-vu-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
+.wb-vu-meter { flex: 1 1 200px; height: 14px; border-radius: 999px; }
+.wb-badge.is-ok { border-color: var(--accent-gold, #c9a15a); color: var(--text-primary, #f4ede1); }
+.wb-audio-calib-slot { margin-bottom: 12px; }
+.wb-audio-calib-slot .sayr-calib-details { border: 1px solid var(--border-subtle, rgba(255,255,255,0.14)); border-radius: 16px; padding: 12px 14px; background: var(--bg-panel, rgba(255,255,255,0.03)); }
+.wb-audio-calib-slot .sayr-calib-summary { cursor: pointer; font-weight: 600; }
+.wb-audio-calib-slot .sayr-calib-body { display: grid; gap: 10px; margin-top: 12px; }
+.wb-audio-calib-slot .sayr-calib-slider { display: grid; gap: 4px; font-size: 0.86rem; }
+.wb-audio-calib-slot .sayr-calib-slider-head { display: flex; justify-content: space-between; gap: 8px; }

@@ -15,6 +15,9 @@ const jsFiles = [
   'portal/js/curatedLibrary.js',
   'portal/js/packVaultStore.js',
   'portal/js/portalWorkbench.js',
+  'portal/js/portalAudioMidiHub.js',
+  'core/hub/sayrpackCodec.js',
+  'core/audio/pitchEngine.js',
   'core/hub/studioRegistry.js',
   'core/hub/sayrSyncBridge.js',
   'core/ui/audioCalibrationPanel.js',
@@ -27,7 +30,7 @@ const jsFiles = [
   'sw.js'
 ];
 
-console.log('=== Portal v2.2 & sayr-core v2.1 Check · Sayr Audio Labs ===');
+console.log('=== Portal v2.3 & sayr-core v2.2 Check · Sayr Audio Labs ===');
 for (const rel of jsFiles) {
   execFileSync(process.execPath, ['--check', path.join(HUB, rel)], { stdio: 'inherit' });
   console.log(`  ✓ sintaxe ${rel}`);
@@ -38,7 +41,7 @@ assert.ok(html.includes("script-src 'self'") && html.includes("object-src 'none'
 console.log('  ✓ CSP estrita em index.html');
 
 const emojiRe = /\p{Extended_Pictographic}/u;
-for (const rel of ['portal/js/portal.js', 'portal/js/portalI18n.js', 'portal/js/packRouter.js', 'core/theory/scalaKbm.js', 'core/audio/bleMidiBridge.js']) {
+for (const rel of ['portal/js/portal.js', 'portal/js/portalI18n.js', 'portal/js/packRouter.js', 'portal/js/portalAudioMidiHub.js', 'core/hub/sayrpackCodec.js', 'core/theory/scalaKbm.js', 'core/audio/bleMidiBridge.js']) {
   const src = fs.readFileSync(path.join(HUB, rel), 'utf8');
   assert.ok(!/\b(innerHTML|outerHTML)\s*=/.test(src), `Sink innerHTML/outerHTML detectado em ${rel}`);
   assert.ok(!/\beval\s*\(|new\s+Function\s*\(/.test(src), `eval/Function detectado em ${rel}`);
@@ -165,7 +168,7 @@ assert.equal(gotPatch?.temperamentId, 'equal_32tet');
 br.close();
 console.log('  ✓ sayrSyncBridge v2.0 (BroadcastChannel anti-eco + sanitização + 32-TET + MicroLab v5.2.0)');
 
-console.log('\n✅ Check do Portal v2.2 e sayr-core v2.1 passou 100%!');
+console.log('\n✅ Check do Portal v2.3 e sayr-core v2.2 passou 100%!');
 
 const lib = await import(new URL('../portal/js/curatedLibrary.js', import.meta.url).href);
 assert.equal(lib.STUDY_RECIPES.length, 6);
@@ -187,3 +190,25 @@ assert.equal(evo.avgScorePct, 92);
 assert.equal(evo.completedSteps, 11);
 assert.equal(vaultMod.deleteVaultPack(saved.entry.id, mockStore).length, 0);
 console.log('  ✓ Portal v2.2.0: 6 Receitas Multi-Estúdio, 6 .scl, 4 .sayrpack, Cofre Local & Evolução OK');
+
+const packCodec = await import(new URL('../core/hub/sayrpackCodec.js', import.meta.url).href);
+const envBuilt = packCodec.buildCanonicalSayrpackEnvelope({
+  app: 'sayr-iqa',
+  kind: 'teacher-assignment',
+  session: { entityId: 'hijaz', rootQ: 4, a4Hz: 432, rhythmId: 'iqa_maqsum', bpm: 108 },
+  assignment: { title: 'Maqsum 4/4', teacher: 'Prof. Sayr', checklist: ['A', 'B'] }
+});
+const envInspected = packCodec.inspectSayrpackEnvelope(envBuilt);
+assert.equal(envInspected.ok, true);
+assert.equal(envInspected.recommendedStudio, 'iqa');
+assert.equal(envInspected.context.a4Hz, 432);
+assert.equal(envInspected.context.rhythmId, 'iqa_maqsum');
+const legacyOud = packCodec.inspectSayrpackEnvelope({ schema: 'oudpack/v1', app: 'oud-visualizer', session: { entityId: 'bayati', rootQ: 4, a4Hz: 440 } });
+assert.equal(legacyOud.ok, true);
+assert.equal(legacyOud.recommendedStudio, 'oud');
+
+const audioHubMod = await import(new URL('../portal/js/portalAudioMidiHub.js', import.meta.url).href);
+const capsCheck = audioHubMod.detectPortalAudioMidiCapabilities(null, null);
+assert.equal(typeof capsCheck.hasWebAudio, 'boolean');
+assert.equal(typeof capsCheck.hasBleMidi, 'boolean');
+console.log('  ✓ sayr-core v2.2: sayrpackCodec.js SSOT (sayrpack/v1 + oudpack/v1 + 5 estúdios) & Central Áudio/MIDI OK');

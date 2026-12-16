@@ -654,7 +654,7 @@ function initPortal() {
       }
     }
   });
-  window.addEventListener('pagehide', () => portalSyncBridge?.close(), { once: true });
+  window.addEventListener('pagehide', () => { workbench?.stopAudio?.(); portalSyncBridge?.close(); }, { once: true });
 
   const btnApp = document.getElementById('btn-appearance-popover');
   const popApp = document.getElementById('appearance-popover');
