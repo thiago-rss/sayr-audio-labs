@@ -7,6 +7,7 @@ const PRECACHE_ASSETS = [
   './assets/icon.svg',
   './portal/styles/themes.css',
   './portal/styles/portal.css',
+  './core/themes/sayrInstrumentarium.css',
   './portal/js/portal.js',
   './portal/js/portalMotifs.js',
   './portal/js/portalI18n.js',
@@ -34,6 +35,8 @@ const PRECACHE_ASSETS = [
   './core/audio/worklets/onsetDetectorWorklet.js',
   './core/audio/worklets/masterClockWorklet.js',
   './core/audio/takeLabEngine.js',
+  './core/audio/polyCqtEngine.js',
+  './core/audio/microtonalTranscriber.js',
   './core/ui/workbookExporter.js',
   './portal/js/portalStudioHub.js'
 ];

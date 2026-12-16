@@ -8,6 +8,8 @@ import { createSayrSyncBridge } from '../../core/hub/sayrSyncBridge.js';
 import { buildMultiStudioTrailPack } from '../../core/hub/sayrpackCodec.js';
 import { buildWorkbookSvgPlate } from '../../core/ui/workbookExporter.js';
 import { listBibliographyByDomain, formatCitationText } from '../../core/theory/bibliographyRegistry.js';
+import { detectPolyphonicChord, qAbsToFreqHz } from '../../core/audio/polyCqtEngine.js';
+import { exportEventsToMusicXml24Tet, exportEventsToMidi24Tet } from '../../core/audio/microtonalTranscriber.js';
 
 const HUB_COPY = Object.freeze({
   pt: {
@@ -27,7 +29,11 @@ const HUB_COPY = Object.freeze({
     exportTrail: 'Baixar Trilha .sayrpack v2',
     saveTrailVault: 'Salvar Trilha no Cofre',
     exportWorkbook: 'Exportar Caderno Vetorial (.svg / PDF)',
-    savedToast: 'Trilha .sayrpack v2 salva no Cofre.'
+    savedToast: 'Trilha .sayrpack v2 salva no Cofre.',
+    cqtTitle: 'Inteligencia Acustica Offline (CQT 24-TET & Transcricao)',
+    cqtTestRast: 'Validar Triade Rast (CQT)',
+    cqtExportXml: 'Exportar MusicXML 4.0 (24-TET)',
+    cqtExportMid: 'Exportar MIDI 24-TET (.mid)'
   },
   en: {
     clockTitle: 'Multi-Studio Master Clock (BroadcastChannel)',
@@ -46,7 +52,11 @@ const HUB_COPY = Object.freeze({
     exportTrail: 'Download .sayrpack v2 Trail',
     saveTrailVault: 'Save Trail to Vault',
     exportWorkbook: 'Export Vector Workbook (.svg / PDF)',
-    savedToast: 'Trail .sayrpack v2 saved to Vault.'
+    savedToast: 'Trail .sayrpack v2 saved to Vault.',
+    cqtTitle: 'Offline Acoustic Intelligence (24-TET CQT & Transcription)',
+    cqtTestRast: 'Verify Rast Triad (CQT)',
+    cqtExportXml: 'Export MusicXML 4.0 (24-TET)',
+    cqtExportMid: 'Export 24-TET MIDI (.mid)'
   },
   es: {
     clockTitle: 'Master Clock Multi-Estudio (BroadcastChannel)',
@@ -65,7 +75,11 @@ const HUB_COPY = Object.freeze({
     exportTrail: 'Descargar Ruta .sayrpack v2',
     saveTrailVault: 'Guardar Ruta en Cofre',
     exportWorkbook: 'Exportar Cuaderno Vectorial (.svg / PDF)',
-    savedToast: 'Ruta .sayrpack v2 guardada en el Cofre.'
+    savedToast: 'Ruta .sayrpack v2 guardada en el Cofre.',
+    cqtTitle: 'Inteligencia Acustica Offline (CQT 24-TET y Transcripcion)',
+    cqtTestRast: 'Validar Triada Rast (CQT)',
+    cqtExportXml: 'Exportar MusicXML 4.0 (24-TET)',
+    cqtExportMid: 'Exportar MIDI 24-TET (.mid)'
   },
   fr: {
     clockTitle: 'Master Clock Multi-Studios (BroadcastChannel)',
@@ -84,7 +98,11 @@ const HUB_COPY = Object.freeze({
     exportTrail: 'Telecharger Parcours .sayrpack v2',
     saveTrailVault: 'Enregistrer au Coffre',
     exportWorkbook: 'Exporter Cahier Vectoriel (.svg / PDF)',
-    savedToast: 'Parcours .sayrpack v2 enregistre au Coffre.'
+    savedToast: 'Parcours .sayrpack v2 enregistre au Coffre.',
+    cqtTitle: 'Intelligence Acoustique Hors-Ligne (CQT 24-TET & Transcription)',
+    cqtTestRast: 'Valider Triade Rast (CQT)',
+    cqtExportXml: 'Exporter MusicXML 4.0 (24-TET)',
+    cqtExportMid: 'Exporter MIDI 24-TET (.mid)'
   },
   ar: {
     clockTitle: 'الساعة الرئيسية متعددة الاستوديوهات (BroadcastChannel)',
@@ -103,7 +121,11 @@ const HUB_COPY = Object.freeze({
     exportTrail: 'تنزيل مسار .sayrpack v2',
     saveTrailVault: 'حفظ المسار في الخزنة',
     exportWorkbook: 'تصدير الدفتر المتجهي (.svg / PDF)',
-    savedToast: 'تم حفظ مسار .sayrpack v2 في الخزنة.'
+    savedToast: 'تم حفظ مسار .sayrpack v2 في الخزنة.',
+    cqtTitle: 'الذكاء الصوتي المحلي (CQT 24-TET والتدوين)',
+    cqtTestRast: 'فحص ثلاثية راست (CQT)',
+    cqtExportXml: 'تصدير MusicXML 4.0 (24-TET)',
+    cqtExportMid: 'تصدير MIDI 24-TET (.mid)'
   },
   tr: {
     clockTitle: 'Coklu Studiyo Master Clock (BroadcastChannel)',
@@ -122,7 +144,11 @@ const HUB_COPY = Object.freeze({
     exportTrail: '.sayrpack v2 Rotasi Indir',
     saveTrailVault: 'Kasaya Kaydet',
     exportWorkbook: 'Vektorel Defter Disa Aktar (.svg / PDF)',
-    savedToast: '.sayrpack v2 rotasi Kasaya kaydedildi.'
+    savedToast: '.sayrpack v2 rotasi Kasaya kaydedildi.',
+    cqtTitle: 'Cevrimdisi Akustik Zeka (24-TET CQT & Transkripsiyon)',
+    cqtTestRast: 'Rast Uclusu Dogrula (CQT)',
+    cqtExportXml: 'MusicXML 4.0 (24-TET) Indir',
+    cqtExportMid: '24-TET MIDI (.mid) Indir'
   }
 });
 
@@ -374,6 +400,57 @@ export function createPortalStudioHub({ onSaveVault, onToast } = {}) {
     btnRow.append(dlTrailBtn, saveVaultBtn, wbBtn);
     teacherCard.append(inpRow, btnRow);
     frag.append(teacherCard);
+
+    // 4. Offline Acoustic Intelligence (Polyphonic CQT 24-TET & Transcription)
+    const cqtCard = mkEl('article', 'wb-card');
+    const cqtHead = mkEl('div', 'wb-card-head');
+    const cqtBadge = mkEl('span', 'wb-badge', '24-TET CQT · SMF0/XML');
+    cqtHead.append(mkEl('strong', 'wb-card-title', c.cqtTitle), cqtBadge);
+    const cqtStatus = mkEl('p', 'portal-muted wb-card-desc', `A4=${st.a4Hz}Hz · ${st.entityId.toUpperCase()}`);
+    const cqtRow = mkEl('div', 'wb-actions-row');
+
+    const samplePhraseEvents = () => {
+      const rootQAbs = 96 + (Number(st.rootQ) || 0);
+      return [
+        { startSec: 0.0, durationSec: 0.45, qAbs: rootQAbs, velocity: 98 },
+        { startSec: 0.5, durationSec: 0.45, qAbs: rootQAbs + 7, velocity: 94 },
+        { startSec: 1.0, durationSec: 0.6, qAbs: rootQAbs + 14, velocity: 102 }
+      ];
+    };
+
+    const testCqtBtn = mkEl('button', 'wb-btn is-primary', c.cqtTestRast);
+    testCqtBtn.type = 'button';
+    testCqtBtn.addEventListener('click', () => {
+      const sr = 48000;
+      const len = 4096;
+      const buf = new Float32Array(len);
+      const rQ = 96 + (Number(st.rootQ) || 0);
+      const freqs = [qAbsToFreqHz(rQ, st.a4Hz), qAbsToFreqHz(rQ + 7, st.a4Hz), qAbsToFreqHz(rQ + 14, st.a4Hz)];
+      for (let i = 0; i < len; i += 1) {
+        buf[i] = 0.28 * (Math.sin(2 * Math.PI * freqs[0] * i / sr) + Math.sin(2 * Math.PI * freqs[1] * i / sr) + Math.sin(2 * Math.PI * freqs[2] * i / sr));
+      }
+      const det = detectPolyphonicChord(buf, sr, { a4Hz: st.a4Hz });
+      cqtStatus.textContent = `${det.label || 'N/A'} · ${Math.round(det.confidence * 100)}% (${det.peaks.map((p) => p.noteName).join(' + ')})`;
+      onToast?.(cqtStatus.textContent);
+    });
+
+    const xmlBtn = mkEl('button', 'wb-btn', c.cqtExportXml);
+    xmlBtn.type = 'button';
+    xmlBtn.addEventListener('click', () => {
+      const xml = exportEventsToMusicXml24Tet(samplePhraseEvents(), { title: `Sayr ${st.entityId}`, bpm: hubState.bpm });
+      downloadBlob(xml, `sayr-${st.entityId}-24tet.musicxml`, 'application/vnd.recordare.musicxml+xml;charset=utf-8');
+    });
+
+    const midBtn = mkEl('button', 'wb-btn', c.cqtExportMid);
+    midBtn.type = 'button';
+    midBtn.addEventListener('click', () => {
+      const mid = exportEventsToMidi24Tet(samplePhraseEvents(), { bpm: hubState.bpm });
+      downloadBlob(mid, `sayr-${st.entityId}-24tet.mid`, 'audio/midi');
+    });
+
+    cqtRow.append(testCqtBtn, xmlBtn, midBtn);
+    cqtCard.append(cqtHead, cqtStatus, cqtRow);
+    frag.append(cqtCard);
 
     host.replaceChildren(frag);
   }

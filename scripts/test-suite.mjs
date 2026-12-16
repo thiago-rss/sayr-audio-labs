@@ -14,8 +14,18 @@ execFileSync(process.execPath, [path.join(HUB_DIR, 'scripts/sync-core.mjs'), '--
 console.log('\n=== 2. Validação de Sintaxe em sayr-core ===');
 for (const mod of manifest.modules) {
   const full = path.join(HUB_DIR, mod.source);
-  execFileSync(process.execPath, ['--check', full], { stdio: 'inherit' });
-  console.log(`  ✓ ${mod.source}`);
+  if (mod.source.endsWith('.css')) {
+    const css = fs.readFileSync(full, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(["'])(?:\\.|(?!\1).)*\1/g, '');
+    const opens = (css.match(/\{/g) || []).length;
+    const closes = (css.match(/\}/g) || []).length;
+    if (opens === 0 || opens !== closes) {
+      throw new Error(`CSS inválido ou chaves desbalanceadas em ${mod.source} ({=${opens}, }=${closes})`);
+    }
+    console.log(`  ✓ ${mod.source} (CSS · ${opens} blocos)`);
+  } else {
+    execFileSync(process.execPath, ['--check', full], { stdio: 'inherit' });
+    console.log(`  ✓ ${mod.source}`);
+  }
 }
 execFileSync(process.execPath, ['--check', path.join(HUB_DIR, 'core/hub/studioRegistry.js')], { stdio: 'inherit' });
 console.log('  ✓ core/hub/studioRegistry.js');

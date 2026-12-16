@@ -1,0 +1,729 @@
+/* ==========================================================================
+   SAYR INSTRUMENTARIUM · ATELIER MAQAM & ASTROLABE (v2.9.0 · SSOT)
+   Unified sculptural design system shared across all 6 Sayr Audio Labs apps:
+   Portal · Oud Visualizer · Melograph · FretLab · MicroLab · Iqa DrumLab
+
+   - 100% Pure CSS · Zero external assets · Strict CSP safe · Offline PWA
+   - Harmonizes 16 WCAG AA/AAA palettes × 7 luthier materials × 16 motifs
+     × 4 sculptural architectures (fluid | faceted | editorial | monolith)
+   ========================================================================== */
+
+:root {
+  /* Semantic token bridge across all 6 apps */
+  --sayr-ground: var(--bg-primary, var(--bg-deep, var(--bg-canvas, var(--portal-bg, #110e0b))));
+  --sayr-panel: var(--bg-panel, var(--bg-surface, var(--portal-surface, #191511)));
+  --sayr-elevated: var(--bg-elevated, var(--portal-elevated, #211c17));
+  --sayr-ink: var(--text-primary, var(--text-main, var(--portal-text, #f2eadf)));
+  --sayr-muted: var(--text-muted, var(--text-secondary, var(--portal-muted, #bfb3a3)));
+  --sayr-brass: var(--accent-gold, var(--accent, var(--accent-root, var(--portal-accent, #dfb86c))));
+  --sayr-micro: var(--accent-micro, var(--plum, var(--portal-accent-2, #c8a3de)));
+  --sayr-compare: var(--accent-compare, var(--accent-scale, #7bb8de));
+  --sayr-line: var(--border-subtle, var(--portal-border, rgba(242, 234, 223, 0.14)));
+  --sayr-rim: var(--border-strong, color-mix(in srgb, var(--sayr-brass) 38%, transparent));
+
+  /* Instrumentarium craft variables */
+  --sayr-specular: rgba(255, 255, 255, 0.13);
+  --sayr-specular-strong: rgba(255, 255, 255, 0.24);
+  --sayr-well-shadow: rgba(0, 0, 0, 0.44);
+  --sayr-card-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  --sayr-stage-shadow: 0 22px 54px rgba(0, 0, 0, 0.36);
+  --sayr-brass-soft: color-mix(in srgb, var(--sayr-brass) 16%, transparent);
+  --sayr-brass-mid: color-mix(in srgb, var(--sayr-brass) 34%, transparent);
+  --sayr-brass-glow: color-mix(in srgb, var(--sayr-brass) 24%, transparent);
+  --sayr-micro-soft: color-mix(in srgb, var(--sayr-micro) 14%, transparent);
+  --sayr-compare-soft: color-mix(in srgb, var(--sayr-compare) 14%, transparent);
+
+  /* Architecture geometry defaults (Fluid · Acoustic Rose) */
+  --sayr-radius-stage: 24px;
+  --sayr-radius-card: 20px;
+  --sayr-radius-ctrl: 999px;
+  --sayr-chamfer: 0px;
+  --sayr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sayr-motif-opacity: 0.055;
+  --sayr-display-font: var(--font-display, var(--portal-font-head, "Cinzel", Georgia, serif));
+}
+
+:root[data-color-scheme="light"],
+:root[data-portal-mode="light"],
+body.theme-light {
+  --sayr-specular: rgba(255, 255, 255, 0.72);
+  --sayr-specular-strong: rgba(255, 255, 255, 0.92);
+  --sayr-well-shadow: rgba(42, 28, 16, 0.14);
+  --sayr-card-shadow: 0 12px 30px rgba(36, 26, 16, 0.10);
+  --sayr-stage-shadow: 0 18px 42px rgba(36, 26, 16, 0.13);
+  --sayr-motif-opacity: 0.065;
+}
+
+/* ==========================================================================
+   1. CELESTIAL & GEOMETRIC MOTIF ATMOSPHERE (16 Cultural Signatures)
+   Non-interactive fixed backdrop layer that never intercepts pointer events
+   ========================================================================== */
+
+body {
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--sayr-motif-opacity);
+  background-repeat: repeat;
+  transition: opacity 0.35s var(--sayr-ease);
+}
+
+/* Ensure primary app containers sit cleanly above the atmospheric layer */
+body > header,
+body > nav,
+body > main,
+body > section,
+body > aside,
+body > footer,
+.sayr-app,
+.app-shell,
+.atelier-shell,
+.portal-shell {
+  position: relative;
+  z-index: 1;
+}
+
+/* Astrolabe concentric degree rings (Baghdad · Bosphorus · Chiaroscuro) */
+:root[data-motif="baghdad_astrolabe"] body::before,
+:root[data-motif="bosphorus_compass"] body::before,
+:root[data-motif="chiaroscuro_aperture"] body::before {
+  background-image:
+    repeating-radial-gradient(
+      circle at 82% 14%,
+      transparent 0 46px,
+      var(--sayr-brass) 46px 47px,
+      transparent 47px 92px
+    ),
+    conic-gradient(
+      from 0deg at 82% 14%,
+      transparent 0deg 29deg,
+      var(--sayr-compare) 29.5deg 30deg,
+      transparent 30.5deg 89.5deg,
+      var(--sayr-brass) 90deg 90.5deg,
+      transparent 91deg 360deg
+    );
+  background-repeat: no-repeat;
+}
+
+/* Girih, Zellige & Sadaf 45-degree geometric diamond lattice */
+:root[data-motif="sadaf_octagram"] body::before,
+:root[data-motif="isfahan_girih"] body::before,
+:root[data-motif="fez_zellige"] body::before,
+:root[data-motif="samarqand_mosaic"] body::before,
+:root[data-motif="aleppo_hexagram"] body::before {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 34px,
+      var(--sayr-brass) 34px 35px,
+      transparent 35px 68px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 34px,
+      var(--sayr-compare) 34px 35px,
+      transparent 35px 68px
+    );
+}
+
+/* Shamsa & Tulip illuminated sunburst halos (Cairo · Tezhip · Istanbul · Nile) */
+:root[data-motif="cairo_shamsa"] body::before,
+:root[data-motif="tezhip_shamsa"] body::before,
+:root[data-motif="istanbul_tulip"] body::before,
+:root[data-motif="nile_lotus"] body::before {
+  background-image:
+    radial-gradient(
+      circle at 18% 12%,
+      var(--sayr-brass) 0,
+      transparent 38%
+    ),
+    repeating-radial-gradient(
+      circle at 18% 12%,
+      transparent 0 58px,
+      var(--sayr-micro) 58px 59px,
+      transparent 59px 116px
+    );
+  background-repeat: no-repeat;
+}
+
+/* Kufic orthogonal drafting grid & Ablaq architectural ribs */
+:root[data-motif="kufic_maze"] body::before,
+:root[data-motif="levant_ablaq"] body::before,
+:root[data-motif="cordoba_ribs"] body::before,
+:root[data-motif="andalus_arch"] body::before {
+  background-image:
+    linear-gradient(to right, var(--sayr-brass) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--sayr-compare) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* ==========================================================================
+   2. LUTHIER & ARCHITECTURAL MATERIAL ALCHEMY ([data-material])
+   Subtle procedural surface feel on stages & major showcase containers
+   ========================================================================== */
+
+:root[data-material="wood"] {
+  --sayr-surface-sheen: repeating-linear-gradient(
+    92deg,
+    transparent 0 18px,
+    color-mix(in srgb, var(--sayr-brass) 4%, transparent) 18px 20px,
+    transparent 20px 44px
+  );
+}
+
+:root[data-material="lacquer"] {
+  --sayr-surface-sheen: linear-gradient(
+    132deg,
+    color-mix(in srgb, #ffffff 7%, transparent) 0%,
+    transparent 38%,
+    color-mix(in srgb, var(--sayr-brass) 5%, transparent) 100%
+  );
+}
+
+:root[data-material="ceramic"] {
+  --sayr-surface-sheen: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--sayr-compare) 7%, transparent) 0%,
+    transparent 48%,
+    color-mix(in srgb, var(--sayr-brass) 6%, transparent) 100%
+  );
+}
+
+:root[data-material="stone"],
+:root[data-material="obsidian"] {
+  --sayr-surface-sheen: linear-gradient(
+    165deg,
+    color-mix(in srgb, #ffffff 5%, transparent) 0%,
+    transparent 45%,
+    color-mix(in srgb, var(--sayr-brass) 4%, transparent) 100%
+  );
+}
+
+:root[data-material="vellum"],
+:root[data-material="linen"] {
+  --sayr-surface-sheen: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--sayr-brass) 5%, transparent) 0%,
+    transparent 32%,
+    color-mix(in srgb, var(--sayr-micro) 4%, transparent) 100%
+  );
+}
+
+/* ==========================================================================
+   3. ASTROLABE COMMAND HEADER & BRAND MEDALLION (All 6 Apps)
+   ========================================================================== */
+
+.portal-topbar,
+.studio-header,
+.sayr-topbar,
+.topbar,
+.atelier-topbar {
+  border-bottom: 1px solid color-mix(in srgb, var(--sayr-brass) 26%, var(--sayr-line));
+  box-shadow:
+    inset 0 1px 0 var(--sayr-specular),
+    0 8px 28px rgba(0, 0, 0, 0.16);
+}
+
+.portal-topbar::after,
+.studio-header::after,
+.sayr-topbar::after,
+.topbar::after,
+.atelier-topbar::after {
+  content: "";
+  position: absolute;
+  inset-inline: 8%;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--sayr-brass) 75%, transparent) 28%,
+    color-mix(in srgb, var(--sayr-micro) 58%, transparent) 50%,
+    color-mix(in srgb, var(--sayr-compare) 68%, transparent) 72%,
+    transparent 100%
+  );
+}
+
+/* Brand medallions & rosettes — luminous engraved brass emblem */
+.portal-medallion,
+.brand-rosette,
+.brand-medallion,
+.sayr-brand-medallion,
+.sayr-brand-rosette {
+  filter: drop-shadow(0 0 10px var(--sayr-brass-glow));
+  transition: transform 0.55s var(--sayr-ease), filter 0.35s var(--sayr-ease);
+}
+
+.portal-topbar-brand:hover .portal-medallion,
+.brand:hover .brand-rosette,
+.brand:hover .brand-medallion,
+.sayr-brand:hover .sayr-brand-medallion,
+.atelier-brand:hover .brand-medallion {
+  transform: rotate(22.5deg) scale(1.05);
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--sayr-brass) 45%, transparent));
+}
+
+.portal-topbar-kicker,
+.brand-kicker,
+.sayr-brand-kicker,
+.portal-kicker,
+.sayr-eyebrow,
+.atelier-cmd-kicker {
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   4. INSTRUMENT CONSOLE RAIL (Command Bars & Docks across all 5 Studios)
+   ========================================================================== */
+
+.unified-command-bar,
+.atelier-cmd-bar,
+.sayr-dock {
+  background-image: var(--sayr-surface-sheen, none);
+  border-color: color-mix(in srgb, var(--sayr-brass) 30%, var(--sayr-line));
+  box-shadow:
+    inset 0 1px 0 var(--sayr-specular),
+    inset 0 -1px 0 color-mix(in srgb, var(--sayr-brass) 12%, transparent),
+    0 12px 32px rgba(0, 0, 0, 0.24);
+  transition: border-color 0.22s var(--sayr-ease), box-shadow 0.22s var(--sayr-ease);
+}
+
+.unified-command-bar:hover,
+.atelier-cmd-bar:hover,
+.sayr-dock:hover {
+  border-color: color-mix(in srgb, var(--sayr-brass) 52%, var(--sayr-line));
+}
+
+/* ==========================================================================
+   5. RECESSED MUSEUM INSTRUMENT STAGE WELL (Primary Playable Canvas/SVG)
+   ========================================================================== */
+
+.portal-hero,
+.neck-showcase,
+.sayr-stage-shell,
+.fretboard-panel,
+.keyboard-stage,
+.wheel-stage-host {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--sayr-brass) 34%, var(--sayr-line));
+  box-shadow:
+    inset 0 1px 0 var(--sayr-specular),
+    inset 0 0 0 1px color-mix(in srgb, var(--sayr-brass) 12%, transparent),
+    inset 0 16px 36px -22px var(--sayr-well-shadow),
+    var(--sayr-stage-shadow);
+  background-image:
+    radial-gradient(
+      ellipse 72% 48% at 50% 0%,
+      color-mix(in srgb, var(--sayr-brass) 11%, transparent),
+      transparent 72%
+    ),
+    var(--sayr-surface-sheen, none);
+  transition: border-color 0.25s var(--sayr-ease), box-shadow 0.25s var(--sayr-ease);
+}
+
+/* Subtle top brass purfling inlay line along the stage crown */
+.portal-hero::before,
+.neck-showcase::before,
+.sayr-stage-shell::before,
+.fretboard-panel::before,
+.keyboard-stage::before,
+.wheel-stage-host::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 14%;
+  height: 2px;
+  border-radius: 0 0 4px 4px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--sayr-brass) 30%,
+    color-mix(in srgb, var(--sayr-brass) 45%, var(--sayr-micro)) 50%,
+    var(--sayr-brass) 70%,
+    transparent 100%
+  );
+  opacity: 0.72;
+  z-index: 2;
+}
+
+/* ==========================================================================
+   6. TACTILE CARDS, DECKS, PANELS & TELEMETRY SURFACES
+   ========================================================================== */
+
+.portal-studio-card,
+.portal-panel,
+.portal-session-bar,
+.wb-card,
+.wb-kpi-card,
+.wb-demo-card,
+.studio-deck,
+.deck-panel,
+.sayr-card,
+.sayr-dossier-card,
+.sayr-verdict-card {
+  background-image: var(--sayr-surface-sheen, none);
+  border-color: color-mix(in srgb, var(--sayr-brass) 22%, var(--sayr-line));
+  box-shadow:
+    inset 0 1px 0 var(--sayr-specular),
+    var(--sayr-card-shadow);
+  transition:
+    border-color 0.22s var(--sayr-ease),
+    transform 0.22s var(--sayr-ease),
+    box-shadow 0.22s var(--sayr-ease);
+}
+
+.portal-studio-card:hover,
+.wb-card:hover,
+.wb-demo-card:hover,
+.sayr-card:hover {
+  border-color: color-mix(in srgb, var(--sayr-brass) 62%, var(--sayr-line));
+}
+
+/* Engraved brass corner accent bar on KPI & verdict telemetry cards */
+.wb-kpi-card,
+.sayr-verdict-card {
+  border-inline-start: 3px solid var(--sayr-brass);
+}
+
+.wb-kpi-value,
+.stage-live-readout,
+.mono-tag,
+.portal-code,
+.sayr-stage-pill {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Popovers, Modals & Drawers — crisp solid backing + gilded border */
+.portal-popover,
+.portal-modal-card,
+.floating-popover,
+.sayr-popover,
+.theme-drawer,
+.header-menu-drawer,
+.snapshots-drawer,
+.cmd-pal-dialog {
+  border-color: color-mix(in srgb, var(--sayr-brass) 34%, var(--sayr-line));
+  box-shadow:
+    inset 0 1px 0 var(--sayr-specular),
+    0 24px 64px rgba(0, 0, 0, 0.48);
+}
+
+/* ==========================================================================
+   7. HARDWARE-INSPIRED CONTROLS, SPLIT CAPSULES & TABS
+   ========================================================================== */
+
+.portal-btn,
+.portal-chip,
+.wb-tab,
+.wb-btn,
+.audio-split-capsule,
+.sayr-pill-btn,
+.sayr-chip-btn,
+.sayr-tab,
+.atelier-primary-pill,
+.iqa-btn,
+.stage-scale-trigger {
+  transition:
+    border-color 0.18s var(--sayr-ease),
+    background-color 0.18s var(--sayr-ease),
+    box-shadow 0.18s var(--sayr-ease),
+    transform 0.16s var(--sayr-ease);
+}
+
+.portal-btn:not(.is-primary),
+.wb-btn:not(.is-primary),
+.sayr-chip-btn,
+.iqa-btn:not(.is-primary) {
+  box-shadow: inset 0 1px 0 var(--sayr-specular);
+}
+
+.portal-btn.is-primary,
+.portal-chip.is-active,
+.wb-tab.is-active,
+.wb-btn.is-primary,
+.sayr-pill-primary,
+.atelier-primary-pill,
+.iqa-btn.is-primary {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 6px 20px var(--sayr-brass-glow);
+}
+
+.portal-btn:hover:not(:disabled),
+.wb-btn:hover:not(:disabled),
+.sayr-pill-btn:hover:not(:disabled),
+.atelier-primary-pill:hover:not(:disabled),
+.iqa-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.portal-btn:active:not(:disabled),
+.wb-btn:active:not(:disabled),
+.sayr-pill-btn:active:not(:disabled),
+.atelier-primary-pill:active:not(:disabled),
+.iqa-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Accessible high-clarity brass focus ring */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--sayr-brass);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   8. FOUR SCULPTURAL ARCHITECTURES ([data-shape])
+   Distinct geometric personalities across all 6 apps
+   ========================================================================== */
+
+/* --- 8A. FLUID · Oud Soundboard & Acoustic Rose --- */
+:root[data-shape="fluid"] {
+  --sayr-radius-stage: 28px;
+  --sayr-radius-card: 22px;
+  --sayr-radius-ctrl: 999px;
+}
+
+:root[data-shape="fluid"] .portal-hero,
+:root[data-shape="fluid"] .neck-showcase,
+:root[data-shape="fluid"] .sayr-stage-shell,
+:root[data-shape="fluid"] .fretboard-panel,
+:root[data-shape="fluid"] .keyboard-stage,
+:root[data-shape="fluid"] .wheel-stage-host {
+  border-radius: var(--sayr-radius-stage);
+}
+
+:root[data-shape="fluid"] .portal-studio-card,
+:root[data-shape="fluid"] .portal-panel,
+:root[data-shape="fluid"] .wb-card,
+:root[data-shape="fluid"] .wb-demo-card {
+  border-radius: var(--sayr-radius-card);
+}
+
+/* --- 8B. FACETED · Girih & Astrolabe Brass Chamfers --- */
+:root[data-shape="faceted"] {
+  --sayr-radius-stage: 10px;
+  --sayr-radius-card: 8px;
+  --sayr-radius-ctrl: 6px;
+  --sayr-chamfer: 14px;
+}
+
+:root[data-shape="faceted"] .portal-hero,
+:root[data-shape="faceted"] .portal-studio-card,
+:root[data-shape="faceted"] .wb-card,
+:root[data-shape="faceted"] .wb-kpi-card,
+:root[data-shape="faceted"] .wb-demo-card,
+:root[data-shape="faceted"] .sayr-card,
+:root[data-shape="faceted"] .sayr-dossier-card {
+  border-radius: 4px;
+  clip-path: polygon(
+    var(--sayr-chamfer) 0%,
+    calc(100% - var(--sayr-chamfer)) 0%,
+    100% var(--sayr-chamfer),
+    100% calc(100% - var(--sayr-chamfer)),
+    calc(100% - var(--sayr-chamfer)) 100%,
+    var(--sayr-chamfer) 100%,
+    0% calc(100% - var(--sayr-chamfer)),
+    0% var(--sayr-chamfer)
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--sayr-brass) 36%, transparent),
+    inset 0 1px 0 var(--sayr-specular-strong);
+}
+
+:root[data-shape="faceted"] .portal-btn.is-primary,
+:root[data-shape="faceted"] .wb-btn.is-primary,
+:root[data-shape="faceted"] .wb-tab.is-active {
+  border-radius: 3px;
+  clip-path: polygon(
+    8px 0%,
+    calc(100% - 8px) 0%,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    0% calc(100% - 8px),
+    0% 8px
+  );
+}
+
+:root[data-shape="faceted"] .neck-showcase,
+:root[data-shape="faceted"] .sayr-stage-shell,
+:root[data-shape="faceted"] .fretboard-panel,
+:root[data-shape="faceted"] .keyboard-stage,
+:root[data-shape="faceted"] .wheel-stage-host {
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--sayr-brass) 42%, transparent),
+    inset 0 0 0 4px color-mix(in srgb, var(--sayr-ground) 55%, transparent),
+    inset 0 0 0 5px color-mix(in srgb, var(--sayr-brass) 18%, transparent),
+    var(--sayr-stage-shadow);
+}
+
+/* --- 8C. EDITORIAL · Tezhip Illuminated Manuscript --- */
+:root[data-shape="editorial"] {
+  --sayr-radius-stage: 14px;
+  --sayr-radius-card: 12px;
+  --sayr-radius-ctrl: 999px;
+}
+
+:root[data-shape="editorial"] .portal-title,
+:root[data-shape="editorial"] .portal-section-head h2,
+:root[data-shape="editorial"] .portal-card-top h3,
+:root[data-shape="editorial"] .brand-title,
+:root[data-shape="editorial"] .stage-title,
+:root[data-shape="editorial"] .portal-topbar-name {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", serif;
+  letter-spacing: 0.015em;
+}
+
+:root[data-shape="editorial"] .portal-hero,
+:root[data-shape="editorial"] .portal-studio-card,
+:root[data-shape="editorial"] .portal-panel,
+:root[data-shape="editorial"] .neck-showcase,
+:root[data-shape="editorial"] .sayr-stage-shell,
+:root[data-shape="editorial"] .fretboard-panel,
+:root[data-shape="editorial"] .keyboard-stage,
+:root[data-shape="editorial"] .wheel-stage-host,
+:root[data-shape="editorial"] .studio-deck,
+:root[data-shape="editorial"] .deck-panel {
+  border-radius: var(--sayr-radius-card);
+  border-top: 2px solid color-mix(in srgb, var(--sayr-brass) 65%, transparent);
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--sayr-ground) 40%, transparent),
+    inset 0 0 0 4px color-mix(in srgb, var(--sayr-brass) 24%, transparent),
+    var(--sayr-card-shadow);
+}
+
+/* --- 8D. MONOLITH · Kufic Precision Instrument Plate --- */
+:root[data-shape="monolith"] {
+  --sayr-radius-stage: 6px;
+  --sayr-radius-card: 6px;
+  --sayr-radius-ctrl: 6px;
+}
+
+:root[data-shape="monolith"] .portal-hero,
+:root[data-shape="monolith"] .portal-studio-card,
+:root[data-shape="monolith"] .portal-panel,
+:root[data-shape="monolith"] .portal-session-bar,
+:root[data-shape="monolith"] .wb-card,
+:root[data-shape="monolith"] .wb-demo-card,
+:root[data-shape="monolith"] .neck-showcase,
+:root[data-shape="monolith"] .sayr-stage-shell,
+:root[data-shape="monolith"] .fretboard-panel,
+:root[data-shape="monolith"] .keyboard-stage,
+:root[data-shape="monolith"] .wheel-stage-host,
+:root[data-shape="monolith"] .studio-deck,
+:root[data-shape="monolith"] .deck-panel,
+:root[data-shape="monolith"] .sayr-card {
+  border-radius: 5px;
+  border-inline-start: 3px solid var(--sayr-brass);
+}
+
+:root[data-shape="monolith"] .portal-btn,
+:root[data-shape="monolith"] .portal-chip,
+:root[data-shape="monolith"] .wb-tab,
+:root[data-shape="monolith"] .wb-btn,
+:root[data-shape="monolith"] .sayr-pill-btn,
+:root[data-shape="monolith"] .atelier-primary-pill,
+:root[data-shape="monolith"] .iqa-btn {
+  border-radius: 5px;
+}
+
+/* ==========================================================================
+   9. PORTAL HERO & STUDIO CARD SIGNATURE ENHANCEMENTS
+   ========================================================================== */
+
+.portal-hero-svg {
+  animation: sayrAstrolabeFloat 16s ease-in-out infinite;
+}
+
+@keyframes sayrAstrolabeFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(1.5deg); }
+}
+
+.portal-studio-card {
+  position: relative;
+}
+
+.portal-studio-card::after {
+  content: "";
+  position: absolute;
+  inset-inline: 18px;
+  top: 0;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--sayr-brass) 65%, transparent) 50%,
+    transparent 100%
+  );
+  opacity: 0.45;
+  transition: opacity 0.22s var(--sayr-ease);
+}
+
+.portal-studio-card:hover::after {
+  opacity: 1;
+}
+
+.portal-studio-emblem {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--sayr-brass) 48%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--sayr-specular-strong),
+    0 4px 14px var(--sayr-brass-glow);
+}
+
+/* ==========================================================================
+   10. ACCESSIBILITY, COLORBLIND & REDUCED MOTION SAFEGUARDS
+   ========================================================================== */
+
+body[data-colorblind="1"] .portal-studio-card,
+body[data-colorblind="1"] .wb-card,
+body[data-colorblind="1"] .sayr-card {
+  border-width: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-hero-svg {
+    animation: none;
+  }
+  .portal-medallion,
+  .brand-rosette,
+  .brand-medallion,
+  .sayr-brand-medallion,
+  .sayr-brand-rosette,
+  .portal-studio-card,
+  .portal-btn,
+  .wb-btn,
+  .sayr-pill-btn,
+  .atelier-primary-pill,
+  .iqa-btn {
+    transition: none;
+  }
+  .portal-topbar-brand:hover .portal-medallion,
+  .brand:hover .brand-rosette,
+  .brand:hover .brand-medallion,
+  .sayr-brand:hover .sayr-brand-medallion,
+  .atelier-brand:hover .brand-medallion,
+  .portal-studio-card:hover,
+  .portal-btn:hover,
+  .wb-btn:hover {
+    transform: none;
+  }
+}

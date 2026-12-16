@@ -27,6 +27,12 @@ import {
   aggregateTrailReports
 } from '../core/hub/sayrpackCodec.js';
 import { buildWorkbookSvgPlate } from '../core/ui/workbookExporter.js';
+import { computeMicrotonalCqt, detectPolyphonicChord, qAbsToFreqHz } from '../core/audio/polyCqtEngine.js';
+import {
+  transcribeAudioBufferToEvents,
+  exportEventsToMusicXml24Tet,
+  exportEventsToMidi24Tet
+} from '../core/audio/microtonalTranscriber.js';
 
 function makeSine(freqHz, sampleRate = 48000, len = 4096, amp = 0.45) {
   const buf = new Float32Array(len);
@@ -263,4 +269,66 @@ for (const lng of ['pt', 'en', 'es', 'fr', 'ar', 'tr']) {
 }
 console.log('  ✓ workbookExporter SVG A4 vetorial (6 idiomas + blindagem XML escape) OK');
 
-console.log('\n✅ Stress QA de Audio, DSP Engine, MIDI/MTS & Fase 5 (v2.7.0) 100% aprovado!');
+// 11. Fase 6A (sayr-core v2.8.0) — Inteligencia Acustica Offline: Polifonia CQT 24-TET
+function makeChord(freqs, sr = 48000, len = 4096) {
+  const out = new Float32Array(len);
+  const amp = 0.85 / Math.max(1, freqs.length);
+  for (let i = 0; i < len; i += 1) {
+    let s = 0;
+    for (const f of freqs) s += amp * Math.sin((2 * Math.PI * f * i) / sr);
+    out[i] = s;
+  }
+  return out;
+}
+const cMajBuf = makeChord([qAbsToFreqHz(96), qAbsToFreqHz(104), qAbsToFreqHz(110)], 48000, 4096);
+const cMajDet = detectPolyphonicChord(cMajBuf, 48000);
+assert.equal(cMajDet.detected, true);
+assert.equal(cMajDet.id, 'maj');
+assert.equal(cMajDet.rootName, 'C');
+
+const dMinBuf = makeChord([qAbsToFreqHz(100), qAbsToFreqHz(106), qAbsToFreqHz(114)], 48000, 4096);
+const dMinDet = detectPolyphonicChord(dMinBuf, 48000);
+assert.equal(dMinDet.detected, true);
+assert.equal(dMinDet.id, 'min');
+assert.equal(dMinDet.rootName, 'D');
+
+const cRastBuf = makeChord([qAbsToFreqHz(96), qAbsToFreqHz(103), qAbsToFreqHz(110)], 48000, 4096);
+const cRastDet = detectPolyphonicChord(cRastBuf, 48000);
+assert.equal(cRastDet.detected, true);
+assert.equal(cRastDet.id, 'rast_triad');
+assert.equal(cRastDet.rootName, 'C');
+
+const cqtHostile = computeMicrotonalCqt(new Float32Array([NaN, Infinity, -Infinity, 0]), 48000);
+assert.equal(cqtHostile.peaks.length, 0);
+console.log('  ✓ polyCqtEngine 24-TET (C Major, D Minor, C Rast Neutral C+E½♭+G & anti-NaN) OK');
+
+// 12. Fase 6A — Transcricao Offline de Take -> MusicXML 4.0 (24-TET) & MIDI SMF0 (Pitch Bend 14-bit)
+const srT = 48000;
+const segLen = 12000;
+const phrase = new Float32Array(segLen * 3);
+const pFreqs = [qAbsToFreqHz(100), qAbsToFreqHz(103), qAbsToFreqHz(106)];
+for (let s = 0; s < 3; s += 1) {
+  for (let i = 0; i < segLen; i += 1) {
+    phrase[s * segLen + i] = 0.45 * Math.sin((2 * Math.PI * pFreqs[s] * i) / srT);
+  }
+}
+const mockPhraseBuf = { sampleRate: srT, length: phrase.length, getChannelData: () => phrase };
+const trEvents = transcribeAudioBufferToEvents(mockPhraseBuf, { a4Hz: 440 });
+assert.equal(trEvents.length, 3, `esperava 3 notas transcritas, obteve ${trEvents.length}`);
+assert.equal(trEvents[0].qAbs, 100);
+assert.equal(trEvents[1].qAbs, 103);
+assert.equal(trEvents[2].qAbs, 106);
+
+const xml24 = exportEventsToMusicXml24Tet(trEvents, { title: 'Bayati <script>xss</script>', bpm: 100 });
+assert.ok(xml24.includes('<score-partwise version="4.0">'));
+assert.ok(xml24.includes('<alter>-0.5</alter>'), 'MusicXML deve conter <alter>-0.5</alter> para E½♭4');
+assert.ok(xml24.includes('<accidental>quarter-flat</accidental>'));
+assert.ok(!xml24.includes('<script>'), 'MusicXML deve escapar tags XML');
+
+const mid24 = exportEventsToMidi24Tet(trEvents, { bpm: 100 });
+assert.equal(String.fromCharCode(...mid24.subarray(0, 4)), 'MThd');
+assert.equal(String.fromCharCode(...mid24.subarray(14, 18)), 'MTrk');
+assert.ok(mid24.includes(0xe0), 'MIDI 24-TET deve conter eventos Pitch Bend 0xE0');
+console.log('  ✓ microtonalTranscriber (D4→E½♭4→F4, MusicXML 4.0 <alter>-0.5</alter> & MIDI SMF0 Pitch Bend) OK');
+
+console.log('\n✅ Stress QA de Audio, DSP Engine, MIDI/MTS, Fase 5 (v2.7.0) & Fase 6A (v2.8.0) 100% aprovado!');
