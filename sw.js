@@ -26,7 +26,13 @@ const PRECACHE_ASSETS = [
   './core/audio/bleMidiBridge.js',
   './core/theory/bibliographyRegistry.js',
   './core/audio/fieldReportEngine.js',
-  './core/hub/sayrUrlCodec.js'
+  './core/hub/sayrUrlCodec.js',
+  './core/audio/audioCaptureBus.js',
+  './core/audio/workletOnsetBridge.js',
+  './core/audio/workletClockBridge.js',
+  './core/audio/sayrDspEngine.js',
+  './core/audio/worklets/onsetDetectorWorklet.js',
+  './core/audio/worklets/masterClockWorklet.js'
 ];
 
 self.addEventListener('install', (event) => {

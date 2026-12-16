@@ -23,7 +23,10 @@ console.log('  ✓ core/hub/studioRegistry.js');
 console.log('\n=== 2a. Malha de Interoperabilidade 5x5 + Portal (#s=...) ===');
 execFileSync(process.execPath, [path.join(HUB_DIR, 'scripts/check-mesh-5x5.mjs')], { stdio: 'inherit' });
 
-console.log('\n=== 2b. Portal Vitrine (check-portal + smoke-portal) ===');
+console.log('\n=== 2b. Stress QA de Audio, DSP Engine Nivel 1 & MIDI Thru/MTS ===');
+execFileSync(process.execPath, [path.join(HUB_DIR, 'scripts/check-dsp-stress.mjs')], { stdio: 'inherit' });
+
+console.log('\n=== 2c. Portal Vitrine (check-portal + smoke-portal) ===');
 execFileSync(process.execPath, [path.join(HUB_DIR, 'scripts/check-portal.mjs')], { stdio: 'inherit' });
 if (!process.argv.includes('--fast')) {
   execFileSync(process.execPath, [path.join(HUB_DIR, 'scripts/smoke-portal.mjs')], { stdio: 'inherit' });

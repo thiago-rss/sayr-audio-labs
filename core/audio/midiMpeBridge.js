@@ -1,8 +1,10 @@
 // @ts-check
 /**
- * midiMpeBridge.js — Sayr Core Ponte Web MIDI / MPE Microtonal Bidirecional (Zero-Dependency SSOT)
- * - Saída: converte absQ (24-TET) ou Hz arbitrário (53-TET / Scala .scl / A4 custom) em Note On + Pitch Bend 14-bit por canal MPE (Ch 2..16)
- * - Entrada: recebe Note On + Pitch Bend 14-bit de controladores externos e dispara callback com absQ, pcQ e freqHz exatos
+ * midiMpeBridge.js — Sayr Core Ponte Web MIDI / MPE Microtonal Bidirecional + MIDI Thru Retuned + MTS SysEx (sayr-core v2.6.0)
+ * - Saida: converte absQ (24-TET) ou Hz arbitrario (53-TET / Scala .scl / A4 custom) em Note On + Pitch Bend 14-bit por canal MPE (Ch 2..16)
+ * - Entrada: recebe Note On/Off + Pitch Bend 14-bit de controladores externos e dispara callback com absQ, pcQ e freqHz exatos
+ * - MIDI Thru Retuned: remapeia notas MIDI recebidas via funcao microtonal e reenvia em MPE 14-bit para DAWs/sints externos sem notas presas
+ * - MTS SysEx: pacotes Universal Realtime Single-Note, Octave 2-Byte e Bulk Tuning Dump (128 notas com checksum 7-bit)
  */
 
 const PITCH_BEND_CENTER = 8192;
@@ -23,7 +25,7 @@ export function qToMidiMpePacket(absQ, { bendRangeSemitones = 2, channel = 1, ve
 }
 
 /**
- * Converte uma frequência arbitrária em Hz (ex.: 24-TET, 53-TET, Scala .scl) em pacote MIDI/MPE exato.
+ * Converte uma frequencia arbitraria em Hz (ex.: 24-TET, 53-TET, Scala .scl) em pacote MIDI/MPE exato.
  * @param {number} freqHz
  * @param {{ bendRangeSemitones?: number, channel?: number, velocity?: number, refA4Hz?: number }} [opts]
  */
@@ -59,6 +61,63 @@ function midiFloatToPacket(midiFloat, { bendRangeSemitones = 2, channel = 1, vel
 }
 
 /**
+ * Converte frequencia em Hz para tripla MTS de 21 bits [semitone, msb, lsb].
+ * @param {number} freqHz
+ * @param {number} [refA4Hz=440]
+ * @returns {[number, number, number]}
+ */
+export function freqToMtsBytes(freqHz, refA4Hz = 440) {
+  const safeA4 = Number.isFinite(refA4Hz) && refA4Hz >= 380 && refA4Hz <= 480 ? refA4Hz : 440;
+  const safeHz = Math.max(8.18, Math.min(12543.85, Number(freqHz) || safeA4));
+  const exactMidi = Math.max(0, Math.min(127.9999, 69 + 12 * Math.log2(safeHz / safeA4)));
+  const semi = Math.floor(exactMidi);
+  const frac14 = Math.max(0, Math.min(16383, Math.round((exactMidi - semi) * 16384)));
+  return [semi & 0x7f, (frac14 >> 7) & 0x7f, frac14 & 0x7f];
+}
+
+/**
+ * Pacote MTS Universal Realtime Single-Note Tuning Change (12 bytes).
+ */
+export function buildMtsSingleNoteSysEx(midiNote, freqHz, opts = {}) {
+  const key = Math.max(0, Math.min(127, Math.round(Number(midiNote) || 60)));
+  const dev = Math.max(0, Math.min(127, Math.trunc(Number(opts.deviceId ?? 0x7f))));
+  const prog = Math.max(0, Math.min(127, Math.trunc(Number(opts.tuningProgram ?? 0))));
+  const [semi, msb, lsb] = freqToMtsBytes(freqHz, opts.refA4Hz ?? 440);
+  return Uint8Array.from([0xf0, 0x7f, dev, 0x08, 0x02, prog, 0x01, key, semi, msb, lsb, 0xf7]);
+}
+
+/**
+ * Pacote MTS Universal Non-Realtime Bulk Tuning Dump (408 bytes, 128 notas + checksum XOR 7-bit).
+ * @param {number[] | ((midiNote: number) => number)} freqs128OrMapper
+ * @param {{ name?: string, deviceId?: number, tuningProgram?: number, refA4Hz?: number }} [opts]
+ */
+export function buildMtsBulkTuningDump(freqs128OrMapper, opts = {}) {
+  const dev = Math.max(0, Math.min(127, Math.trunc(Number(opts.deviceId ?? 0x7f))));
+  const prog = Math.max(0, Math.min(127, Math.trunc(Number(opts.tuningProgram ?? 0))));
+  const refA4Hz = Number.isFinite(opts.refA4Hz) ? opts.refA4Hz : 440;
+  const rawName = String(opts.name || 'Sayr Microtonal').slice(0, 16).padEnd(16, ' ');
+
+  const out = [0xf0, 0x7e, dev, 0x08, 0x01, prog];
+  for (let i = 0; i < 16; i += 1) {
+    const code = rawName.charCodeAt(i);
+    out.push(code >= 32 && code <= 126 ? code : 32);
+  }
+  for (let note = 0; note < 128; note += 1) {
+    const hz = typeof freqs128OrMapper === 'function'
+      ? freqs128OrMapper(note)
+      : (Array.isArray(freqs128OrMapper) && Number.isFinite(freqs128OrMapper[note])
+        ? freqs128OrMapper[note]
+        : refA4Hz * Math.pow(2, (note - 69) / 12));
+    const [semi, msb, lsb] = freqToMtsBytes(hz, refA4Hz);
+    out.push(semi, msb, lsb);
+  }
+  let checksum = 0;
+  for (let i = 1; i < out.length; i += 1) checksum ^= out[i];
+  out.push(checksum & 0x7f, 0xf7);
+  return Uint8Array.from(out);
+}
+
+/**
  * Alocador round-robin MPE (canais 1..15 = MIDI Ch 2..16; canal 0 reservado para Master).
  */
 export class MpeChannelAllocator {
@@ -79,20 +138,28 @@ class MidiMpeBridge {
     this.access = null;
     this.supported = typeof navigator !== 'undefined' && typeof navigator.requestMIDIAccess === 'function';
     this.connected = false;
+    this.sysexEnabled = false;
     this.error = '';
     this.selectedOutputId = '';
     this.selectedInputId = '';
     this.mpeEnabled = true;
     this.bendRangeSemitones = 2;
     this.inputThruAudio = true;
+    this.thruRetunedEnabled = false;
+    /** @type {((midiNote: number, channel: number) => number) | null} */
+    this.thruTuningMapper = null;
     this.refA4Hz = 440;
     this.allocator = new MpeChannelAllocator();
     /** @type {Map<number, number>} */
     this.inputBendByCh = new Map();
+    /** @type {Map<string, { outCh: number, outNote: number }>} */
+    this._activeThruVoices = new Map();
     /** @type {Set<() => void>} */
     this.listeners = new Set();
     /** @type {((ev: { absQ: number, pcQ: number, freqHz: number, velocity: number, midiNote: number, channel: number }) => void) | null} */
     this.onInputNote = null;
+    /** @type {((ev: { midiNote: number, channel: number }) => void) | null} */
+    this.onInputNoteOff = null;
     this._boundInput = null;
     this._synthHooked = false;
   }
@@ -123,6 +190,7 @@ class MidiMpeBridge {
     return {
       supported: this.supported,
       connected: this.connected,
+      sysexEnabled: this.sysexEnabled,
       error: this.error,
       outputs,
       inputs,
@@ -132,19 +200,23 @@ class MidiMpeBridge {
       mpeEnabled: this.mpeEnabled,
       bendRangeSemitones: this.bendRangeSemitones,
       inputThruAudio: this.inputThruAudio,
+      thruRetunedEnabled: this.thruRetunedEnabled,
+      activeThruVoices: this._activeThruVoices.size,
       refA4Hz: this.refA4Hz
     };
   }
 
-  async connect() {
+  async connect(opts = {}) {
     if (!this.supported) {
       this.error = 'Web MIDI API unavailable in this browser.';
       this._emit();
       return false;
     }
+    const wantSysex = Boolean(opts?.sysex);
     try {
-      this.access = await navigator.requestMIDIAccess({ sysex: false });
+      this.access = await navigator.requestMIDIAccess({ sysex: wantSysex });
       this.connected = true;
+      this.sysexEnabled = Boolean(this.access?.sysexEnabled);
       this.error = '';
       this._syncDefaultPorts();
       this.access.onstatechange = () => {
@@ -156,6 +228,7 @@ class MidiMpeBridge {
       return true;
     } catch (err) {
       this.connected = false;
+      this.sysexEnabled = false;
       this.error = err instanceof Error ? err.message : 'Web MIDI permission denied.';
       this._emit();
       return false;
@@ -198,13 +271,21 @@ class MidiMpeBridge {
     this._emit();
   }
 
-  setConfig({ mpeEnabled, bendRangeSemitones, inputThruAudio, refA4Hz } = {}) {
+  setThruRetuned(enabled, mapper = null) {
+    this.thruRetunedEnabled = Boolean(enabled);
+    if (typeof mapper === 'function') this.thruTuningMapper = mapper;
+    if (!this.thruRetunedEnabled) this.panicAllNotesOff();
+    this._emit();
+  }
+
+  setConfig({ mpeEnabled, bendRangeSemitones, inputThruAudio, thruRetunedEnabled, refA4Hz } = {}) {
     if (typeof mpeEnabled === 'boolean') this.mpeEnabled = mpeEnabled;
     if (bendRangeSemitones === 2 || bendRangeSemitones === 48) {
       this.bendRangeSemitones = bendRangeSemitones;
       this.sendRpnBendRange();
     }
     if (typeof inputThruAudio === 'boolean') this.inputThruAudio = inputThruAudio;
+    if (typeof thruRetunedEnabled === 'boolean') this.thruRetunedEnabled = thruRetunedEnabled;
     if (typeof refA4Hz === 'number' && Number.isFinite(refA4Hz) && refA4Hz >= 380 && refA4Hz <= 480) {
       this.refA4Hz = refA4Hz;
     }
@@ -231,6 +312,46 @@ class MidiMpeBridge {
         out.send([0xb0 | ch, 100, 127]);
       } catch {}
     }
+  }
+
+  sendMtsSingleNote(midiNote, freqHz, opts = {}) {
+    const out = this._getOutputPort();
+    if (!out || !this.sysexEnabled) return false;
+    try {
+      const pkt = buildMtsSingleNoteSysEx(midiNote, freqHz, { refA4Hz: this.refA4Hz, ...opts });
+      out.send(pkt);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  sendMtsBulkDump(freqs128OrMapper, opts = {}) {
+    const out = this._getOutputPort();
+    if (!out || !this.sysexEnabled) return false;
+    try {
+      const pkt = buildMtsBulkTuningDump(freqs128OrMapper, { refA4Hz: this.refA4Hz, ...opts });
+      out.send(pkt);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  panicAllNotesOff() {
+    const out = this._getOutputPort();
+    if (out) {
+      for (const voice of this._activeThruVoices.values()) {
+        try { out.send([0x80 | voice.outCh, voice.outNote, 0]); } catch {}
+      }
+      for (let ch = 0; ch < 16; ch += 1) {
+        try {
+          out.send([0xb0 | ch, 123, 0]);
+          out.send([0xb0 | ch, 120, 0]);
+        } catch {}
+      }
+    }
+    this._activeThruVoices.clear();
   }
 
   sendNoteQ(absQ, { durationSec = 0.85, velocity = 0.72 } = {}) {
@@ -270,6 +391,43 @@ class MidiMpeBridge {
     } catch {}
   }
 
+  _routeThruNoteOn(ch, midiNote, vel127, fallbackHz) {
+    const out = this._getOutputPort();
+    if (!this.thruRetunedEnabled || !out) return;
+    const key = `${ch}:${midiNote}`;
+    const prev = this._activeThruVoices.get(key);
+    if (prev) {
+      try { out.send([0x80 | prev.outCh, prev.outNote, 0]); } catch {}
+    }
+    const mappedHz = typeof this.thruTuningMapper === 'function'
+      ? Number(this.thruTuningMapper(midiNote, ch))
+      : fallbackHz;
+    const freqHz = Number.isFinite(mappedHz) && mappedHz > 16 ? mappedHz : fallbackHz;
+    const outCh = this.allocator.next(this.mpeEnabled);
+    const pkt = freqToMidiMpePacket(freqHz, {
+      bendRangeSemitones: this.bendRangeSemitones,
+      channel: outCh,
+      velocity: Math.max(1, Math.min(127, vel127)),
+      refA4Hz: this.refA4Hz
+    });
+    try {
+      out.send(pkt.pitchBendBytes);
+      out.send(pkt.noteOnBytes);
+      this._activeThruVoices.set(key, { outCh: pkt.channel, outNote: pkt.note });
+    } catch {}
+  }
+
+  _routeThruNoteOff(ch, midiNote) {
+    const key = `${ch}:${midiNote}`;
+    const prev = this._activeThruVoices.get(key);
+    if (!prev) return;
+    this._activeThruVoices.delete(key);
+    const out = this._getOutputPort();
+    if (out) {
+      try { out.send([0x80 | prev.outCh, prev.outNote, 0]); } catch {}
+    }
+  }
+
   _handleMidiMessage(ev) {
     const data = ev?.data;
     if (!data || data.length < 3) return;
@@ -283,6 +441,15 @@ class MidiMpeBridge {
       return;
     }
 
+    if (status === 0x80 || (status === 0x90 && data[2] === 0)) {
+      const midiNote = data[1];
+      this._routeThruNoteOff(ch, midiNote);
+      if (this.onInputNoteOff) {
+        this.onInputNoteOff({ midiNote, channel: ch });
+      }
+      return;
+    }
+
     if (status === 0x90 && data[2] > 0) {
       const midiNote = data[1];
       const vel = data[2] / 127;
@@ -290,6 +457,9 @@ class MidiMpeBridge {
       const midiFloat = midiNote + bendSemi;
       const absQ = Math.round((midiFloat - 12) * 2);
       const freqHz = this.refA4Hz * Math.pow(2, (midiFloat - 69) / 12);
+
+      this._routeThruNoteOn(ch, midiNote, data[2], freqHz);
+
       if (this.onInputNote) {
         this.onInputNote({
           absQ,

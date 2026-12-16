@@ -13,6 +13,7 @@
     "smoke:portal": "node scripts/smoke-portal.mjs",
     "test:portal": "node scripts/check-portal.mjs && node scripts/smoke-portal.mjs",
     "check:mesh": "node scripts/check-mesh-5x5.mjs",
+    "check:dsp": "node scripts/check-dsp-stress.mjs",
     "probe:live": "node scripts/probe-live.mjs"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schema": "sayr-core/v2",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "repos": {
     "oud": "../App-Oud-Visualizer",
     "melo": "../App-Sayr-Melograph",
@@ -27,6 +27,71 @@
         "melo": "js/audio/workletPitchBridge.js",
         "fret": "js/audio/workletPitchBridge.js",
         "micro": "js/audio/workletPitchBridge.js"
+      }
+    },
+    {
+      "id": "onsetDetectorWorklet",
+      "source": "core/audio/worklets/onsetDetectorWorklet.js",
+      "targets": {
+        "oud": "js/audio/worklets/onsetDetectorWorklet.js",
+        "melo": "js/audio/worklets/onsetDetectorWorklet.js",
+        "fret": "js/audio/worklets/onsetDetectorWorklet.js",
+        "micro": "js/audio/worklets/onsetDetectorWorklet.js",
+        "iqa": "js/audio/worklets/onsetDetectorWorklet.js"
+      }
+    },
+    {
+      "id": "workletOnsetBridge",
+      "source": "core/audio/workletOnsetBridge.js",
+      "targets": {
+        "oud": "js/audio/workletOnsetBridge.js",
+        "melo": "js/audio/workletOnsetBridge.js",
+        "fret": "js/audio/workletOnsetBridge.js",
+        "micro": "js/audio/workletOnsetBridge.js",
+        "iqa": "js/audio/workletOnsetBridge.js"
+      }
+    },
+    {
+      "id": "audioCaptureBus",
+      "source": "core/audio/audioCaptureBus.js",
+      "targets": {
+        "oud": "js/audio/audioCaptureBus.js",
+        "melo": "js/audio/audioCaptureBus.js",
+        "fret": "js/audio/audioCaptureBus.js",
+        "micro": "js/audio/audioCaptureBus.js"
+      }
+    },
+    {
+      "id": "masterClockWorklet",
+      "source": "core/audio/worklets/masterClockWorklet.js",
+      "targets": {
+        "oud": "js/audio/worklets/masterClockWorklet.js",
+        "melo": "js/audio/worklets/masterClockWorklet.js",
+        "fret": "js/audio/worklets/masterClockWorklet.js",
+        "micro": "js/audio/worklets/masterClockWorklet.js",
+        "iqa": "js/audio/worklets/masterClockWorklet.js"
+      }
+    },
+    {
+      "id": "workletClockBridge",
+      "source": "core/audio/workletClockBridge.js",
+      "targets": {
+        "oud": "js/audio/workletClockBridge.js",
+        "melo": "js/audio/workletClockBridge.js",
+        "fret": "js/audio/workletClockBridge.js",
+        "micro": "js/audio/workletClockBridge.js",
+        "iqa": "js/audio/workletClockBridge.js"
+      }
+    },
+    {
+      "id": "sayrDspEngine",
+      "source": "core/audio/sayrDspEngine.js",
+      "targets": {
+        "oud": "js/audio/sayrDspEngine.js",
+        "melo": "js/audio/sayrDspEngine.js",
+        "fret": "js/audio/sayrDspEngine.js",
+        "micro": "js/audio/sayrDspEngine.js",
+        "iqa": "js/audio/sayrDspEngine.js"
       }
     },
     {
