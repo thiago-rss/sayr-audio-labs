@@ -3,6 +3,8 @@ name: Validate & Deploy Sayr Audio Labs Portal
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -29,8 +31,18 @@ jobs:
       - name: Run Portal Static & Unit Checks
         run: npm run check:portal
 
+      - name: Run Portal Chrome Headless E2E Smoke
+        run: |
+          CHROME_PATH="$(command -v google-chrome || command -v chromium-browser || command -v chromium || true)"
+          if [ -z "$CHROME_PATH" ]; then
+            echo "ERROR: Chrome/Chromium binary not found on runner" >&2
+            exit 1
+          fi
+          CHROME_BIN="$CHROME_PATH" npm run smoke:portal
+
   deploy:
     needs: validate
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

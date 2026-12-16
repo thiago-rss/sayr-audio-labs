@@ -12,6 +12,6 @@
     "check:portal": "node scripts/check-portal.mjs",
     "smoke:portal": "node scripts/smoke-portal.mjs",
     "test:portal": "node scripts/check-portal.mjs && node scripts/smoke-portal.mjs",
-    "check:mesh": "node scripts/check-mesh-4x4.mjs"
+    "check:mesh": "node scripts/check-mesh-5x5.mjs"
   }
 }

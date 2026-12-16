@@ -27,7 +27,7 @@ const jsFiles = [
   'sw.js'
 ];
 
-console.log('=== Portal & sayr-core v2.0 Check · Sayr Audio Labs ===');
+console.log('=== Portal v2.2 & sayr-core v2.1 Check · Sayr Audio Labs ===');
 for (const rel of jsFiles) {
   execFileSync(process.execPath, ['--check', path.join(HUB, rel)], { stdio: 'inherit' });
   console.log(`  ✓ sintaxe ${rel}`);
@@ -44,7 +44,7 @@ for (const rel of ['portal/js/portal.js', 'portal/js/portalI18n.js', 'portal/js/
   assert.ok(!/\beval\s*\(|new\s+Function\s*\(/.test(src), `eval/Function detectado em ${rel}`);
   assert.ok(!emojiRe.test(src), `Emoji pictográfico detectado em ${rel}`);
 }
-console.log('  ✓ Zero sinks XSS (innerHTML/eval) e Zero Emojis no Portal e sayr-core v1.1');
+console.log('  ✓ Zero sinks XSS (innerHTML/eval) e Zero Emojis no Portal e sayr-core v2.1');
 
 const swSrc = fs.readFileSync(path.join(HUB, 'sw.js'), 'utf8');
 for (const asset of [
@@ -62,11 +62,12 @@ for (const asset of [
   assert.ok(swSrc.includes(asset), `Asset ausente do sw.js: ${asset}`);
   assert.ok(fs.existsSync(path.join(HUB, asset.replace(/^\.\//, ''))), `Asset listado no sw.js não existe: ${asset}`);
 }
-console.log('  ✓ sw.js cobre 100% dos assets do Portal no disco');
+assert.ok(swSrc.indexOf('fetch(req)') < swSrc.indexOf('caches.match(req)'), 'sw.js do Portal deve operar em Network-First');
+console.log('  ✓ sw.js (Network-First) cobre 100% dos assets do Portal no disco');
 
 const reg = await import('file://' + path.join(HUB, 'core/hub/studioRegistry.js'));
 assert.equal(reg.SAYR_STUDIOS.length, 5);
-assert.ok(reg.SAYR_STUDIOS.every((s) => s.status === 'live'), 'Todos os 4 estúdios registrados devem estar live');
+assert.ok(reg.SAYR_STUDIOS.every((s) => s.status === 'live'), 'Todos os 5 estúdios registrados devem estar live');
 assert.ok(reg.SAYR_STUDIOS.some((s) => s.id === 'microlab'));
 assert.ok(reg.SAYR_STUDIOS.some((s) => s.id === 'iqa' && s.status === 'live'));
 const urls = reg.buildPortalStudioUrls({
@@ -77,14 +78,14 @@ assert.ok(urls.melograph.startsWith('https://thiago-rss.github.io/app-sayr-melog
 assert.ok(urls.fretlab.startsWith('https://thiago-rss.github.io/app-sayr-fretlab/#s='));
 assert.ok(urls.microlab.startsWith('https://thiago-rss.github.io/app-sayr-microlab/#s='));
 assert.ok(urls.iqa.startsWith('https://thiago-rss.github.io/app-sayr-iqa/#s='));
-assert.ok(reg.SAYR_STUDIOS.every((s) => typeof s.version === 'string' && s.version.length >= 5), 'Todos os 4 estúdios devem declarar version');
+assert.ok(reg.SAYR_STUDIOS.every((s) => typeof s.version === 'string' && s.version.length >= 5), 'Todos os 5 estúdios devem declarar version');
 const parsedHash = reg.parsePortalSessionHash(urls.microlab.slice(urls.microlab.indexOf('#s=')));
 assert.equal(parsedHash?.entityId, 'bayati');
 assert.equal(parsedHash?.a4Hz, 432);
 assert.equal(parsedHash?.lang, 'ar');
 assert.equal(parsedHash?.temperamentId, 'werckmeister_iii');
 assert.equal(reg.parsePortalSessionHash('#s=invalid!!!'), null);
-console.log('  ✓ buildPortalStudioUrls & parsePortalSessionHash (#s=... nos 4 estúdios com versões oficiais)');
+console.log('  ✓ buildPortalStudioUrls & parsePortalSessionHash (#s=... nos 5 estúdios com versões oficiais)');
 
 const router = await import('file://' + path.join(HUB, 'portal/js/packRouter.js'));
 const good = router.inspectSayrpackForPortal(JSON.stringify({
@@ -164,7 +165,7 @@ assert.equal(gotPatch?.temperamentId, 'equal_32tet');
 br.close();
 console.log('  ✓ sayrSyncBridge v2.0 (BroadcastChannel anti-eco + sanitização + 32-TET + MicroLab v5.2.0)');
 
-console.log('\n✅ Check do Portal v1.4 e sayr-core v2.0 passou 100%!');
+console.log('\n✅ Check do Portal v2.2 e sayr-core v2.1 passou 100%!');
 
 const lib = await import(new URL('../portal/js/curatedLibrary.js', import.meta.url).href);
 assert.equal(lib.STUDY_RECIPES.length, 6);
