@@ -1,9 +1,9 @@
 // @ts-check
 /**
- * sayrSyncBridge.js — Ponte BroadcastChannel Live Anti-Eco da Suite Sayr Audio Labs (sayr-core v2.0.0)
- * Sincroniza contexto (tema, arquitetura, idioma, A4, tonica, modo/entidade, temperamento)
- * e notas tocadas ao vivo entre abas do Portal e dos 4 estudios, mantendo compatibilidade
- * retroativa com o canal legado "sayr-audio-labs-sync" (SAYR_SYNC_STATE).
+ * sayrSyncBridge.js — Ponte BroadcastChannel Live Anti-Eco + Master Clock Multi-Estudio (sayr-core v2.7.0)
+ * Sincroniza contexto (tema, arquitetura, idioma, A4, tonica, modo/entidade, temperamento),
+ * notas tocadas ao vivo e transporte Master Clock (BPM, start/stop, compasso/pulso) entre
+ * o Portal e os 5 estudios, mantendo compatibilidade retroativa com o canal legado.
  */
 
 export const SAYR_SYNC_CHANNEL = 'sayr-audio-labs-sync-v1';
@@ -12,6 +12,7 @@ export const SAYR_LEGACY_SYNC_CHANNEL = 'sayr-audio-labs-sync';
 const VALID_ARCHS = new Set(['fluid', 'faceted', 'editorial', 'monolith']);
 const VALID_LANGS = new Set(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
 const VALID_MODES = new Set(['MAQAM', 'JINS', 'SCALE', 'CHORD', 'CADENCE']);
+const VALID_TRANSPORT_ACTIONS = new Set(['start', 'stop', 'bpm', 'beat', 'bar', 'resync']);
 
 export function sanitizeIncomingContext(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
@@ -51,7 +52,28 @@ export function sanitizeIncomingNote(raw) {
   };
 }
 
-export function createSayrSyncBridge({ appId = 'studio', onContextPatch, onLiveNote, enableLegacyChannel = true } = {}) {
+export function sanitizeIncomingTransport(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const action = typeof raw.action === 'string' && VALID_TRANSPORT_ACTIONS.has(raw.action) ? raw.action : '';
+  if (!action) return null;
+  const bpmNum = Number(raw.bpm);
+  const subNum = Number(raw.subdivision);
+  const stepNum = Number(raw.step);
+  const barNum = Number(raw.bar);
+  const bpbNum = Number(raw.beatsPerBar);
+  return {
+    action,
+    bpm: Number.isFinite(bpmNum) ? Math.max(30, Math.min(260, Math.round(bpmNum))) : 110,
+    subdivision: Number.isFinite(subNum) ? Math.max(1, Math.min(16, Math.round(subNum))) : 2,
+    step: Number.isFinite(stepNum) ? Math.max(0, Math.trunc(stepNum)) : 0,
+    bar: Number.isFinite(barNum) ? Math.max(0, Math.trunc(barNum)) : 0,
+    beatsPerBar: Number.isFinite(bpbNum) ? Math.max(1, Math.min(32, Math.round(bpbNum))) : 4,
+    epochMs: Number.isFinite(Number(raw.epochMs)) ? Number(raw.epochMs) : Date.now(),
+    src: typeof raw.src === 'string' ? raw.src.slice(0, 24) : ''
+  };
+}
+
+export function createSayrSyncBridge({ appId = 'studio', onContextPatch, onLiveNote, onTransportEvent, enableLegacyChannel = true } = {}) {
   const safeAppId = String(appId || 'studio').replace(/[^a-z0-9_-]/gi, '').slice(0, 20) || 'studio';
   const senderId = safeAppId + '_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 99999).toString(36);
   let enabled = true;
@@ -80,6 +102,10 @@ export function createSayrSyncBridge({ appId = 'studio', onContextPatch, onLiveN
     if (msg.type === 'SAYR_NOTE_LIVE' && typeof onLiveNote === 'function') {
       const note = sanitizeIncomingNote({ ...(msg.payload || {}), src: meta.src });
       if (note) { onLiveNote(note, meta); return true; }
+    }
+    if (msg.type === 'SAYR_TRANSPORT_SYNC' && typeof onTransportEvent === 'function') {
+      const tr = sanitizeIncomingTransport({ ...(msg.payload || {}), src: meta.src });
+      if (tr) { onTransportEvent(tr, meta); return true; }
     }
     return false;
   };
@@ -118,6 +144,15 @@ export function createSayrSyncBridge({ appId = 'studio', onContextPatch, onLiveN
       if (!clean) return false;
       try {
         channel.postMessage({ type: 'SAYR_NOTE_LIVE', senderId, src: safeAppId, ts: Date.now(), payload: clean });
+        return true;
+      } catch { return false; }
+    },
+    publishTransportEvent(ev) {
+      if (!enabled || !channel || !ev) return false;
+      const clean = sanitizeIncomingTransport({ ...(ev || {}), src: safeAppId });
+      if (!clean) return false;
+      try {
+        channel.postMessage({ type: 'SAYR_TRANSPORT_SYNC', senderId, src: safeAppId, ts: Date.now(), payload: clean });
         return true;
       } catch { return false; }
     },

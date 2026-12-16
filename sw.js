@@ -32,7 +32,10 @@ const PRECACHE_ASSETS = [
   './core/audio/workletClockBridge.js',
   './core/audio/sayrDspEngine.js',
   './core/audio/worklets/onsetDetectorWorklet.js',
-  './core/audio/worklets/masterClockWorklet.js'
+  './core/audio/worklets/masterClockWorklet.js',
+  './core/audio/takeLabEngine.js',
+  './core/ui/workbookExporter.js',
+  './portal/js/portalStudioHub.js'
 ];
 
 self.addEventListener('install', (event) => {

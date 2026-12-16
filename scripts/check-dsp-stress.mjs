@@ -18,6 +18,15 @@ import {
   buildMtsSingleNoteSysEx,
   buildMtsBulkTuningDump
 } from '../core/audio/midiMpeBridge.js';
+import { createTakeLabEngine, encodeAudioBufferToWav } from '../core/audio/takeLabEngine.js';
+import { createSayrSyncBridge, sanitizeIncomingTransport } from '../core/hub/sayrSyncBridge.js';
+import {
+  SAYRPACK_V2_SCHEMA,
+  buildMultiStudioTrailPack,
+  inspectSayrpackEnvelope,
+  aggregateTrailReports
+} from '../core/hub/sayrpackCodec.js';
+import { buildWorkbookSvgPlate } from '../core/ui/workbookExporter.js';
 
 function makeSine(freqHz, sampleRate = 48000, len = 4096, amp = 0.45) {
   const buf = new Float32Array(len);
@@ -181,4 +190,77 @@ assert.equal(midiMpeBridge.sendMtsBulkDump((n) => 440 * Math.pow(2, (n - 69) / 1
 midiMpeBridge.panicAllNotesOff();
 console.log('  ✓ midiMpeBridge MIDI Thru Retuned (0 notas presas), MTS Single/Bulk 408B & Panic OK');
 
-console.log('\n✅ Stress QA de Audio, DSP Engine & MIDI/MTS 100% aprovado!');
+// 7. Fase 5 (sayr-core v2.7.0) — Take Lab Transversal (Replay 0.5x/0.75x, Loop A-B, WAV PCM-16)
+const takeLab = createTakeLabEngine({ studioId: 'oud', getContext: () => mockCtx });
+const sampleSine = makeSine(440, 48000, 48000, 0.5);
+const mockAudioBuf = { sampleRate: 48000, numberOfChannels: 1, length: 48000, duration: 1.0, getChannelData: () => sampleSine };
+assert.equal(takeLab.loadBuffer(mockAudioBuf, { title: 'Take Bayati', entityId: 'bayati', bpm: 96 }), true);
+assert.equal(takeLab.setPlaybackRate(0.5), 0.5);
+assert.equal(takeLab.setPlaybackRate(0.75), 0.75);
+const loopInfo = takeLab.setLoopRange(0.1, 0.8);
+assert.equal(loopInfo.loopEnabled, true);
+assert.equal(takeLab.play(), true);
+const wavAb = encodeAudioBufferToWav(mockAudioBuf);
+const wavBytes = new Uint8Array(wavAb);
+assert.equal(String.fromCharCode(...wavBytes.subarray(0, 4)), 'RIFF');
+assert.equal(String.fromCharCode(...wavBytes.subarray(8, 12)), 'WAVE');
+assert.equal(takeLab.exportTakeSummary().hasTake, true);
+takeLab.stop();
+takeLab.dispose();
+takeLab.dispose();
+console.log('  ✓ takeLabEngine (0.5x/0.75x, Loop A-B, WAV PCM-16 RIFF/WAVE & dispose) OK');
+
+// 8. Fase 5 — Master Clock & Transport Sync (SAYR_TRANSPORT_SYNC)
+const cleanTr = sanitizeIncomingTransport({ action: 'start', bpm: 999, beat: 2, bar: 4, subdivision: 4, iqaId: 'maqsum' });
+assert.equal(cleanTr.action, 'start');
+assert.equal(cleanTr.bpm, 260);
+let receivedTr = null;
+const bridge = createSayrSyncBridge({ appId: 'portal-test', onTransportEvent: (ev) => { receivedTr = ev; } });
+bridge.publishTransportEvent({ action: 'bpm', bpm: 108, step: 1, bar: 1 });
+bridge.handleIncomingSyncMessage({ type: 'SAYR_TRANSPORT_SYNC', senderId: 'iqa-other', src: 'iqa', payload: { action: 'bpm', bpm: 108, step: 1, bar: 1 } });
+bridge.close();
+assert.equal(receivedTr?.bpm, 108);
+console.log('  ✓ sayrSyncBridge SAYR_TRANSPORT_SYNC (sanitizacao + pub/sub) OK');
+
+// 9. Fase 5 — Plataforma Docente .sayrpack v2 + Agregador de Trilha
+const trailPack = buildMultiStudioTrailPack({
+  title: 'Trilha Maqam Bayati',
+  teacher: 'Prof. Sayr',
+  session: { entityId: 'bayati', rootQ: 4, a4Hz: 440, temperamentId: 'arabic24' },
+  steps: [
+    { id: 's1', studio: 'oud', title: 'Jins Bayati', targetPct: 80 },
+    { id: 's2', studio: 'melograph', title: 'Afinacao D4-Ehb4', targetPct: 85 },
+    { id: 's3', studio: 'iqa', title: 'Maqsum 96 BPM', targetPct: 90 }
+  ]
+});
+assert.equal(trailPack.schema, SAYRPACK_V2_SCHEMA);
+const inspectedV2 = inspectSayrpackEnvelope(trailPack);
+assert.equal(inspectedV2.ok, true);
+assert.equal(inspectedV2.schema, SAYRPACK_V2_SCHEMA);
+assert.equal(inspectedV2.kind, 'multi-studio-trail');
+const agg = aggregateTrailReports([
+  { studio: 'oud', scorePct: 90, avgCentsError: 4.2, completedSteps: 2, totalSteps: 2 },
+  { studio: 'melograph', scorePct: 80, avgCentsError: 6.4, completedSteps: 1, totalSteps: 2 }
+]);
+assert.equal(agg.reportCount, 2);
+assert.equal(agg.avgScorePct, 85);
+assert.equal(agg.completedSteps, 3);
+assert.equal(agg.totalSteps, 4);
+console.log('  ✓ sayrpack/v2 (buildMultiStudioTrailPack, inspectSayrpackEnvelope & aggregateTrailReports) OK');
+
+// 10. Fase 5 — Motor Vetorial de Cadernos SVG A4 (6 idiomas + XML escape XSS)
+for (const lng of ['pt', 'en', 'es', 'fr', 'ar', 'tr']) {
+  const svg = buildWorkbookSvgPlate({
+    lang: lng,
+    title: 'Caderno <script>alert(1)</script> & Bayati',
+    maqamName: 'Maqam Bayati',
+    iqaName: 'Maqsum 4/4',
+    bpm: 96,
+    steps: trailPack.trail.steps
+  });
+  assert.ok(svg.startsWith('<svg ') && svg.includes('</svg>'), `SVG invalido em ${lng}`);
+  assert.ok(!svg.includes('<script>'), `XML escape falhou em ${lng}`);
+}
+console.log('  ✓ workbookExporter SVG A4 vetorial (6 idiomas + blindagem XML escape) OK');
+
+console.log('\n✅ Stress QA de Audio, DSP Engine, MIDI/MTS & Fase 5 (v2.7.0) 100% aprovado!');

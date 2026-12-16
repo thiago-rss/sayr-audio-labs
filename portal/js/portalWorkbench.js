@@ -7,6 +7,7 @@ import { getPortalCopy } from './portalI18n.js';
 import { STUDY_RECIPES, QUICK_DEMOS, CURATED_SCL_FILES, CURATED_PACKS } from './curatedLibrary.js';
 import { listBibliographyByDomain, getBibliographyHeading, getBibliographyDomainLabel, formatCitationText } from '../../core/theory/bibliographyRegistry.js';
 import { createPortalAudioMidiHub } from './portalAudioMidiHub.js';
+import { createPortalStudioHub } from './portalStudioHub.js';
 import {
   loadVaultPacks,
   savePackToVault,
@@ -95,6 +96,16 @@ function createEvolutionSparklineSvg(series) {
 
 export function createPortalWorkbench(api) {
   const audioMidiHub = createPortalAudioMidiHub({ onToast: (msg) => api.showToast?.(msg) });
+  const studioHub = createPortalStudioHub({
+    onSaveVault: (raw, title) => {
+      const res = savePackToVault(raw, title);
+      if (res.ok) {
+        wbState.vault = res.list;
+        render();
+      }
+    },
+    onToast: (msg) => api.showToast?.(msg)
+  });
   const wbState = {
     activeTab: 'recipes',
     vaultFilter: 'all',
@@ -471,7 +482,8 @@ export function createPortalWorkbench(api) {
       ['vault', copy.wbTabVault + ' (' + wbState.vault.length + ')'],
       ['library', copy.wbTabLibrary],
       ['evolution', copy.wbTabEvolution],
-      ['audio', copy.wbTabAudio]
+      ['audio', copy.wbTabAudio],
+      ['hub', copy.wbTabStudioHub]
     ];
 
     const tFrag = document.createDocumentFragment();
@@ -493,6 +505,7 @@ export function createPortalWorkbench(api) {
     else if (wbState.activeTab === 'vault') renderVaultPane(host, copy, st);
     else if (wbState.activeTab === 'library') renderLibraryPane(host, copy, st.lang);
     else if (wbState.activeTab === 'evolution') renderEvolutionPane(host, copy);
+    else if (wbState.activeTab === 'hub') studioHub.renderInto(host, st);
     else audioMidiHub.renderInto(host, copy, st.lang);
   }
 
@@ -504,6 +517,7 @@ export function createPortalWorkbench(api) {
     },
     stopAudio() {
       audioMidiHub.stop();
+      studioHub.stop();
     }
   };
 }

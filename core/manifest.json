@@ -1,6 +1,6 @@
 {
   "schema": "sayr-core/v2",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "repos": {
     "oud": "../App-Oud-Visualizer",
     "melo": "../App-Sayr-Melograph",
@@ -92,6 +92,28 @@
         "fret": "js/audio/sayrDspEngine.js",
         "micro": "js/audio/sayrDspEngine.js",
         "iqa": "js/audio/sayrDspEngine.js"
+      }
+    },
+    {
+      "id": "takeLabEngine",
+      "source": "core/audio/takeLabEngine.js",
+      "targets": {
+        "oud": "js/audio/takeLabEngine.js",
+        "melo": "js/audio/takeLabEngine.js",
+        "fret": "js/audio/takeLabEngine.js",
+        "micro": "js/audio/takeLabEngine.js",
+        "iqa": "js/audio/takeLabEngine.js"
+      }
+    },
+    {
+      "id": "workbookExporter",
+      "source": "core/ui/workbookExporter.js",
+      "targets": {
+        "oud": "js/ui/workbookExporter.js",
+        "melo": "js/ui/workbookExporter.js",
+        "fret": "js/views/workbookExporter.js",
+        "micro": "js/ui/workbookExporter.js",
+        "iqa": "js/ui/workbookExporter.js"
       }
     },
     {
