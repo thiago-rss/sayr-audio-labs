@@ -51,7 +51,8 @@ a[href*="sayr-audio-labs"],
 
 /* Garantir separação limpa entre a pauta interativa, palco e deck teórico */
 #staff-stage-box,
-.staff-stage-box {
+.staff-stage-box,
+#staff-stage-dock {
   position: relative;
   z-index: 2;
   overflow: hidden;
@@ -59,9 +60,11 @@ a[href*="sayr-audio-labs"],
 }
 
 #studio-deck,
-.studio-deck {
+.studio-deck,
+#atelier-studio-deck,
+#glass-dock {
   position: relative;
-  z-index: 3;
+  z-index: 4;
 }
 
 /* Adaptação fluida quando em modo Espelho ou janela compacta */
