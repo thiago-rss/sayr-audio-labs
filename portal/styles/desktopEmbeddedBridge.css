@@ -1,8 +1,8 @@
 /* ==========================================================================
    desktopEmbeddedBridge.css — Integração nativa dos 5 estúdios dentro do
    Sayr Desktop Studio v4.2 (aplicado apenas no bundle desktop-tauri/dist)
-   Remove elementos exclusivamente Web/PWA redundantes, harmoniza scrollbars
-   e elimina sobreposições entre popovers, pauta e deck teórico no WebView.
+   Remove elementos exclusivamente Web/PWA redundantes, reforça palco aberto
+   sem molduras/caixas quadradas e elimina sobreposições no WebView.
    ========================================================================== */
 
 /* Ocultar links redundantes de navegação de volta ao Hub Web dentro do Desktop */
@@ -12,6 +12,18 @@ a[href*="sayr-audio-labs"],
 .pwa-install-banner,
 .mobile-install-banner {
   display: none !important;
+}
+
+/* Palco Aberto Protagonista (Zero Caixa) em todos os 5 apps no Tauri */
+.studio-stage,
+.instrument-stage,
+.neck-stage,
+.keyboard-stage,
+.wheel-stage-host,
+.sayr-canvas-wrap {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 /* Scrollbar etérea discreta harmonizada ao Desktop Studio */
@@ -33,7 +45,7 @@ a[href*="sayr-audio-labs"],
   background: rgba(223, 184, 108, 0.48);
 }
 
-/* Zero-Overlap nos submenus flutuantes (Oud & FretLab) dentro do Tauri */
+/* Zero-Overlap nos submenus flutuantes (todos os 5 apps) dentro do Tauri */
 .cmd-capsule-wrap,
 .sayr-capsule-wrap {
   position: relative;
