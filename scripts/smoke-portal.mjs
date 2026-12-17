@@ -126,40 +126,63 @@ function connectCdp(wsUrl) {
   });
 }
 
+async function launchChromeWithRetry(maxAttempts = 3) {
+  const chromeBin = findChrome();
+  let lastErr = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const dbgPort = await getFreePort();
+    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sayr-portal-e2e-'));
+    let chromeStderr = '';
+    let chromeExited = null;
+
+    const chrome = spawn(chromeBin, [
+      '--headless=new',
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-gpu',
+      '--disable-dev-shm-usage',
+      '--disable-software-rasterizer',
+      '--disable-extensions',
+      '--disable-background-networking',
+      '--disable-sync',
+      '--disable-crash-reporter',
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--mute-audio',
+      '--remote-debugging-address=127.0.0.1',
+      `--remote-debugging-port=${dbgPort}`,
+      '--remote-allow-origins=*',
+      `--user-data-dir=${userDataDir}`,
+      'about:blank'
+    ], { stdio: ['ignore', 'ignore', 'pipe'] });
+
+    chrome.stderr?.on('data', (chunk) => {
+      chromeStderr = (chromeStderr + String(chunk)).slice(-2000);
+    });
+    chrome.on('exit', (code, signal) => {
+      chromeExited = { code, signal };
+    });
+
+    try {
+      const wsUrl = await waitForDebugger(dbgPort, () => chromeExited, () => chromeStderr);
+      return { chrome, userDataDir, wsUrl };
+    } catch (err) {
+      lastErr = err;
+      try { chrome.kill('SIGKILL'); } catch {}
+      try { fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }); } catch {}
+      if (attempt < maxAttempts) {
+        console.warn(`  ! Tentativa ${attempt}/${maxAttempts} de inicializar Chrome CDP falhou; tentando novamente...`);
+        await new Promise((r) => setTimeout(r, 800 * attempt));
+      }
+    }
+  }
+  throw lastErr;
+}
+
 const { server, port } = await startServer();
-const dbgPort = await getFreePort();
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sayr-portal-e2e-'));
-let chromeStderr = '';
-let chromeExited = null;
-
-const chrome = spawn(findChrome(), [
-  '--headless=new',
-  '--no-sandbox',
-  '--disable-setuid-sandbox',
-  '--disable-gpu',
-  '--disable-dev-shm-usage',
-  '--disable-extensions',
-  '--disable-background-networking',
-  '--disable-sync',
-  '--no-first-run',
-  '--no-default-browser-check',
-  '--mute-audio',
-  '--remote-debugging-address=127.0.0.1',
-  `--remote-debugging-port=${dbgPort}`,
-  '--remote-allow-origins=*',
-  `--user-data-dir=${userDataDir}`,
-  'about:blank'
-], { stdio: ['ignore', 'ignore', 'pipe'] });
-
-chrome.stderr?.on('data', (chunk) => {
-  chromeStderr = (chromeStderr + String(chunk)).slice(-2000);
-});
-chrome.on('exit', (code, signal) => {
-  chromeExited = { code, signal };
-});
+const { chrome, userDataDir, wsUrl } = await launchChromeWithRetry(3);
 
 try {
-  const wsUrl = await waitForDebugger(dbgPort, () => chromeExited, () => chromeStderr);
   const { ws, send, errors } = await connectCdp(wsUrl);
   await send('Page.enable');
   await send('Runtime.enable');

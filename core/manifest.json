@@ -1,6 +1,6 @@
 {
   "schema": "sayr-core/v2",
-  "version": "2.14.0",
+  "version": "2.15.0",
   "repos": {
     "oud": "../App-Oud-Visualizer",
     "melo": "../App-Sayr-Melograph",

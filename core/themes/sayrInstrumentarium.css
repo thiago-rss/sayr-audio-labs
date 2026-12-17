@@ -61,6 +61,7 @@ body.theme-light {
 
 body {
   position: relative;
+  isolation: isolate;
 }
 
 body::before {
@@ -68,25 +69,10 @@ body::before {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 0;
+  z-index: -1;
   opacity: var(--sayr-motif-opacity);
   background-repeat: repeat;
   transition: opacity 0.35s var(--sayr-ease);
-}
-
-/* Ensure primary app containers sit cleanly above the atmospheric layer */
-body > header,
-body > nav,
-body > main,
-body > section,
-body > aside,
-body > footer,
-.sayr-app,
-.app-shell,
-.atelier-shell,
-.portal-shell {
-  position: relative;
-  z-index: 1;
 }
 
 /* Astrolabe concentric degree rings (Baghdad · Bosphorus · Chiaroscuro) */
@@ -308,11 +294,9 @@ body > footer,
    ========================================================================== */
 
 .portal-hero,
-.neck-showcase,
 .sayr-stage-shell,
 .fretboard-panel,
-.keyboard-stage,
-.wheel-stage-host {
+.keyboard-stage {
   position: relative;
   border: 1px solid color-mix(in srgb, var(--sayr-brass) 34%, var(--sayr-line));
   box-shadow:
@@ -332,11 +316,9 @@ body > footer,
 
 /* Subtle top brass purfling inlay line along the stage crown */
 .portal-hero::before,
-.neck-showcase::before,
 .sayr-stage-shell::before,
 .fretboard-panel::before,
-.keyboard-stage::before,
-.wheel-stage-host::before {
+.keyboard-stage::before {
   content: "";
   position: absolute;
   top: 0;
@@ -498,11 +480,9 @@ summary:focus-visible {
 }
 
 :root[data-shape="fluid"] .portal-hero,
-:root[data-shape="fluid"] .neck-showcase,
 :root[data-shape="fluid"] .sayr-stage-shell,
 :root[data-shape="fluid"] .fretboard-panel,
-:root[data-shape="fluid"] .keyboard-stage,
-:root[data-shape="fluid"] .wheel-stage-host {
+:root[data-shape="fluid"] .keyboard-stage {
   border-radius: var(--sayr-radius-stage);
 }
 
@@ -560,11 +540,9 @@ summary:focus-visible {
   );
 }
 
-:root[data-shape="faceted"] .neck-showcase,
 :root[data-shape="faceted"] .sayr-stage-shell,
 :root[data-shape="faceted"] .fretboard-panel,
-:root[data-shape="faceted"] .keyboard-stage,
-:root[data-shape="faceted"] .wheel-stage-host {
+:root[data-shape="faceted"] .keyboard-stage {
   border-radius: 8px;
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--sayr-brass) 42%, transparent),
@@ -593,11 +571,9 @@ summary:focus-visible {
 :root[data-shape="editorial"] .portal-hero,
 :root[data-shape="editorial"] .portal-studio-card,
 :root[data-shape="editorial"] .portal-panel,
-:root[data-shape="editorial"] .neck-showcase,
 :root[data-shape="editorial"] .sayr-stage-shell,
 :root[data-shape="editorial"] .fretboard-panel,
 :root[data-shape="editorial"] .keyboard-stage,
-:root[data-shape="editorial"] .wheel-stage-host,
 :root[data-shape="editorial"] .studio-deck,
 :root[data-shape="editorial"] .deck-panel {
   border-radius: var(--sayr-radius-card);
@@ -621,11 +597,9 @@ summary:focus-visible {
 :root[data-shape="monolith"] .portal-session-bar,
 :root[data-shape="monolith"] .wb-card,
 :root[data-shape="monolith"] .wb-demo-card,
-:root[data-shape="monolith"] .neck-showcase,
 :root[data-shape="monolith"] .sayr-stage-shell,
 :root[data-shape="monolith"] .fretboard-panel,
 :root[data-shape="monolith"] .keyboard-stage,
-:root[data-shape="monolith"] .wheel-stage-host,
 :root[data-shape="monolith"] .studio-deck,
 :root[data-shape="monolith"] .deck-panel,
 :root[data-shape="monolith"] .sayr-card {
@@ -749,7 +723,10 @@ body[data-colorblind="1"] .sayr-card {
 }
 
 .neck-showcase {
-  padding-block: 14px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding-block: 6px;
 }
 
 /* --- 11B. Sayr Melograph: Observatório Óptico & HUD Astronômico --- */
@@ -807,8 +784,10 @@ body[data-colorblind="1"] .sayr-card {
 }
 
 .wheel-stage-host {
-  border-radius: var(--sayr-radius-stage);
-  padding: 16px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
 }
 
 .atelier-deck {
@@ -877,17 +856,7 @@ body[data-colorblind="1"] .sayr-card {
   border: 1px solid color-mix(in srgb, var(--sayr-brass) 28%, transparent);
 }
 
-/* Sayr Iqa' Studio: Alternância Roda 360° <-> Matriz DrumLab + Relógio Astronômico */
-.wheel-stage-host {
-  background-image:
-    radial-gradient(
-      circle at 50% 50%,
-      color-mix(in srgb, var(--sayr-brass) 12%, transparent) 0%,
-      color-mix(in srgb, var(--sayr-micro) 6%, transparent) 44%,
-      transparent 72%
-    ),
-    var(--sayr-surface-sheen, none);
-}
+/* Sayr Iqa' Studio: Palco aberto sem caixa para a Roda 360° */
 
 .iqa-stage-mode-bar {
   display: inline-flex;
@@ -937,10 +906,8 @@ body[data-colorblind="1"] .sayr-card {
 }
 
 /* Destaque de holofote acústico quando qualquer estúdio entra em Modo Zen */
-body[data-zen="true"] .neck-showcase,
 body[data-zen="true"] .fretboard-panel,
 body[data-zen="true"] .keyboard-stage,
-body[data-zen="true"] .wheel-stage-host,
 body[data-zen="true"] .sayr-stage-shell {
   border-color: color-mix(in srgb, var(--sayr-brass) 52%, var(--sayr-line));
   box-shadow:
@@ -1004,10 +971,9 @@ body.oud-acoustic-focus #studio-deck {
 }
 
 body.oud-acoustic-focus .neck-showcase {
-  border-color: color-mix(in srgb, var(--sayr-brass) 48%, var(--sayr-line));
-  box-shadow:
-    inset 0 1px 0 var(--sayr-specular-strong),
-    0 24px 64px rgba(0, 0, 0, 0.44);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 /* Sayr Melograph · Foco Curva (Observatório Compacto) */
