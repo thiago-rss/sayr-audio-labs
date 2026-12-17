@@ -2,7 +2,7 @@
 
 > Guia técnico e musical para as próximas fases do **Sayr Studio** (`desktop-macos/` — SwiftUI + Metal GPU + CoreAudio/C++20 `SayrDSPKernel` + Tauri Desktop Sync).
 >
-> **Estado Atual (Ciclo Completo v17.0.0 — Fases 1–5 + Ciclos v15, v16 e v17 Concluídos):** Suíte nativa macOS multi-janelas com **Academia de Estudos Aprofundados** importada 100% da versão WEB (**26 Módulos · 78 Lições · 78 Dossiês Teóricos · Study Coach · Revisão Espaçada**), catálogo enciclopédico (45 Maqamat/Dastgahs/Ragas, 14 Cadências, 32 Iqa'at/Usuls), `SayrDSPKernel v3` (8 modelos físicos, MIDI Clock 24 PPQN, MTS `.syx`, 5 IRs até 8192 taps), IA Pedagógica Offline no Melograph (Detector de Maqam + MusicXML 4.0) e visualização 120Hz.
+> **Estado Atual (Ciclo Completo v22.0.0 — Fases 1–22 Concluídas):** Suíte nativa macOS multi-janelas com **Academia de Estudos Aprofundados** (**26 Módulos · 78 Lições · 78 Dossiês · Gerador de Études 24-TET · Validação Acústica YIN ao Vivo ±22¢ · Backup `.json` & Boletim PDF Vetorial**), `SayrDSPKernel v4` (8 modelos físicos, palco estéreo M/S + posição de microfone roseta/ponte, Ensemble Virtual *Takht*, exportador Multi-Pista 4 Canais WAV, MIDI Clock 24 PPQN, MTS `.syx`, 5 IRs até 8192 taps), **Editor Visual de Curvas Microtonais** (Cents / Komas Holdrianos / Batimentos Hz), pacotes **`.sayrpack` v2** e **Acessibilidade VoiceOver Musical + Alto Contraste Adaptativo (WCAG)**.
 
 ---
 
@@ -112,29 +112,42 @@
 
 ---
 
-## Próximo Ciclo — Roadmap Estratégico v18.0 a v22.0
+## [x] Ciclo v18.0–v22.0 — Études Gerativos, Takht Virtual, Curvas Microtonais, `.sayrpack` v2 & Acessibilidade (v22.0.0) — Concluído
 
-### Fase 18 — Estudos Técnicos Gerativos (Études) & Validação YIN ao Vivo no Coach (v18.0)
-- **Gerador Nativo de Études 24-TET:** Portar o motor de estudos técnicos da versão WEB (arpejos de *Jins*, bordaduras de *Zahfa*, saltos de *Hijaz*, padrões de palheta *Risha* e condução de *Sayr*) com reprodução sincronizada no braço do Oud/FretLab e exportação direta para PDF/MusicXML.
-- **Validação Acústica ao Vivo no Call & Response & Checkpoints YIN:** Conectar o microfone/DI YIN do `SayrAudioEngine` diretamente à aba *Coach & Prática* para pontuar automaticamente cada nota tocada na fase *Sua Vez* (precisão média em cents gravada no `StudyAnalyticsStore`).
-- **Relatório Imprimível & Backup Portátil do Estudante (`.json` / PDF):** Exportar e restaurar todo o progresso da Academia (estágios, anotações, diário, histórico YIN) em um arquivo portátil compatível com a versão WEB, além de boletim PDF de evolução.
+- **Fase 18 (v18.0) · Estudos Técnicos Gerativos & Validação YIN ao Vivo:** Novo motor `StudyEtudeGenerator.swift` com 5 arquétipos 24-TET (*Arpejo de Jins*, *Bordadura Zahfa*, *Salto Característico*, *Palhetada Risha* e *Cadência de Sayr*), reprodução sincronizada, carga no Motif Studio e exportação MusicXML 4.0; validação acústica YIN em tempo real (±22¢) com 3 checkpoints (*Tônica*, *Grau Modal*, *Ghammaz*) na aba *Coach & Prática*; backup/restauração portátil `.json` (`StudyAnalyticsStore`) e **Boletim PDF Vetorial** do estudante (`StudySheetExporter`).
+- **Fase 19 (v19.0) · Ensemble Virtual (*Takht*), Multi-Pista 4 Canais & `SayrDSPKernel v4`:** Acompanhamento modal *Takht* sincronizado com o ciclo Iqa' (tônica no *Dum*, *Ghammaz* no *Tak*, grau característico no *Ka*); exportação offline Multi-Pista em 4 arquivos WAV (`01-Instrumento-Solo.wav`, `02-Takht-Ostinato.wav`, `03-Drone-Bourdon.wav`, `04-Percussao-Iqa.wav`); e estágio estéreo M/S + posicionamento de microfone (*Roseta ↔ Ponte*) no kernel C++20 (`sayr_dsp_set_stereo_stage`).
+- **Fase 20 (v20.0) · Editor Visual de Curvas Microtonais & `.sayrpack` v2:** Nova aba *Curva Microtonal* no MicroLab com sliders finos por grau (`±55¢`), leitura ao vivo em **Komas Holdrianos (`¢/22.64`)** e **batimentos em Hz** contra 24-TET, alternância A/B e presets históricos; upgrade do formato `.sayrpack` para `sayrpack/v2` (retrocompatível com v1) preservando tabela customizada de cents, sequenciador Iqa', preset de IR, lição ativa e nota em Markdown.
+- **Fases 21–22 (v21.0–v22.0) · Acessibilidade Musical, Alto Contraste & Suíte de Testes Expandida:** Modo **Alto Contraste Adaptativo (`AA`)** nas 16 paletas, rótulos/dicas **VoiceOver Musical**, suíte automatizada C++20/Swift ampliada (palco estéreo, 5 arquétipos de études e round-trip JSON) e sincronização de distribuição `v22.0.0`. *(Itens dependentes de Xcode completo e certificado Apple Developer ID — extensão `.appex` AUv3, extensão Quick Look do Finder, compilação `.metallib` e Notarização Apple — foram estruturados no próximo ciclo abaixo.)*
 
-### Fase 19 — Ensemble Virtual (*Takht*) & Gravador Multi-Pista Interno (v19.0)
-- **Takht Virtual Interativo:** Acompanhamento leve em tempo real (*Riqq* + *Darbuka* + *Drone* + ostinato modal de *Qanun*/*Oud* grave) que responde dinamicamente à intensidade do microfone/instrumento.
-- **Gravador Multi-Pista (4 Canais WAV):** Captura simultânea e separada de Microfone (voz/Oud acústico), Instrumento Sintetizado, Percussão Iqa' e Drone em arquivos WAV prontos para mixagem na DAW.
-- **Presets de Sala & Microfonação Estéreo (`SayrDSPKernel v4`):** Simulação de posicionamento de microfone (roseta vs. braço vs. ambiente estéreo M/S) com largura estéreo ajustável.
+--- 
 
-### Fase 20 — Editor Visual de Temperamentos Históricos & Ecossistema `.sayrpack` v2 (v20.0)
-- **Editor Interativo de Curvas de Entonação (Cents / Komas / Razões Justas):** Ajuste visual grau a grau com auditoria de batimentos em Hz em tempo real e comparação A/B entre sistemas históricos (Al-Farabi, Safi al-Din, 53-TET, 31-TET, 72-TET).
-- **Pacotes Curriculares `.sayrpack` v2:** Formato unificado contendo Maqam customizado, afinação `.scl`/`.kbm`, sequência Iqa' A→B→C, IR acústico embutido e lição/dossiê autoral em Markdown para professores e alunos.
-- **Quick Look no Finder:** Pré-visualização instantânea de arquivos `.sayrpack` e `.scl` exibindo o diagrama polar 24-TET e metadados sem abrir o aplicativo.
+## Próximo Ciclo Extenso — Roadmap Estratégico v23.0 a v28.0
 
-### Fase 21 — Plug-in Audio Unit v3 (AUv3), MTS-ESP & Ableton Link (v21.0)
-- **Instrumento AUv3 Nativo (`SayrDSP.appex`):** Empacotar o `SayrDSPKernel` (8 modelos físicos + microafinação 24-TET/53-TET/Scala) como plug-in Universal (Apple Silicon + Intel) utilizável diretamente no Logic Pro, Ableton Live, Reaper e GarageBand.
-- **ODDSound MTS-ESP (Master & Client):** Sincronização microtonal em tempo real entre o Sayr Studio e sintetizadores externos na mesma sessão de DAW.
-- **Ableton Link & Relógio MIDI Bidirecional:** Sincronismo de andamento, fase de compasso e troca de seções A→B→C com DAWs e dispositivos na rede local.
+### Fase 23 — Projeto Xcode Nativo, Plug-in AUv3 (`SayrDSP.appex`) & Finder Quick Look (v23.0)
+- **Workspace Xcode (`SayrStudio.xcodeproj`) Multi-Target:** Migrar o build CLI para um projeto Xcode com alvos dedicados: App Principal (macOS Universal arm64/x86_64), Framework `SayrDSPCore.framework`, Extensão Audio Unit v3 e Extensão Quick Look.
+- **Instrumento AUv3 (`SayrDSP.appex`):** Expor os 8 modelos físicos do `SayrDSPKernel v4`, a matriz de microafinação (24-TET, 53-TET, Scala `.scl`/`.kbm`, Curva Microtonal) e o palco estéreo M/S diretamente no Logic Pro, Ableton Live, Reaper e GarageBand com automação completa de `AUParameterTree`.
+- **Extensão Quick Look (`.sayrpack` & `.scl`):** Preview nativo instantâneo na barra de espaço do Finder exibindo o diagrama polar 24-TET, escala, tônica, andamento e notas da lição sem abrir o app.
 
-### Fase 22 — Distribuição Profissional, Shaders `.metallib` & Acessibilidade Musical (v22.0)
-- **Pipeline Xcode / Developer ID + Notarização Apple + Sparkle:** Build Universal assinado, notarizado pela Apple e empacotado em `.dmg` com atualizações automáticas silenciosas.
-- **Shaders `.metallib` Compilados (ProMotion 120Hz):** Migração das ondas estacionárias, espectrograma Waterfall 2.5D e constelação *Intiqal* para shaders Metal compilados de baixíssimo consumo energético.
-- **Acessibilidade VoiceOver Musical & Contraste WCAG AAA:** Leitura sonora de graus, desvios em cents e golpes rítmicos, com navegação 100% por teclado e alto contraste certificado nas 16 paletas.
+### Fase 24 — Shaders Metal Compilados (`.metallib`) & Telemetria ProMotion 120Hz (v24.0)
+- **Pipeline `metal` → `metallib` em Hardware:** Substituir os desenhos intensivos de Canvas por shaders MSL compilados para o espectrograma Waterfall 2.5D, ondas estacionárias harmônicas no braço do Oud/FretLab e constelação *Intiqal*.
+- **Modo Baixo Consumo para Bateria (Apple Silicon):** Adaptação dinâmica de taxa de quadros (`120Hz` ativo durante interação/áudio → `30Hz` em repouso) com perfilamento contínuo via Instruments/Metal System Trace.
+
+### Fase 25 — *Taqsim AI* Offline, Reconhecimento de Ornamentos & Análise de Gravações Históricas (v25.0)
+- **Detector de Ornamentos Microtonais no Melograph:** Classificação automática em tempo real (100% offline) de *Zahfa* (deslizamento de ¼ de tom), *Mordente*, *Trilo Modal* e taxa/amplitude de vibrato sobre gravações importadas.
+- **Gerador de Frases de *Taqsim* por Cadeias de Markov Modais:** Motor probabilístico treinado nas regras tradicionais de *Sayr* (início no *Jins* inferior → desenvolvimento no *Ghammaz* → modulação *Intiqal* controlada → cadência *Qafla* na tônica) para estudo comparativo e criação de variações didáticas.
+- **Sincronia de Áudio de Referência com Marcadores de *Intiqal*:** Player A/B de loop sem alteração de afinação (*time-stretch* via `AVAudioUnitTimePitch` de alta precisão) para estudar gravações clássicas de Farid al-Atrash, Munir Bashir e Simon Shaheen em 50%–100% da velocidade.
+
+### Fase 26 — `SayrDSPKernel v5`: Novos Instrumentos Globais & Síntese Híbrida Modal/Waveguide (v26.0)
+- **6 Novos Modelos Físicos (Total 14 Instrumentos):** *Tar* Persa (ressonador duplo de pele/madeira), *Setar* (ataque suave de unha com corda *sim-e zard*), *Sarod* (escala metálica *fretless* + 15 cordas simpáticas), *Tanbur* Turco (braço longo e timbre cristalino), *Duduk* Armênio (palheta dupla com formantes quentes) e *Ney* Persa (técnica *interdental*).
+- **Convolução Estéreo Verdadeira (*True Stereo IR* — 4 Canais L→L, L→R, R→L, R→R):** Evolução do convolver vDSP para salas reais com imagem espacial tridimensional e controle independente de reflexões iniciais (*Early Reflections*) vs. cauda difusa.
+- **ODDSound MTS-ESP & Ableton Link Nativo:** Ponte C++ bidirecional para sincronizar tabela microtonal ao vivo com sintetizadores externos e alinhar fase de compasso em rede local.
+
+### Fase 27 — Ecossistema Didático Colaborativo & `.sayrpack` v3 para Professores e Conservatórios (v27.0)
+- **Editor de Lições Autorais & Rubricas de Avaliação:** Interface integrada para professores criarem módulos personalizados com objetivos de precisão em cents, áudio de referência embutido e critérios de aprovação automática via YIN.
+- **Pacotes `.sayrpack` v3 com Mídia Comprimida (FLAC/Opus + Markdown + SVG):** Empacotamento autocontido de partituras, IRs e gravações de demonstração em arquivo único compartilhável.
+- **Sincronização Local P2P (Bonjour / MultipeerConnectivity):** Compartilhamento instantâneo de presets, escalas, *Iqa'at* e andamento mestre entre Macs/iPads na mesma sala de aula ou ensaio sem depender de nuvem.
+
+### Fase 28 — Assinatura Developer ID, Notarização Apple, Sparkle & Versão Companion iPadOS (v28.0)
+- **CI/CD Universal + Assinatura & Notarização Apple:** Pipeline automatizado (`xcodebuild archive` → `codesign --options runtime` → `notarytool submit` → `stapler staple`) gerando `.dmg` Universal assinado e verificado pelo Gatekeeper.
+- **Atualizações Silenciosas com Sparkle 2:** Feed EdDSA assinado (`appcast.xml`) com notas de versão dentro do app e delta updates leves.
+- **Arquitetura Compartilhada macOS + iPadOS (SwiftUI Multiplataforma):** Reaproveitamento do núcleo `SayrDSPKernel` C++20 e dos 26 módulos da Academia para levar o braço *fretless* com Apple Pencil/Multitouch ao iPad.
