@@ -75,11 +75,26 @@ export function sanitizeIncomingTransport(raw) {
   };
 }
 
+export function sanitizeIncomingPracticeSession(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out = {};
+  if (typeof raw.lessonId === 'string' && /^[a-z0-9_.:-]{1,64}$/i.test(raw.lessonId)) out.lessonId = raw.lessonId;
+  if (typeof raw.lessonTitle === 'string') {
+    out.lessonTitle = raw.lessonTitle.replace(/[\u0000-\u001f\u007f<>"]/g, '').trim().slice(0, 96);
+  }
+  if (typeof raw.iqaId === 'string' && /^[a-z0-9_-]{2,40}$/i.test(raw.iqaId)) out.iqaId = raw.iqaId;
+  const ctx = sanitizeIncomingContext(raw);
+  if (ctx) Object.assign(out, ctx);
+  if (typeof raw.src === 'string') out.src = raw.src.replace(/[^a-z0-9_-]/gi, '').slice(0, 24);
+  return Object.keys(out).length ? out : null;
+}
+
 export function createSayrSyncBridge({
   appId = 'studio',
   onContextPatch,
   onLiveNote,
   onTransportEvent,
+  onPracticeSession,
   onPeersChange,
   getSnapshot,
   enableLegacyChannel = true
@@ -193,6 +208,17 @@ export function createSayrSyncBridge({
       const tr = sanitizeIncomingTransport({ ...(msg.payload || {}), src: meta.src });
       if (tr) { onTransportEvent(tr, meta); return true; }
     }
+    if (msg.type === 'SAYR_PRACTICE_SESSION') {
+      const sess = sanitizeIncomingPracticeSession({ ...(msg.payload || {}), src: meta.src });
+      if (sess) {
+        if (typeof onPracticeSession === 'function') onPracticeSession(sess, meta);
+        else if (typeof onContextPatch === 'function') {
+          const ctxPatch = sanitizeIncomingContext(sess);
+          if (ctxPatch) onContextPatch(ctxPatch, meta);
+        }
+        return true;
+      }
+    }
     return false;
   };
 
@@ -248,6 +274,15 @@ export function createSayrSyncBridge({
       if (!clean) return false;
       try {
         channel.postMessage({ type: 'SAYR_TRANSPORT_SYNC', senderId, src: safeAppId, ts: Date.now(), payload: clean });
+        return true;
+      } catch { return false; }
+    },
+    publishPracticeSession(session) {
+      if (!enabled || !channel || !session) return false;
+      const clean = sanitizeIncomingPracticeSession({ ...(session || {}), src: safeAppId });
+      if (!clean) return false;
+      try {
+        channel.postMessage({ type: 'SAYR_PRACTICE_SESSION', senderId, src: safeAppId, ts: Date.now(), payload: clean });
         return true;
       } catch { return false; }
     },

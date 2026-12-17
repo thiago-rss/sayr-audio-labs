@@ -24,6 +24,7 @@ import { getPortalCopy } from './portalI18n.js';
 import { createPortalHeroGraphicSvg } from './portalMotifs.js';
 import { inspectSayrpackForPortal } from './packRouter.js';
 import { createPortalWorkbench } from './portalWorkbench.js';
+import { initSayrTermPopover } from '../../core/ui/termPopover.js';
 
 const STORAGE_LANG = 'sayr_portal_lang_v1';
 const STORAGE_ARCH = 'sayr_portal_arch_v1';
@@ -885,6 +886,7 @@ workbench = createPortalWorkbench({
     if (Number.isFinite(Number(ctx.a4Hz))) state.a4Hz = Number(ctx.a4Hz);
     if (ctx.temperamentId) state.temperamentId = ctx.temperamentId;
     portalSyncBridge?.publishContext({ entityId: state.entityId, rootQ: state.rootQ, a4Hz: state.a4Hz, temperamentId: state.temperamentId, themeId: state.themeId, archId: state.archId, lang: state.lang });
+    portalSyncBridge?.publishPracticeSession({ lessonId: ctx.id || 'portal_recipe', lessonTitle: ctx.title || state.entityId, entityId: state.entityId, rootQ: state.rootQ, a4Hz: state.a4Hz, temperamentId: state.temperamentId, bpm: ctx.bpm, iqaId: ctx.iqaId });
     renderAll();
   },
   inspectRawPack(rawText) {
@@ -911,3 +913,4 @@ workbench = createPortalWorkbench({
   }
 });
 workbench.render();
+initSayrTermPopover({ getLang: () => state.lang });

@@ -38,6 +38,7 @@ const PRECACHE_ASSETS = [
   './core/audio/polyCqtEngine.js',
   './core/audio/microtonalTranscriber.js',
   './core/ui/workbookExporter.js',
+  './core/ui/termPopover.js',
   './portal/js/portalStudioHub.js'
 ];
 

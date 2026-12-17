@@ -258,3 +258,21 @@ assert.equal(decodedPayload?.a, 432);
 assert.equal(decodedPayload?.lang, 'ar');
 assert.equal(urlCodec.decodeStudioDeepLinkPayload('#s=<script>bad</script>', (txt) => JSON.parse(txt)), null);
 console.log('  ✓ sayr-core v2.5: sayrUrlCodec.js SSOT (6 URLs + Base64URL + 5 estúdios + anti-XSS) OK');
+
+const termMod = await import(new URL('../core/ui/termPopover.js', import.meta.url).href);
+const termKeys = Object.keys(termMod.SAYR_TERMS);
+assert.equal(termKeys.length, 6, 'termPopover deve cobrir os 6 termos tradicionais');
+for (const k of termKeys) {
+  for (const l of ['pt', 'en', 'es', 'fr', 'ar', 'tr']) {
+    const entry = termMod.getSayrTermEntry(k, l);
+    assert.ok(entry && entry.title && entry.body && entry.listen, `termPopover incompleto em ${k}.${l}`);
+  }
+}
+assert.equal(termMod.resolveSayrTermKey("Sayr Iqa' Studio"), 'iqa');
+assert.equal(termMod.resolveSayrTermKey('Maqam / Escala'), 'maqam');
+const syncModV216 = await import(new URL('../core/hub/sayrSyncBridge.js', import.meta.url).href);
+const cleanPractice = syncModV216.sanitizeIncomingPracticeSession({ lessonId: 'ch1_l1', lessonTitle: 'Rast <script>', entityId: 'maqam_rast', rootQ: 0, bpm: 108, iqaId: 'maqsum' });
+assert.equal(cleanPractice?.lessonId, 'ch1_l1');
+assert.equal(cleanPractice?.bpm, 108);
+assert.ok(!String(cleanPractice?.lessonTitle || '').includes('<'));
+console.log('  ✓ sayr-core v2.16: termPopover.js (6 termos × 6 idiomas) + SAYR_PRACTICE_SESSION OK');

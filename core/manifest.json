@@ -1,6 +1,6 @@
 {
   "schema": "sayr-core/v2",
-  "version": "2.15.0",
+  "version": "2.16.0",
   "repos": {
     "oud": "../App-Oud-Visualizer",
     "melo": "../App-Sayr-Melograph",
@@ -306,6 +306,17 @@
         "fret": "js/core/sayrUrlCodec.js",
         "micro": "js/core/sayrUrlCodec.js",
         "iqa": "js/core/sayrUrlCodec.js"
+      }
+    },
+    {
+      "id": "termPopover",
+      "source": "core/ui/termPopover.js",
+      "targets": {
+        "oud": "js/ui/termPopover.js",
+        "melo": "js/ui/termPopover.js",
+        "fret": "js/views/termPopover.js",
+        "micro": "js/ui/termPopover.js",
+        "iqa": "js/ui/termPopover.js"
       }
     }
   ]

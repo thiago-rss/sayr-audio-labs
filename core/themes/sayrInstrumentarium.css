@@ -1148,3 +1148,141 @@ a:focus-visible,
   }
 }
 /* === /SAYR_THEME_MOBILE_POLISH_V28 === */
+
+/* === SAYR_TERM_POPOVER_AND_MOBILE_V216: Glossario Unificado + Hardening Mobile Real === */
+.sayr-term {
+  text-decoration: underline dotted color-mix(in srgb, var(--sayr-brass) 70%, transparent);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.sayr-term-popover {
+  position: fixed;
+  z-index: 9999;
+  width: min(320px, calc(100vw - 24px));
+  max-height: 70dvh;
+  overflow-y: auto;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--sayr-panel, #191511);
+  color: var(--sayr-ink, #f2eadf);
+  border: 1px solid color-mix(in srgb, var(--sayr-brass) 45%, var(--sayr-line));
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 var(--sayr-specular);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.sayr-term-popover[hidden] {
+  display: none;
+}
+
+.sayr-term-pop-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.sayr-term-pop-title {
+  display: block;
+  font-size: 0.96rem;
+  color: var(--sayr-brass);
+}
+
+.sayr-term-pop-sub {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--sayr-muted);
+  margin-top: 2px;
+}
+
+.sayr-term-pop-close {
+  border: 1px solid var(--sayr-line);
+  background: transparent;
+  color: var(--sayr-ink);
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.sayr-term-pop-body {
+  margin: 0 0 12px;
+  color: var(--sayr-ink);
+}
+
+.sayr-term-pop-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sayr-term-pop-listen {
+  border: 1px solid color-mix(in srgb, var(--sayr-brass) 55%, var(--sayr-line));
+  background: color-mix(in srgb, var(--sayr-brass) 16%, transparent);
+  color: var(--sayr-ink);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sayr-term-pop-listen:hover {
+  background: color-mix(in srgb, var(--sayr-brass) 28%, transparent);
+}
+
+/* Hardening de gestos continuos (glissando, vibrato, roda ritmica) em telas touch */
+.neck-showcase svg,
+#oud-neck,
+#fretboard-svg,
+.melograph-canvas,
+#melograph-canvas,
+#iqa-wheel-svg {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Safe-area insets (iOS notch / home indicator) e clamp de popovers em telas estreitas */
+@media (max-width: 768px) {
+  .portal-topbar,
+  .studio-header,
+  .sayr-topbar,
+  .topbar,
+  .atelier-topbar {
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  }
+
+  .portal-popover,
+  .floating-popover,
+  .sayr-popover,
+  .cmd-floating-pop,
+  .header-menu-drawer,
+  .theme-drawer {
+    max-width: calc(100vw - 24px);
+    max-height: 74dvh;
+    overflow-y: auto;
+  }
+
+  .zen-floating-hud,
+  .zen-practice-bar,
+  .zen-exit-pill {
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .portal-btn,
+  .iqa-btn,
+  .atelier-primary-pill,
+  .sayr-idle-cta,
+  .sayr-term-pop-listen {
+    min-height: 44px;
+  }
+}
+/* === /SAYR_TERM_POPOVER_AND_MOBILE_V216 === */
