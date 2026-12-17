@@ -538,6 +538,18 @@ body.is-resizing-row iframe {
   padding-top: 4px;
 }
 
+.desk-btn-rec.is-recording {
+  border-color: #e06c6c;
+  color: #fff2f2;
+  background: color-mix(in srgb, #d94b4b 32%, var(--sayr-elevated, #211c17));
+  box-shadow: 0 0 10px rgba(224, 108, 108, 0.45);
+}
+
+.desk-pane-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 @media (max-width: 900px) {
   .desk-workspace {
     flex-direction: column;

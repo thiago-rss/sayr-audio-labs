@@ -70,7 +70,11 @@ export const DESKTOP_COPY = Object.freeze({
     hwLatency: 'Latência ida/volta',
     hwOscIn: 'Porta OSC Entrada',
     oscListen: 'Escutar OSC',
-    oscStop: 'Parar OSC'
+    oscStop: 'Parar OSC',
+    btnRec: 'Gravar',
+    btnRecStop: 'Parar Rec',
+    btnMarker: '+ Marca',
+    hkMarker: 'Adicionar marcador na gravação ativa'
   },
   en: {
     backPortal: '← Portal',
@@ -137,7 +141,11 @@ export const DESKTOP_COPY = Object.freeze({
     hwLatency: 'Round-trip latency',
     hwOscIn: 'OSC Input Port',
     oscListen: 'Listen OSC',
-    oscStop: 'Stop OSC'
+    oscStop: 'Stop OSC',
+    btnRec: 'Record',
+    btnRecStop: 'Stop Rec',
+    btnMarker: '+ Marker',
+    hkMarker: 'Add timestamped marker while recording'
   },
   es: {
     backPortal: '← Portal',
@@ -204,7 +212,11 @@ export const DESKTOP_COPY = Object.freeze({
     hwLatency: 'Latencia ida/vuelta',
     hwOscIn: 'Puerto OSC Entrada',
     oscListen: 'Escuchar OSC',
-    oscStop: 'Detener OSC'
+    oscStop: 'Detener OSC',
+    btnRec: 'Grabar',
+    btnRecStop: 'Detener Rec',
+    btnMarker: '+ Marca',
+    hkMarker: 'Añadir marcador en la grabación activa'
   },
   fr: {
     backPortal: '← Portail',
@@ -271,7 +283,11 @@ export const DESKTOP_COPY = Object.freeze({
     hwLatency: 'Latence aller-retour',
     hwOscIn: 'Port OSC Entrée',
     oscListen: 'Écouter OSC',
-    oscStop: 'Arrêter OSC'
+    oscStop: 'Arrêter OSC',
+    btnRec: 'Enregistrer',
+    btnRecStop: 'Arrêter Rec',
+    btnMarker: '+ Repère',
+    hkMarker: 'Ajouter un repère pendant l’enregistrement'
   },
   ar: {
     backPortal: '→ البوابة',
@@ -338,7 +354,11 @@ export const DESKTOP_COPY = Object.freeze({
     hwLatency: 'زمن التأخير الكلي',
     hwOscIn: 'منفذ OSC الوارد',
     oscListen: 'استماع OSC',
-    oscStop: 'إيقاف OSC'
+    oscStop: 'إيقاف OSC',
+    btnRec: 'تسجيل',
+    btnRecStop: 'إيقاف التسجيل',
+    btnMarker: '+ علامة',
+    hkMarker: 'إضافة علامة زمنية أثناء التسجيل'
   },
   tr: {
     backPortal: '← Portal',
@@ -405,7 +425,11 @@ export const DESKTOP_COPY = Object.freeze({
     hwLatency: 'Gidiş-dönüş gecikmesi',
     hwOscIn: 'OSC Giriş Portu',
     oscListen: 'OSC Dinle',
-    oscStop: 'OSC Durdur'
+    oscStop: 'OSC Durdur',
+    btnRec: 'Kaydet',
+    btnRecStop: 'Kaydı Durdur',
+    btnMarker: '+ İşaret',
+    hkMarker: 'Aktif kayda zaman işareti ekle'
   }
 });
 

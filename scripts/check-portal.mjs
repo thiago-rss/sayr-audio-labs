@@ -34,6 +34,7 @@ const jsFiles = [
   'core/audio/desktopMasterClock.js',
   'core/audio/desktopNativeBridge.js',
   'core/audio/desktopOscBridge.js',
+  'core/audio/desktopSessionRecorder.js',
   'portal/js/desktopStudio.js',
   'sw.js'
 ];
@@ -384,3 +385,23 @@ assert.equal(oscBr.injectTestMessage({ address: '/sayr/bpm', action: 'bpm', bpm:
 assert.equal(gotOsc?.bpm, 118);
 assert.ok(oscMod.formatOscPreview(gotOsc).includes('118 BPM'));
 console.log('  ✓ Fase N2: desktopOscBridge.js (OSC 1.0 bidirecional, sanitização & preview) OK');
+
+const recMod = await import(new URL('../core/audio/desktopSessionRecorder.js', import.meta.url).href);
+const wavBytes = recMod.encodeMonoWav16(new Float32Array([0, 0.5, -0.5, 1.0]), 48000);
+assert.equal(wavBytes.length, 44 + 8);
+assert.equal(Buffer.from(wavBytes.subarray(0, 4)).toString('ascii'), 'RIFF');
+assert.equal(Buffer.from(wavBytes.subarray(8, 12)).toString('ascii'), 'WAVE');
+const recPack = recMod.buildRecordedSessionSayrpack({
+  state: { entityId: 'bayati', rootQ: 4, a4Hz: 432, bpm: 96, layout: 'trio', panes: ['oud', 'melograph', 'iqa'] },
+  durationSec: 18.45,
+  sampleRate: 48000,
+  markers: [{ timeSec: 4.2, label: 'Taqsim <script>' }],
+  midiNotes: [{ timeSec: 5.1, noteName: 'D4', freqHz: 288.33, centsFrom12Tet: -32 }],
+  wavFilename: 'sayr-rec-bayati-96bpm.wav'
+});
+assert.equal(recPack.schema, 'sayrpack/v1');
+assert.equal(recPack.kind, 'desktop-recording');
+assert.equal(recPack.recording.markerCount, 1);
+assert.ok(!recPack.recording.markers[0].label.includes('<'));
+assert.equal(recPack.recording.noteCount, 1);
+console.log('  ✓ Fase N3: desktopSessionRecorder.js (WAV PCM 16-bit + .sayrpack anotado) OK');

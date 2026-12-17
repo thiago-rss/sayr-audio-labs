@@ -35,6 +35,7 @@ import {
   applyDesktopAudioConfig
 } from '../../core/audio/desktopNativeBridge.js';
 import { createDesktopOscBridge, formatOscPreview } from '../../core/audio/desktopOscBridge.js';
+import { createDesktopSessionRecorder, buildRecordedSessionSayrpack } from '../../core/audio/desktopSessionRecorder.js';
 import { getDesktopCopy } from './desktopStudioI18n.js';
 
 const STUDIO_LIST = Object.freeze([
@@ -118,6 +119,47 @@ const oscBridge = createDesktopOscBridge({
     }
   }
 });
+
+const sessionRecorder = createDesktopSessionRecorder({
+  onStateChange: (info) => {
+    const c = getDesktopCopy(state.lang);
+    const recBtn = document.getElementById('desk-btn-rec');
+    const mkBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('desk-btn-marker'));
+    const wavBtn = document.getElementById('desk-btn-export-wav');
+    const pkBtn = document.getElementById('desk-btn-export-rec-pack');
+    if (recBtn) {
+      recBtn.classList.toggle('is-recording', info.recording);
+      recBtn.textContent = info.recording ? c.btnRecStop : c.btnRec;
+    }
+    if (mkBtn) {
+      mkBtn.disabled = !info.recording;
+      mkBtn.textContent = info.markerCount > 0 ? `${c.btnMarker} (${info.markerCount})` : c.btnMarker;
+    }
+    if (wavBtn) wavBtn.hidden = !info.hasTake;
+    if (pkBtn) pkBtn.hidden = !info.hasTake;
+  }
+});
+
+async function downloadOrSaveBlob(blob, suggestedName, mimeType, ext) {
+  if (typeof /** @type {any} */ (window).showSaveFilePicker === 'function') {
+    try {
+      const handle = await /** @type {any} */ (window).showSaveFilePicker({
+        suggestedName,
+        types: [{ description: suggestedName, accept: { [mimeType]: [ext] } }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      return;
+    } catch { return; }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = suggestedName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 /** @type {ReturnType<typeof setTimeout> | null} */
 let beatLedTimer = null;
 let practiceSeconds = 0;
@@ -260,6 +302,7 @@ const midiRouter = createDesktopMidiRouter({
   },
   onNoteEvent: (kind, note) => {
     syncBridge.publishNoteEvent(kind, note);
+    if (kind === 'on') sessionRecorder.recordMidiNote(note);
     const live = document.getElementById('desk-midi-live');
     if (live && kind === 'on') {
       const bendStr = note.centsFrom12Tet ? ` (${note.centsFrom12Tet > 0 ? '+' : ''}${note.centsFrom12Tet}¢)` : '';
@@ -324,6 +367,8 @@ function applyDesktopI18n() {
   setText('desk-btn-osc-listen', oscBridge.isListening() ? c.oscStop : c.oscListen);
   setText('desk-btn-hw-refresh', c.hwRefresh);
   setText('desk-btn-hw-apply', c.hwApply);
+  setText('desk-btn-rec', sessionRecorder.isRecording() ? c.btnRecStop : c.btnRec);
+  setText('desk-btn-marker', c.btnMarker);
   document.querySelectorAll('[data-desk-layout]').forEach((b) => {
     const k = b.getAttribute('data-desk-layout');
     if (k === 'focus') b.textContent = c.layoutFocus;
@@ -346,6 +391,7 @@ function applyDesktopI18n() {
       ['Space', c.hkTransport],
       ['C', 'Click'],
       ['D', c.hkDrone],
+      ['M', c.hkMarker],
       ['Esc', c.hkPanic],
       ['Alt + R', c.hkResetSplit],
       ['?', c.hkHelp]
@@ -825,6 +871,27 @@ function populateControls() {
   document.getElementById('desk-btn-transport')?.addEventListener('click', toggleMasterTransport);
   document.getElementById('desk-btn-click')?.addEventListener('click', toggleMasterClick);
   document.getElementById('desk-btn-tap')?.addEventListener('click', handleTapTempo);
+  document.getElementById('desk-btn-rec')?.addEventListener('click', async () => {
+    if (sessionRecorder.isRecording()) sessionRecorder.stop();
+    else await sessionRecorder.start();
+  });
+  document.getElementById('desk-btn-marker')?.addEventListener('click', () => {
+    sessionRecorder.addMarker();
+  });
+  document.getElementById('desk-btn-export-wav')?.addEventListener('click', async () => {
+    const take = sessionRecorder.getLastTake();
+    if (!take) return;
+    const fname = `sayr-rec-${state.entityId}-${state.bpm}bpm.wav`;
+    await downloadOrSaveBlob(new Blob([take.wavBytes], { type: 'audio/wav' }), fname, 'audio/wav', '.wav');
+  });
+  document.getElementById('desk-btn-export-rec-pack')?.addEventListener('click', async () => {
+    const take = sessionRecorder.getLastTake();
+    if (!take) return;
+    const wavFilename = `sayr-rec-${state.entityId}-${state.bpm}bpm.wav`;
+    const pack = buildRecordedSessionSayrpack({ state, durationSec: take.durationSec, sampleRate: take.sampleRate, markers: take.markers, midiNotes: take.midiNotes, wavFilename });
+    const fname = `sayr-rec-${state.entityId}-${state.bpm}bpm.sayrpack`;
+    await downloadOrSaveBlob(new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' }), fname, 'application/json', '.sayrpack');
+  });
   document.getElementById('desk-btn-timer')?.addEventListener('click', togglePracticeTimer);
   document.getElementById('desk-btn-timer')?.addEventListener('dblclick', resetPracticeTimer);
   document.getElementById('desk-btn-drone')?.addEventListener('click', () => {
@@ -940,6 +1007,9 @@ function populateControls() {
     else if (ev.key.toLowerCase() === 'd' && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
       const isOn = masterDrone.toggle(state.rootQ, state.a4Hz);
       document.getElementById('desk-btn-drone')?.classList.toggle('is-active', isOn);
+    }
+    else if (ev.key.toLowerCase() === 'm' && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+      sessionRecorder.addMarker();
     }
     else if (ev.altKey && ev.key.toLowerCase() === 'r') {
       state.colRatio = 0.56;
