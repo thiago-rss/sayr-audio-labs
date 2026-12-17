@@ -142,6 +142,31 @@ body.is-resizing-row iframe {
   color: var(--sayr-brass, #dfb86c);
 }
 
+.desk-vol-slider {
+  width: 68px;
+  accent-color: var(--sayr-brass, #dfb86c);
+  cursor: pointer;
+}
+
+.desk-btn-panic {
+  border-color: color-mix(in srgb, #e06c6c 50%, var(--sayr-line, rgba(255, 255, 255, 0.16)));
+}
+
+.desk-btn-panic:hover {
+  border-color: #e06c6c;
+  color: #f7b5b5;
+}
+
+.desk-scenes-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.desk-select-scene {
+  max-width: 210px;
+}
+
 .desk-layout-group {
   display: inline-flex;
   align-items: center;

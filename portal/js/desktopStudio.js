@@ -21,6 +21,12 @@ import {
   parseWorkbenchSayrpack
 } from '../../core/hub/desktopWorkspaceStore.js';
 import { createDesktopMidiRouter } from '../../core/audio/desktopMidiRouter.js';
+import {
+  loadDesktopScenes,
+  upsertDesktopScene,
+  deleteDesktopScene
+} from '../../core/hub/desktopScenesStore.js';
+import { createDesktopMasterDrone } from '../../core/audio/desktopMasterDrone.js';
 
 const STUDIO_LIST = Object.freeze([
   { id: 'oud', label: 'App Oud Visualizer', localPath: '../App-Oud-Visualizer/' },
@@ -54,6 +60,14 @@ let transportRunning = false;
 let applyingRemoteSync = false;
 /** @type {number[]} */
 let tapTimestamps = [];
+let scenes = loadDesktopScenes();
+const masterDrone = createDesktopMasterDrone();
+
+function invokeTauriNative(cmd, args = {}) {
+  const fn = /** @type {any} */ (window).__TAURI__?.core?.invoke;
+  if (typeof fn !== 'function') return Promise.resolve(null);
+  return fn(cmd, args).catch(() => null);
+}
 
 function resolveStudioBaseUrl(studioId) {
   const host = window.location.hostname;
@@ -145,6 +159,7 @@ const midiRouter = createDesktopMidiRouter({
 
 function broadcastMasterState() {
   saveWorkbenchState(state);
+  masterDrone.retune(state.rootQ, state.a4Hz);
   const payload = {
     themeId: state.themeId,
     archId: state.archId,
@@ -275,10 +290,42 @@ function toggleMasterTransport() {
     btn.classList.toggle('is-active', transportRunning);
     btn.textContent = transportRunning ? 'Stop Sync' : 'Play Sync';
   }
-  syncBridge.publishTransportEvent({
-    action: transportRunning ? 'start' : 'stop',
-    bpm: state.bpm
+  const action = transportRunning ? 'start' : 'stop';
+  syncBridge.publishTransportEvent({ action, bpm: state.bpm });
+  invokeTauriNative('sayr_send_osc_transport', { action, bpm: state.bpm });
+}
+
+function panicStopAll() {
+  masterDrone.stop();
+  const droneBtn = document.getElementById('desk-btn-drone');
+  if (droneBtn) droneBtn.classList.remove('is-active');
+  if (transportRunning) {
+    transportRunning = false;
+    const trBtn = document.getElementById('desk-btn-transport');
+    if (trBtn) {
+      trBtn.classList.remove('is-active');
+      trBtn.textContent = 'Play Sync';
+    }
+  }
+  syncBridge.publishTransportEvent({ action: 'stop', bpm: state.bpm });
+  invokeTauriNative('sayr_send_osc_transport', { action: 'stop', bpm: state.bpm });
+}
+
+function renderScenesSelect(selectedId = '') {
+  const sel = /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-scene'));
+  if (!sel) return;
+  sel.textContent = '';
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = `Cenas (${scenes.length})`;
+  sel.appendChild(placeholder);
+  scenes.forEach((sc) => {
+    const opt = document.createElement('option');
+    opt.value = sc.id;
+    opt.textContent = sc.name;
+    sel.appendChild(opt);
   });
+  if (selectedId && scenes.some((s) => s.id === selectedId)) sel.value = selectedId;
 }
 
 function handleTapTempo() {
@@ -375,13 +422,20 @@ function renderCapabilities() {
     list.appendChild(span);
   });
 
-  const tauriInvoke = /** @type {any} */ (window).__TAURI__?.core?.invoke;
-  if (typeof tauriInvoke === 'function') {
-    tauriInvoke('sayr_runtime_info').then((info) => {
-      const rtEl = document.getElementById('desk-cap-runtime');
-      if (rtEl && info) rtEl.textContent = `Runtime: ${String(info)}`;
-    }).catch(() => {});
-  }
+  invokeTauriNative('sayr_runtime_info').then((info) => {
+    const rtEl = document.getElementById('desk-cap-runtime');
+    if (rtEl && info && typeof info === 'object') {
+      const oscTag = info.osc_udp_ready ? ' · OSC' : '';
+      rtEl.textContent = `Tauri ${info.platform}/${info.arch}${oscTag}`;
+    }
+  });
+  invokeTauriNative('sayr_list_native_devices').then((devs) => {
+    if (!devs || !devs.native_audio_compiled || !list) return;
+    const pill = document.createElement('span');
+    pill.className = 'desk-cap-pill is-ok';
+    pill.textContent = `Nativo: ${devs.audio_outputs.length} Áudio · ${devs.midi_inputs.length} MIDI`;
+    list.appendChild(pill);
+  });
 }
 
 function populateControls() {
@@ -514,6 +568,43 @@ function populateControls() {
 
   document.getElementById('desk-btn-transport')?.addEventListener('click', toggleMasterTransport);
   document.getElementById('desk-btn-tap')?.addEventListener('click', handleTapTempo);
+  document.getElementById('desk-btn-drone')?.addEventListener('click', () => {
+    const isOn = masterDrone.toggle(state.rootQ, state.a4Hz);
+    document.getElementById('desk-btn-drone')?.classList.toggle('is-active', isOn);
+  });
+  document.getElementById('desk-rng-vol')?.addEventListener('input', (ev) => {
+    const pct = Number(/** @type {HTMLInputElement} */ (ev.target).value) || 0;
+    masterDrone.setVolume(pct / 100);
+  });
+  document.getElementById('desk-btn-panic')?.addEventListener('click', panicStopAll);
+
+  renderScenesSelect();
+  document.getElementById('desk-sel-scene')?.addEventListener('change', (ev) => {
+    const id = /** @type {HTMLSelectElement} */ (ev.target).value;
+    const found = scenes.find((s) => s.id === id);
+    if (!found) return;
+    state = { ...state, ...found, panes: found.panes.slice() };
+    applyTheme();
+    syncFormValues();
+    renderPanes(true);
+    broadcastMasterState();
+  });
+  document.getElementById('desk-btn-save-scene')?.addEventListener('click', () => {
+    const rootLabel = ROOT_OPTIONS.find((r) => r.q === state.rootQ)?.label || 'C';
+    const maqamLabel = MAQAM_OPTIONS.find((m) => m.id === state.entityId)?.label || state.entityId;
+    const defaultName = `${maqamLabel} · ${rootLabel} · ${state.bpm} BPM`;
+    const chosen = typeof window.prompt === 'function' ? window.prompt('Nome da cena de estudo:', defaultName) : defaultName;
+    if (!chosen) return;
+    scenes = upsertDesktopScene(scenes, chosen, state);
+    renderScenesSelect(scenes[0]?.id || '');
+  });
+  document.getElementById('desk-btn-del-scene')?.addEventListener('click', () => {
+    const sel = /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-scene'));
+    if (!sel || !sel.value) return;
+    scenes = deleteDesktopScene(scenes, sel.value);
+    renderScenesSelect();
+  });
+
   document.getElementById('desk-btn-midi')?.addEventListener('click', async () => {
     const res = await midiRouter.connect();
     const live = document.getElementById('desk-midi-live');
@@ -535,6 +626,7 @@ function populateControls() {
     else if (ev.key === '2') { state.layout = 'dual'; syncFormValues(); renderPanes(false); saveWorkbenchState(state); }
     else if (ev.key === '3') { state.layout = 'trio'; syncFormValues(); renderPanes(false); saveWorkbenchState(state); }
     else if (ev.code === 'Space') { ev.preventDefault(); toggleMasterTransport(); }
+    else if (ev.key === 'Escape') { panicStopAll(); }
     else if (ev.altKey && ev.key.toLowerCase() === 'r') {
       state.colRatio = 0.56;
       state.rowRatio = 0.54;

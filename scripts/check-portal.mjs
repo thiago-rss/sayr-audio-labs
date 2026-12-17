@@ -321,3 +321,19 @@ assert.equal(noteOn?.noteName, 'A4');
 assert.equal(noteOn?.centsFrom12Tet, 50);
 assert.ok(noteOn && noteOn.freqHz > 452 && noteOn.freqHz < 454);
 console.log('  ✓ sayr-core v2.18: Desktop Studio v2.0 (4 presets, splitters, .sayrpack & Web MIDI/MPE 14-bit) OK');
+
+const scenesMod = await import(new URL('../core/hub/desktopScenesStore.js', import.meta.url).href);
+assert.equal(scenesMod.DEFAULT_DESKTOP_SCENES.length, 3);
+const afterAdd = scenesMod.upsertDesktopScene(scenesMod.DEFAULT_DESKTOP_SCENES, 'Hijaz <script> 112', { entityId: 'hijaz', rootQ: 4, bpm: 112, a4Hz: 432, layout: 'dual', panes: ['oud', 'melograph', 'iqa'] });
+assert.equal(afterAdd.length, 4);
+assert.ok(!afterAdd[0].name.includes('<'), 'Nome da cena deve bloquear tags HTML');
+const afterDel = scenesMod.deleteDesktopScene(afterAdd, afterAdd[0].id);
+assert.equal(afterDel.length, 3);
+
+const droneMod = await import(new URL('../core/audio/desktopMasterDrone.js', import.meta.url).href);
+const dC440 = droneMod.computeDroneFrequencies(0, 440);
+assert.ok(Math.abs(dC440.rootHz - 130.81) < 0.05, 'C3 em A4=440 deve ser ~130.81 Hz');
+assert.ok(Math.abs(dC440.fifthHz / dC440.rootHz - 1.5) < 0.002, 'Quinta justa do drone deve ser 3:2');
+const dA432 = droneMod.computeDroneFrequencies(18, 432);
+assert.ok(Math.abs(dA432.rootHz - 216) < 0.05, 'A3 em A4=432 deve ser 216.00 Hz');
+console.log('  ✓ sayr-core v2.19: Desktop Studio v2.2 (Cenas de Estudo, Drone Mestre 3:2 & Tauri OSC/Native) OK');

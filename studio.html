@@ -27,6 +27,9 @@
 
         <button type="button" id="desk-btn-transport" class="desk-btn" title="Iniciar ou pausar transporte sincronizado (Espaço)">Play Sync</button>
         <button type="button" id="desk-btn-tap" class="desk-btn" title="Marcar andamento no pulso">Tap</button>
+        <button type="button" id="desk-btn-drone" class="desk-btn" title="Ativar ou silenciar drone mestre (Tônica + Quinta)">Drone</button>
+        <input id="desk-rng-vol" type="range" min="0" max="100" value="35" class="desk-vol-slider" aria-label="Volume do drone mestre" title="Volume do drone mestre" />
+        <button type="button" id="desk-btn-panic" class="desk-btn desk-btn-panic" title="Silenciar transporte e drone mestre (Esc)">Silenciar</button>
 
         <label class="desk-field">
           <span class="sayr-term" data-sayr-term="maqam">Maqam</span>
@@ -76,6 +79,14 @@
 
     <div class="desk-caps-bar">
       <div id="desk-caps-list" class="desk-caps-list"></div>
+      <div class="desk-scenes-group">
+        <label class="desk-field">
+          <span>Cena</span>
+          <select id="desk-sel-scene" class="desk-select desk-select-scene" aria-label="Cenas de estudo salvas"></select>
+        </label>
+        <button type="button" id="desk-btn-save-scene" class="desk-pane-btn" title="Salvar configuração atual como nova cena de estudo">+ Cena</button>
+        <button type="button" id="desk-btn-del-scene" class="desk-pane-btn" title="Remover cena selecionada">✕</button>
+      </div>
       <div class="desk-tools-group">
         <span id="desk-midi-live" class="desk-midi-live">MIDI: aguardando</span>
         <span id="desk-sync-status">Sync: 0 estúdio(s)</span>
