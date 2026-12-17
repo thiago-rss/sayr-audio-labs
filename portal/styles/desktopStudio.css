@@ -366,7 +366,9 @@ body[data-rail="compact"] .rail-section-label {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid color-mix(in srgb, var(--sayr-brass, #dfb86c) 24%, var(--sayr-line, rgba(255, 255, 255, 0.12)));
-  overflow: visible;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
 }
 
 .resonance-header::-webkit-scrollbar {
