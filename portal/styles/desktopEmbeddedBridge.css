@@ -1,0 +1,33 @@
+/* ==========================================================================
+   desktopEmbeddedBridge.css — Integração nativa dos 5 estúdios dentro do
+   Sayr Desktop Studio v4.0 (aplicado apenas no bundle desktop-tauri/dist)
+   Remove elementos exclusivamente Web/PWA redundantes e harmoniza scrollbars.
+   ========================================================================== */
+
+/* Ocultar links redundantes de navegação de volta ao Hub Web dentro do Desktop */
+.sayr-hub-row,
+#btn-open-hub,
+a[href*="sayr-audio-labs"],
+.pwa-install-banner,
+.mobile-install-banner {
+  display: none !important;
+}
+
+/* Scrollbar etérea discreta harmonizada ao Desktop Studio */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(223, 184, 108, 0.24);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(223, 184, 108, 0.48);
+}

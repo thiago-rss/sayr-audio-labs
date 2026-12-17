@@ -1,191 +1,286 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-shape="fluid">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; frame-src 'self' https:; connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:;" />
-  <title>Sayr Desktop Studio — Bancada Multi-Estúdio</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' tauri: http://tauri.localhost https://tauri.localhost; script-src 'self' blob: tauri: http://tauri.localhost https://tauri.localhost; style-src 'self' 'unsafe-inline' tauri: http://tauri.localhost https://tauri.localhost; frame-src 'self' tauri: http://tauri.localhost https://tauri.localhost https:; connect-src 'self' ipc: http://ipc.localhost tauri: http://tauri.localhost https://tauri.localhost blob: data:; worker-src 'self' blob:; media-src 'self' blob: data:; img-src 'self' data: blob:; font-src 'self' data:;" />
+  <title>Sayr Desktop Studio — Sanctuary of Mirrors</title>
   <link rel="stylesheet" href="./portal/styles/themes.css" />
   <link rel="stylesheet" href="./core/themes/sayrInstrumentarium.css" />
   <link rel="stylesheet" href="./portal/styles/desktopStudio.css" />
 </head>
-<body>
-  <div class="desk-shell">
-    <header class="desk-topbar">
-      <div class="desk-brand-group">
-        <a href="./index.html" id="desk-back-link" class="desk-back-link">← Portal</a>
-        <div class="desk-brand-stack">
-          <h1 class="desk-title">Sayr Desktop Studio</h1>
-          <span id="desk-edition-badge" class="desk-edition-badge">WEB WORKBENCH</span>
-        </div>
-        <select id="desk-sel-preset" class="desk-select desk-select-preset" aria-label="Preset de bancada"></select>
+<body data-view="sanctuary" data-rail="compact" data-drone="off" data-transport="off">
+  <!-- Camada atmosférica etérea de fundo (Smoke & Mirrors · pointer-events: none) -->
+  <div class="sanctuary-mist" aria-hidden="true">
+    <div class="mist-plume mist-plume-a"></div>
+    <div class="mist-plume mist-plume-b"></div>
+    <div class="mist-plume mist-plume-c"></div>
+  </div>
+
+  <!-- Sussurro Etéreo (Toast não-bloqueante abaixo da barra superior) -->
+  <div id="desk-whisper-toast" class="whisper-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ======================================================================
+       SHELL DESKTOP NATIVO 2D ZERO-OVERLAP (Rail · Top Resonance · Canvas · Footer)
+       ====================================================================== -->
+  <div id="desk-shell" class="desk-shell">
+    <!-- [L] RAIL MÍSTICO DE PORTAIS (Esquerda — 72px compacto / 212px expandido) -->
+    <aside id="desk-portal-rail" class="portal-rail" aria-label="Navegação de Portais e Ferramentas">
+      <div class="rail-head">
+        <button type="button" id="desk-btn-home" class="rail-brand-btn is-active" title="Santuário dos Portais (⌘0 / 0)">
+          <svg class="rail-astrolabe" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="17" class="astro-ring-outer" />
+            <circle cx="20" cy="20" r="10" class="astro-ring-inner" />
+            <polygon points="20,4 32,28 8,28" class="astro-poly" />
+            <circle cx="20" cy="20" r="2.2" class="astro-core" />
+          </svg>
+          <span class="rail-label" id="desk-lbl-home-btn">Santuário</span>
+        </button>
+        <button type="button" id="desk-btn-rail-toggle" class="rail-collapse-btn" title="Expandir / Recolher barra lateral (⌘\)">⇄</button>
       </div>
 
-      <div class="desk-transport-pod" role="region" aria-label="Transporte e Afinação Mestre">
-        <button type="button" id="desk-btn-transport" class="desk-btn desk-btn-play" title="Iniciar ou pausar transporte sincronizado (Espaço)">Play Sync</button>
+      <div class="rail-section-label">PORTAIS</div>
+      <nav id="desk-rail-portals" class="rail-portals" aria-label="Os cinco estúdios"></nav>
+
+      <div class="rail-sep" aria-hidden="true"></div>
+      <div class="rail-section-label" id="desk-rail-rituals-lbl">ESPELHOS</div>
+      <div id="desk-rail-rituals" class="rail-rituals" aria-label="Rituais em Espelho"></div>
+
+      <div class="rail-spacer"></div>
+      <div class="rail-sep" aria-hidden="true"></div>
+
+      <div class="rail-utilities">
+        <button type="button" id="desk-btn-classroom" class="rail-util-btn" title="Sala de Aula — Professor & Aluno (L)">
+          <span class="rail-util-glyph" aria-hidden="true">✦</span>
+          <span class="rail-label" id="desk-lbl-util-classroom">Sala de Aula</span>
+        </button>
+        <button type="button" id="desk-btn-library" class="rail-util-btn" title="Acervo Local (~/Documents/Sayr Audio Labs)">
+          <span class="rail-util-glyph" aria-hidden="true">◈</span>
+          <span class="rail-label" id="desk-lbl-util-library">Acervo</span>
+        </button>
+        <button type="button" id="desk-btn-audio-hw" class="rail-util-btn" title="Hardware Áudio, MIDI & OSC">
+          <span class="rail-util-glyph" aria-hidden="true">◎</span>
+          <span class="rail-label" id="desk-lbl-util-hw">Áudio / OSC</span>
+        </button>
+        <button type="button" id="desk-btn-help" class="rail-util-btn" title="Atalhos de Teclado (?)">
+          <span class="rail-util-glyph" aria-hidden="true">?</span>
+          <span class="rail-label" id="desk-lbl-util-help">Atalhos</span>
+        </button>
+        <a href="./index.html" id="desk-back-link" class="rail-util-btn rail-link" title="Voltar ao Portal Web">
+          <span class="rail-util-glyph" aria-hidden="true">←</span>
+          <span class="rail-label" id="desk-lbl-back-link">Portal Web</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- [A] BARRA SUPERIOR DE RESSONÂNCIA VIVA (48px — Acesso direto 1-clique a todas as funções) -->
+    <header id="desk-resonance-header" class="resonance-header" aria-label="Controles Mestres do Estúdio">
+      <!-- Grupo 1: Modalidade & Afinação Global -->
+      <div class="rh-group">
+        <label class="rh-field">
+          <span id="desk-lbl-maqam" class="rh-lbl sayr-term" data-sayr-term="maqam">Maqam</span>
+          <select id="desk-sel-maqam" class="rh-select" aria-label="Maqam"></select>
+        </label>
+        <label class="rh-field">
+          <span id="desk-lbl-root" class="rh-lbl">Tônica</span>
+          <select id="desk-sel-root" class="rh-select rh-select-xs" aria-label="Tônica"></select>
+        </label>
+        <label class="rh-field">
+          <span id="desk-lbl-bpm" class="rh-lbl">BPM</span>
+          <input id="desk-inp-bpm" type="number" min="40" max="220" value="108" class="rh-num" aria-label="BPM" />
+        </label>
+        <button type="button" id="desk-btn-tap" class="rh-btn" title="Marcar andamento">Tap</button>
+        <label class="rh-field">
+          <span id="desk-lbl-a4" class="rh-lbl">A4</span>
+          <input id="desk-inp-a4" type="number" min="415" max="446" step="0.5" value="440" class="rh-num rh-num-a4" aria-label="A4 Hz" />
+        </label>
+      </div>
+
+      <span class="rh-sep" aria-hidden="true"></span>
+
+      <!-- Grupo 2: Transporte, Pulso Mestre & Drone 3:2 -->
+      <div class="rh-group">
+        <button type="button" id="desk-btn-transport" class="rh-btn is-accent" title="Iniciar ou pausar transporte sincronizado (Espaço)">Play Sync</button>
         <span id="desk-beat-led" class="desk-beat-led" aria-hidden="true"></span>
-        <button type="button" id="desk-btn-click" class="desk-btn" title="Ativar ou silenciar clique audível do pulso mestre (C)">Click</button>
-        <button type="button" id="desk-btn-tap" class="desk-btn" title="Marcar andamento no pulso">Tap</button>
-
-        <span class="desk-pod-sep" aria-hidden="true"></span>
-
-        <label class="desk-field">
-          <span id="desk-lbl-maqam" class="sayr-term" data-sayr-term="maqam">Maqam</span>
-          <select id="desk-sel-maqam" class="desk-select"></select>
-        </label>
-
-        <label class="desk-field">
-          <span id="desk-lbl-root">Tônica</span>
-          <select id="desk-sel-root" class="desk-select"></select>
-        </label>
-
-        <label class="desk-field">
-          <span id="desk-lbl-bpm">BPM</span>
-          <input id="desk-inp-bpm" type="number" min="40" max="220" value="108" class="desk-input desk-input-bpm" />
-        </label>
-
-        <label class="desk-field">
-          <span id="desk-lbl-a4">A4</span>
-          <input id="desk-inp-a4" type="number" min="415" max="446" step="0.5" value="440" class="desk-input desk-input-a4" title="Referência de diapasão A4 (Hz)" />
-        </label>
-
-        <span class="desk-pod-sep" aria-hidden="true"></span>
-
-        <button type="button" id="desk-btn-drone" class="desk-btn" title="Ativar ou silenciar drone mestre (D)">Drone</button>
-        <input id="desk-rng-vol" type="range" min="0" max="100" value="35" class="desk-vol-slider" aria-label="Volume do drone mestre" title="Volume do drone mestre" />
-        <button type="button" id="desk-btn-panic" class="desk-btn desk-btn-panic" title="Silenciar transporte e drone mestre (Esc)">Silenciar</button>
+        <button type="button" id="desk-btn-click" class="rh-btn" title="Clique audível do pulso mestre">Click</button>
+        <button type="button" id="desk-btn-drone" class="rh-btn" title="Drone Mestre 3:2 (D / ⌘⇧D)">Drone</button>
+        <input id="desk-rng-vol" type="range" min="0" max="100" value="35" class="rh-slider" title="Volume do Drone Mestre" aria-label="Volume do Drone" />
+        <button type="button" id="desk-btn-panic" class="rh-btn rh-btn-danger" title="Silenciar tudo (Esc)">Silenciar</button>
       </div>
 
-      <div class="desk-tools-group">
-        <label class="desk-field">
-          <span id="desk-lbl-theme">Tema</span>
-          <select id="desk-sel-theme" class="desk-select"></select>
-        </label>
+      <span class="rh-sep" aria-hidden="true"></span>
 
-        <label class="desk-field">
-          <span id="desk-lbl-lang">Idioma</span>
-          <select id="desk-sel-lang" class="desk-select">
-            <option value="pt">PT</option>
-            <option value="en">EN</option>
-            <option value="es">ES</option>
-            <option value="fr">FR</option>
-            <option value="ar">AR</option>
-            <option value="tr">TR</option>
-          </select>
-        </label>
+      <!-- Grupo 3: Gravador PCM WAV & Cronômetro (Fase N3) -->
+      <div class="rh-group">
+        <button type="button" id="desk-btn-rec" class="rh-btn desk-btn-rec" title="Gravar sessão PCM WAV 16-bit">Gravar</button>
+        <button type="button" id="desk-btn-marker" class="rh-btn" disabled title="Adicionar marcador na gravação (M)">+ Marca</button>
+        <button type="button" id="desk-btn-export-wav" class="rh-btn is-ok" hidden title="Exportar gravação .WAV">.WAV</button>
+        <button type="button" id="desk-btn-export-rec-pack" class="rh-btn is-ok" hidden title="Exportar sessão anotada .sayrpack">.pack</button>
+        <button type="button" id="desk-btn-timer" class="rh-btn desk-timer-btn" title="Clique: iniciar/pausar · Duplo clique: zerar">00:00</button>
+      </div>
 
-        <button type="button" id="desk-btn-open-pack" class="desk-btn" title="Abrir sessão .sayrpack do disco">Abrir</button>
-        <button type="button" id="desk-btn-save-pack" class="desk-btn" title="Salvar sessão .sayrpack no disco">Salvar</button>
-        <button type="button" id="desk-btn-help" class="desk-btn" title="Atalhos de teclado (?)">?</button>
-        <input type="file" id="desk-file-fallback" accept=".sayrpack,.json" hidden />
+      <div class="rh-spacer"></div>
+
+      <!-- Grupo 4: Espelho, Janela Nativa, Recarga, ⌘K & Estética -->
+      <div class="rh-group">
+        <button type="button" id="desk-btn-mirror-toggle" class="rh-btn" title="Ativar/Desativar Espelho Duplo (⌘⇧M)">Espelho</button>
+        <button type="button" id="desk-btn-popout-active" class="rh-btn" title="Abrir estúdio atual em janela nativa separada">Janela</button>
+        <button type="button" id="desk-btn-reload-portal" class="rh-btn rh-btn-icon" title="Recarregar portal ativo">↻</button>
+        <button type="button" id="desk-btn-cmd" class="rh-btn is-accent" title="Espelho de Comandos (⌘K / Ctrl+K)">⌘K</button>
+        <button type="button" id="desk-btn-quick-theme" class="rh-btn" title="Ciclar entre as 16 paletas WCAG">Paleta</button>
+        <button type="button" id="desk-btn-chamber" class="rh-btn" title="Preferências: 16 Temas, 4 Formas e 6 Idiomas (C)">Câmara</button>
       </div>
     </header>
 
-    <div id="desk-mobile-notice" class="desk-mobile-notice" hidden>
-      <span id="desk-mobile-notice-text">Você está em uma tela móvel. Para melhor ergonomia, use os estúdios individuais otimizados no Portal.</span>
-      <a href="./index.html" id="desk-mobile-notice-link" class="desk-back-link">Abrir Portal Mobile</a>
-    </div>
+    <!-- [M] PALCO CENTRAL (100% desobstruído — Santuário OU Portal Full-Canvas OU Espelho Duplo) -->
+    <main id="desk-realm-canvas" class="realm-canvas">
+      <!-- 1. SANTUÁRIO INICIAL (Sem cabeçalho duplicado, zero sobreposição) -->
+      <section id="desk-sanctuary" class="sanctuary-view" aria-label="Santuário dos Portais Sayr">
+        <div class="sanctuary-inner">
+          <div class="sanctuary-crown">
+            <svg class="sanctuary-astrolabe" viewBox="0 0 180 180" aria-hidden="true">
+              <circle cx="90" cy="90" r="82" class="astro-ring-outer" />
+              <circle cx="90" cy="90" r="64" class="astro-ring-mid" />
+              <circle cx="90" cy="90" r="42" class="astro-ring-inner" />
+              <polygon points="90,14 144,132 36,132" class="astro-poly" />
+              <polygon points="90,166 36,48 144,48" class="astro-poly" />
+              <circle cx="90" cy="90" r="5" class="astro-core" />
+            </svg>
+            <span class="sanctuary-kicker">SAYR AUDIO LABS · SANCTUARY OF MIRRORS</span>
+            <h1 class="sanctuary-title">Sayr Desktop Studio</h1>
+            <p id="desk-sanctuary-subtitle" class="sanctuary-subtitle">Atravesse qualquer portal em tela cheia fluida ou reflita dois estúdios em espelho sincronizado — com áudio, MIDI/MPE, OSC e acervo local.</p>
+          </div>
 
-    <div class="desk-body">
-      <aside class="desk-rail" aria-label="Dock de ferramentas da bancada">
-        <div class="desk-rail-section" role="group" aria-label="Layout da bancada">
-          <button type="button" class="desk-rail-btn desk-layout-btn" data-desk-layout="focus" title="Layout Foco (atalho 1)">Foco</button>
-          <button type="button" class="desk-rail-btn desk-layout-btn" data-desk-layout="dual" title="Layout Dual (atalho 2)">Dual</button>
-          <button type="button" class="desk-rail-btn desk-layout-btn is-active" data-desk-layout="trio" title="Layout Trio (atalho 3)">Trio</button>
+          <div id="desk-portal-constellation" class="portal-constellation" role="list" aria-label="Os cinco portais de estúdio"></div>
+
+          <div class="rituals-band" aria-label="Rituais em Espelho">
+            <span id="desk-rituals-kicker" class="rituals-kicker">RITUAIS EM ESPELHO · 1 CLIQUE</span>
+            <div id="desk-rituals-strip" class="rituals-strip"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PALCO FULL-CANVAS DOS PORTAIS (Zero elementos flutuantes sobre o estúdio) -->
+      <section id="desk-stage-realm" class="stage-realm" data-mirror="false" hidden aria-label="Palco de Estúdios">
+        <div id="desk-primary-well" class="stage-well stage-well-primary">
+          <div id="desk-portal-veil" class="portal-loading-veil" hidden>
+            <div class="portal-loading-sigil" aria-hidden="true"></div>
+            <span id="desk-portal-veil-label" class="portal-loading-label">Atravessando o portal...</span>
+          </div>
+          <!-- Iframes keep-alive dos 5 estúdios são montados sob demanda aqui -->
         </div>
 
-        <span class="desk-rail-sep" aria-hidden="true"></span>
+        <div id="desk-mirror-resizer" class="mirror-resizer" role="separator" aria-orientation="vertical" aria-label="Ajustar proporção do espelho" hidden></div>
 
-        <div class="desk-rail-section">
-          <button type="button" id="desk-btn-midi" class="desk-rail-btn" title="Conectar controlador Web MIDI / MPE">MIDI</button>
-          <button type="button" id="desk-btn-audio-hw" class="desk-rail-btn" title="Configurar interface de Áudio, MIDI, Buffer e OSC">Áudio</button>
-          <button type="button" id="desk-btn-rec" class="desk-rail-btn desk-btn-rec" title="Gravar sessão de estudo (.wav + marcadores)">Gravar</button>
-          <button type="button" id="desk-btn-classroom" class="desk-rail-btn" title="Sala de Aula Professor–Aluno e Relatórios (L)">Aula</button>
-          <button type="button" id="desk-btn-library" class="desk-rail-btn" title="Biblioteca Local de Sessões (~/Documents/Sayr Audio Labs)">Acervo</button>
+        <div id="desk-mirror-well" class="stage-well stage-well-mirror" hidden>
+          <div class="mirror-veil-bar">
+            <span id="desk-mirror-tag" class="mirror-veil-tag">ESPELHO</span>
+            <select id="desk-sel-mirror" class="rh-select" aria-label="Estúdio no Espelho"></select>
+            <button type="button" id="desk-btn-mirror-reload" class="rh-btn rh-btn-icon" title="Recarregar Espelho">↻</button>
+            <button type="button" id="desk-btn-mirror-swap" class="rh-btn rh-btn-icon" title="Trocar Espelho com Portal Principal">⇄</button>
+            <button type="button" id="desk-btn-mirror-popout" class="rh-btn rh-btn-icon" title="Abrir Espelho em janela separada">↗</button>
+            <button type="button" id="desk-btn-mirror-close" class="rh-btn rh-btn-icon" title="Fechar Espelho">✕</button>
+          </div>
+          <iframe id="desk-mirror-frame" class="portal-frame" title="Espelho Secundário" allow="microphone; midi"></iframe>
         </div>
-      </aside>
+      </section>
+    </main>
 
-      <main id="desk-workspace" class="desk-workspace" data-layout="trio">
-        <div class="desk-col-left">
-          <section id="desk-pane-0" class="desk-pane">
-            <div class="desk-pane-head">
-              <div class="desk-pane-title-group">
-                <span class="desk-pane-badge">01</span>
-                <select id="desk-sel-pane-0" class="desk-select" aria-label="Estúdio do painel principal"></select>
-              </div>
-              <div class="desk-pane-actions">
-                <button type="button" class="desk-pane-btn" data-desk-reload="0" title="Recarregar painel">↻</button>
-                <a id="desk-popout-0" class="desk-pane-popout" data-desk-popout="0" target="_blank" rel="noopener noreferrer">Abrir janela</a>
-              </div>
-            </div>
-            <iframe id="desk-frame-0" class="desk-frame" title="Painel Principal" allow="microphone; midi"></iframe>
-          </section>
-        </div>
-
-        <div id="desk-resizer-col" class="desk-resizer desk-resizer-col" role="separator" aria-orientation="vertical" aria-label="Redimensionar colunas"></div>
-
-        <div class="desk-col-right">
-          <section id="desk-pane-1" class="desk-pane">
-            <div class="desk-pane-head">
-              <div class="desk-pane-title-group">
-                <span class="desk-pane-badge">02</span>
-                <select id="desk-sel-pane-1" class="desk-select" aria-label="Estúdio do painel superior direito"></select>
-              </div>
-              <div class="desk-pane-actions">
-                <button type="button" class="desk-pane-btn" data-desk-swap="1" title="Trocar com painel principal">⇄</button>
-                <button type="button" class="desk-pane-btn" data-desk-reload="1" title="Recarregar painel">↻</button>
-                <a id="desk-popout-1" class="desk-pane-popout" data-desk-popout="1" target="_blank" rel="noopener noreferrer">Abrir janela</a>
-              </div>
-            </div>
-            <iframe id="desk-frame-1" class="desk-frame" title="Painel Secundário" allow="microphone; midi"></iframe>
-          </section>
-
-          <div id="desk-resizer-row" class="desk-resizer desk-resizer-row" role="separator" aria-orientation="horizontal" aria-label="Redimensionar linhas"></div>
-
-          <section id="desk-pane-2" class="desk-pane">
-            <div class="desk-pane-head">
-              <div class="desk-pane-title-group">
-                <span class="desk-pane-badge">03</span>
-                <select id="desk-sel-pane-2" class="desk-select" aria-label="Estúdio do painel inferior direito"></select>
-              </div>
-              <div class="desk-pane-actions">
-                <button type="button" class="desk-pane-btn" data-desk-swap="2" title="Trocar com painel principal">⇄</button>
-                <button type="button" class="desk-pane-btn" data-desk-reload="2" title="Recarregar painel">↻</button>
-                <a id="desk-popout-2" class="desk-pane-popout" data-desk-popout="2" target="_blank" rel="noopener noreferrer">Abrir janela</a>
-              </div>
-            </div>
-            <iframe id="desk-frame-2" class="desk-frame" title="Painel Auxiliar" allow="microphone; midi"></iframe>
-          </section>
-        </div>
-      </main>
-    </div>
-
-    <footer class="desk-statusbar">
-      <div id="desk-caps-list" class="desk-caps-list"></div>
-      <div class="desk-scenes-group">
-        <label class="desk-field">
-          <span id="desk-lbl-scene">Cena</span>
-          <select id="desk-sel-scene" class="desk-select desk-select-scene" aria-label="Cenas de estudo salvas"></select>
-        </label>
-        <button type="button" id="desk-btn-save-scene" class="desk-pane-btn" title="Salvar configuração atual como nova cena de estudo">+ Cena</button>
-        <button type="button" id="desk-btn-del-scene" class="desk-pane-btn" title="Remover cena selecionada">✕</button>
+    <!-- [B] BARRA INFERIOR DE CENAS & TELEMETRIA VIVA (34px — Sempre visível, sem sobrepor) -->
+    <footer id="desk-telemetry-footer" class="telemetry-footer" aria-label="Cenas, Sessão e Telemetria">
+      <div class="tf-group">
+        <select id="desk-sel-scene" class="tf-select" aria-label="Cenas salvas"></select>
+        <input id="desk-inp-scene-name" type="text" class="tf-input" maxlength="64" placeholder="Nova cena..." aria-label="Nome da nova cena" />
+        <button type="button" id="desk-btn-save-scene" class="tf-btn is-accent" title="Salvar cena atual">+ Cena</button>
+        <button type="button" id="desk-btn-del-scene" class="tf-btn" title="Remover cena selecionada">✕</button>
+        <span class="tf-sep" aria-hidden="true"></span>
+        <button type="button" id="desk-btn-open-pack" class="tf-btn" title="Abrir arquivo .sayrpack">Abrir .sayrpack</button>
+        <button type="button" id="desk-btn-save-pack" class="tf-btn" title="Salvar sessão .sayrpack">Salvar .sayrpack</button>
       </div>
-      <div class="desk-tools-group">
-        <button type="button" id="desk-btn-marker" class="desk-pane-btn" title="Adicionar marcador na gravação (M)" disabled>+ Marca</button>
-        <button type="button" id="desk-btn-export-wav" class="desk-pane-btn" title="Exportar gravação em WAV 16-bit" hidden>.WAV</button>
-        <button type="button" id="desk-btn-export-rec-pack" class="desk-pane-btn" title="Exportar .sayrpack anotado da gravação" hidden>.sayrpack</button>
-        <button type="button" id="desk-btn-timer" class="desk-pane-btn desk-timer-btn" title="Cronômetro de estudo (clique: iniciar/pausar · duplo clique: zerar)">00:00</button>
-        <span id="desk-midi-live" class="desk-midi-live">MIDI: aguardando</span>
-        <span id="desk-sync-status">Sync: 0 estúdio(s)</span>
+
+      <div class="tf-spacer"></div>
+
+      <div class="tf-group tf-telemetry">
+        <button type="button" id="desk-btn-midi" class="tf-pill" title="Conectar controlador Web MIDI / MPE 14-bit">
+          <span id="desk-midi-live">MIDI: aguardando</span>
+        </button>
+        <button type="button" id="desk-footer-osc" class="tf-pill" title="Configurar Áudio & OSC bidirecional">
+          <span id="desk-osc-footer-live">OSC: pronto</span>
+        </button>
+        <span id="desk-sync-status" class="tf-pill">Sync: 0 estúdio(s)</span>
+        <span id="desk-edition-badge" class="tf-pill is-accent">WEB SANCTUARY</span>
       </div>
     </footer>
   </div>
 
+  <!-- CÂMARA DE PREFERÊNCIAS (16 Paletas WCAG · 4 Arquiteturas · 6 Idiomas · Diagnóstico) -->
+  <div id="desk-chamber-backdrop" class="chamber-backdrop" hidden>
+    <aside id="desk-chamber-drawer" class="chamber-drawer" role="dialog" aria-modal="true" aria-labelledby="desk-chamber-title">
+      <div class="chamber-head">
+        <div>
+          <span class="sanctuary-kicker">CÂMARA DO ATELIER</span>
+          <h2 id="desk-chamber-title" class="chamber-title">Estética, Idioma &amp; Diagnóstico</h2>
+        </div>
+        <button type="button" id="desk-btn-chamber-close" class="rh-btn">Fechar</button>
+      </div>
+
+      <div class="chamber-scroll">
+        <section class="chamber-section">
+          <h3 class="chamber-sec-title">Aparência (16 Temas WCAG × 4 Arquiteturas)</h3>
+          <label class="chamber-field">
+            <span id="desk-lbl-theme">Tema (16 paletas)</span>
+            <select id="desk-sel-theme" class="veil-select"></select>
+          </label>
+          <label class="chamber-field">
+            <span id="desk-lbl-arch">Arquitetura</span>
+            <select id="desk-sel-arch" class="veil-select">
+              <option value="fluid">Fluid · Roseta</option>
+              <option value="faceted">Faceted · Astrolábio</option>
+              <option value="editorial">Editorial · Tezhip</option>
+              <option value="monolith">Monolith · Kufic</option>
+            </select>
+          </label>
+          <label class="chamber-field">
+            <span id="desk-lbl-lang">Idioma</span>
+            <select id="desk-sel-lang" class="veil-select">
+              <option value="pt">Português (PT)</option>
+              <option value="en">English (EN)</option>
+              <option value="es">Español (ES)</option>
+              <option value="fr">Français (FR)</option>
+              <option value="ar">العربية (AR)</option>
+              <option value="tr">Türkçe (TR)</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="chamber-section">
+          <h3 class="chamber-sec-title">Capacidades do Runtime</h3>
+          <div id="desk-caps-list" class="desk-caps-list"></div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <input type="file" id="desk-file-fallback" accept=".sayrpack,.json" hidden />
+
+  <!-- ESPELHO DE COMANDOS (⌘K / Ctrl+K) -->
+  <div id="desk-cmd-modal" class="desk-modal desk-modal-top" role="dialog" aria-modal="true" aria-labelledby="desk-cmd-title" hidden>
+    <div class="desk-modal-card desk-cmd-card">
+      <div class="desk-cmd-head">
+        <span id="desk-cmd-title" class="sanctuary-kicker">ESPELHO DE COMANDOS</span>
+        <kbd class="desk-kbd">Esc</kbd>
+      </div>
+      <input id="desk-cmd-input" type="search" class="veil-input desk-cmd-input" autocomplete="off" spellcheck="false" placeholder="Ir para portal, ritual, maqam, tema ou ação..." aria-label="Buscar comando" />
+      <ul id="desk-cmd-list" class="desk-cmd-list" role="listbox"></ul>
+    </div>
+  </div>
+
+  <!-- MODAIS: Atalhos · Hardware/OSC · Sala de Aula · Acervo Local -->
   <div id="desk-shortcuts-modal" class="desk-modal" role="dialog" aria-modal="true" aria-labelledby="desk-help-title" hidden>
     <div class="desk-modal-card">
       <div class="desk-modal-head">
-        <h2 id="desk-help-title" class="desk-modal-title">Atalhos do Sayr Desktop Studio</h2>
-        <button type="button" id="desk-btn-help-close" class="desk-pane-btn">Fechar</button>
+        <h2 id="desk-help-title" class="desk-modal-title">Atalhos do Sanctuary Desktop</h2>
+        <button type="button" id="desk-btn-help-close" class="rh-btn">Fechar</button>
       </div>
       <ul id="desk-help-list" class="desk-help-list"></ul>
     </div>
@@ -194,30 +289,30 @@
   <div id="desk-hw-modal" class="desk-modal" role="dialog" aria-modal="true" aria-labelledby="desk-hw-title" hidden>
     <div class="desk-modal-card">
       <div class="desk-modal-head">
-        <h2 id="desk-hw-title" class="desk-modal-title">Hardware Áudio &amp; MIDI</h2>
-        <button type="button" id="desk-btn-hw-close" class="desk-pane-btn">Fechar</button>
+        <h2 id="desk-hw-title" class="desk-modal-title">Hardware Áudio, MIDI &amp; OSC</h2>
+        <button type="button" id="desk-btn-hw-close" class="rh-btn">Fechar</button>
       </div>
       <div class="desk-hw-form">
         <div class="desk-hw-status-row">
           <span id="desk-hw-backend" class="desk-cap-pill is-ok">Backend: Web Desktop</span>
           <span id="desk-hw-latency" class="desk-cap-pill is-ok">Latência ida/volta: 5.33 ms</span>
         </div>
-        <label class="desk-hw-field">
+        <label class="chamber-field">
           <span id="desk-lbl-hw-in">Entrada de Áudio</span>
-          <select id="desk-sel-hw-in" class="desk-select"></select>
+          <select id="desk-sel-hw-in" class="veil-select"></select>
         </label>
-        <label class="desk-hw-field">
+        <label class="chamber-field">
           <span id="desk-lbl-hw-out">Saída de Áudio</span>
-          <select id="desk-sel-hw-out" class="desk-select"></select>
+          <select id="desk-sel-hw-out" class="veil-select"></select>
         </label>
-        <label class="desk-hw-field">
+        <label class="chamber-field">
           <span id="desk-lbl-hw-midi">Entrada MIDI</span>
-          <select id="desk-sel-hw-midi" class="desk-select"></select>
+          <select id="desk-sel-hw-midi" class="veil-select"></select>
         </label>
-        <div class="desk-hw-grid">
-          <label class="desk-hw-field">
+        <div class="chamber-grid-2">
+          <label class="chamber-field">
             <span id="desk-lbl-hw-buf">Buffer (samples)</span>
-            <select id="desk-sel-hw-buf" class="desk-select">
+            <select id="desk-sel-hw-buf" class="veil-select">
               <option value="64">64</option>
               <option value="128">128</option>
               <option value="256">256</option>
@@ -225,30 +320,30 @@
               <option value="1024">1024</option>
             </select>
           </label>
-          <label class="desk-hw-field">
+          <label class="chamber-field">
             <span id="desk-lbl-hw-sr">Taxa (Hz)</span>
-            <select id="desk-sel-hw-sr" class="desk-select">
+            <select id="desk-sel-hw-sr" class="veil-select">
               <option value="44100">44100</option>
               <option value="48000">48000</option>
               <option value="96000">96000</option>
             </select>
           </label>
-          <label class="desk-hw-field">
+          <label class="chamber-field">
             <span id="desk-lbl-hw-osc">Porta OSC Saída</span>
-            <input id="desk-inp-hw-osc" type="number" min="1024" max="65535" value="9000" class="desk-input" />
+            <input id="desk-inp-hw-osc" type="number" min="1024" max="65535" value="9000" class="veil-input" />
           </label>
-          <label class="desk-hw-field">
+          <label class="chamber-field">
             <span id="desk-lbl-hw-osc-in">Porta OSC Entrada</span>
-            <input id="desk-inp-hw-osc-in" type="number" min="1024" max="65535" value="9001" class="desk-input" />
+            <input id="desk-inp-hw-osc-in" type="number" min="1024" max="65535" value="9001" class="veil-input" />
           </label>
         </div>
         <div class="desk-hw-status-row">
           <span id="desk-osc-live" class="desk-cap-pill">OSC IN: inativo</span>
         </div>
         <div class="desk-hw-actions">
-          <button type="button" id="desk-btn-osc-listen" class="desk-btn">Escutar OSC</button>
-          <button type="button" id="desk-btn-hw-refresh" class="desk-btn">Atualizar dispositivos</button>
-          <button type="button" id="desk-btn-hw-apply" class="desk-btn is-active">Aplicar</button>
+          <button type="button" id="desk-btn-osc-listen" class="rh-btn">Escutar OSC</button>
+          <button type="button" id="desk-btn-hw-refresh" class="rh-btn">Atualizar</button>
+          <button type="button" id="desk-btn-hw-apply" class="rh-btn is-accent">Aplicar</button>
         </div>
       </div>
     </div>
@@ -258,7 +353,7 @@
     <div class="desk-modal-card desk-modal-card-wide">
       <div class="desk-modal-head">
         <h2 id="desk-cls-title" class="desk-modal-title">Sala de Aula — Professor &amp; Aluno</h2>
-        <button type="button" id="desk-btn-cls-close" class="desk-pane-btn">Fechar</button>
+        <button type="button" id="desk-btn-cls-close" class="rh-btn">Fechar</button>
       </div>
       <div class="desk-tabs" role="tablist">
         <button type="button" id="desk-cls-tab-student" class="desk-tab is-active" role="tab" aria-selected="true">Aluno · Estudo &amp; Entrega</button>
@@ -279,53 +374,53 @@
         </div>
         <p id="desk-cls-notes-view" class="desk-cls-notes"></p>
         <div id="desk-cls-checklist" class="desk-cls-checklist"></div>
-        <label class="desk-hw-field">
+        <label class="chamber-field">
           <span id="desk-lbl-cls-reflections">Reflexões de Estudo</span>
           <textarea id="desk-cls-reflections" class="desk-textarea" rows="3" placeholder="Anotações sobre afinação, fraseado, andamento ou passagens difíceis..."></textarea>
         </label>
         <div class="desk-hw-actions">
-          <button type="button" id="desk-btn-cls-import" class="desk-btn">Importar Tarefa</button>
-          <button type="button" id="desk-btn-cls-export-sub" class="desk-btn">Exportar Entrega .sayrpack</button>
-          <button type="button" id="desk-btn-cls-export-md" class="desk-btn is-active">Relatório .md</button>
+          <button type="button" id="desk-btn-cls-import" class="rh-btn">Importar Tarefa</button>
+          <button type="button" id="desk-btn-cls-export-sub" class="rh-btn">Exportar Entrega .sayrpack</button>
+          <button type="button" id="desk-btn-cls-export-md" class="rh-btn is-accent">Relatório .md</button>
         </div>
       </div>
 
       <div id="desk-cls-panel-teacher" class="desk-hw-form" hidden>
-        <label class="desk-hw-field">
+        <label class="chamber-field">
           <span id="desk-lbl-cls-title">Título da Tarefa</span>
-          <input id="desk-cls-inp-title" type="text" class="desk-input" maxlength="120" />
+          <input id="desk-cls-inp-title" type="text" class="veil-input" maxlength="120" />
         </label>
-        <div class="desk-hw-grid-2">
-          <label class="desk-hw-field">
+        <div class="chamber-grid-2">
+          <label class="chamber-field">
             <span id="desk-lbl-cls-teacher">Professor(a)</span>
-            <input id="desk-cls-inp-teacher" type="text" class="desk-input" maxlength="80" />
+            <input id="desk-cls-inp-teacher" type="text" class="veil-input" maxlength="80" />
           </label>
-          <label class="desk-hw-field">
+          <label class="chamber-field">
             <span id="desk-lbl-cls-student">Aluno(a)</span>
-            <input id="desk-cls-inp-student" type="text" class="desk-input" maxlength="80" />
+            <input id="desk-cls-inp-student" type="text" class="veil-input" maxlength="80" />
           </label>
         </div>
-        <div class="desk-hw-grid-2">
-          <label class="desk-hw-field">
+        <div class="chamber-grid-2">
+          <label class="chamber-field">
             <span id="desk-lbl-cls-tol">Tolerância (±cents)</span>
-            <input id="desk-cls-inp-tol" type="number" min="5" max="35" value="15" class="desk-input" />
+            <input id="desk-cls-inp-tol" type="number" min="5" max="35" value="15" class="veil-input" />
           </label>
-          <label class="desk-hw-field">
+          <label class="chamber-field">
             <span id="desk-lbl-cls-min">Meta (min)</span>
-            <input id="desk-cls-inp-min" type="number" min="1" max="180" value="15" class="desk-input" />
+            <input id="desk-cls-inp-min" type="number" min="1" max="180" value="15" class="veil-input" />
           </label>
         </div>
-        <label class="desk-hw-field">
+        <label class="chamber-field">
           <span id="desk-lbl-cls-notes">Orientações Pedagógicas</span>
           <textarea id="desk-cls-inp-notes" class="desk-textarea" rows="3"></textarea>
         </label>
-        <label class="desk-hw-field">
+        <label class="chamber-field">
           <span id="desk-lbl-cls-list">Checklist (1 objetivo por linha)</span>
           <textarea id="desk-cls-inp-list" class="desk-textarea" rows="4"></textarea>
         </label>
         <div class="desk-hw-actions">
-          <button type="button" id="desk-btn-cls-save" class="desk-btn">Salvar na Bancada</button>
-          <button type="button" id="desk-btn-cls-export-task" class="desk-btn is-active">Exportar Tarefa .sayrpack</button>
+          <button type="button" id="desk-btn-cls-save" class="rh-btn">Salvar na Bancada</button>
+          <button type="button" id="desk-btn-cls-export-task" class="rh-btn is-accent">Exportar Tarefa .sayrpack</button>
         </div>
       </div>
     </div>
@@ -334,8 +429,8 @@
   <div id="desk-library-modal" class="desk-modal" role="dialog" aria-modal="true" aria-labelledby="desk-lib-title" hidden>
     <div class="desk-modal-card desk-modal-card-wide">
       <div class="desk-modal-head">
-        <h2 id="desk-lib-title" class="desk-modal-title">Biblioteca Local — Sayr Audio Labs</h2>
-        <button type="button" id="desk-btn-lib-close" class="desk-pane-btn">Fechar</button>
+        <h2 id="desk-lib-title" class="desk-modal-title">Acervo Local — Sayr Audio Labs</h2>
+        <button type="button" id="desk-btn-lib-close" class="rh-btn">Fechar</button>
       </div>
       <div class="desk-hw-form">
         <div class="desk-hw-status-row">
@@ -343,8 +438,8 @@
         </div>
         <div id="desk-lib-list" class="desk-lib-list"></div>
         <div class="desk-hw-actions">
-          <button type="button" id="desk-btn-lib-refresh" class="desk-btn">Atualizar</button>
-          <button type="button" id="desk-btn-lib-save-current" class="desk-btn is-active">Salvar Sessão no Acervo</button>
+          <button type="button" id="desk-btn-lib-refresh" class="rh-btn">Atualizar</button>
+          <button type="button" id="desk-btn-lib-save-current" class="rh-btn is-accent">Salvar Sessão no Acervo</button>
         </div>
       </div>
     </div>

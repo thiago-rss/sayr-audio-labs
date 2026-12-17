@@ -71,6 +71,23 @@ function copyRecursive(src, dst, filterMode = false) {
   copiedCount += 1;
 }
 
+function injectDesktopBridge(studioIndexPath) {
+  let html = fs.readFileSync(studioIndexPath, 'utf8');
+  if (!html.includes('desktopEmbeddedBridge.css')) {
+    html = html.replace(
+      /<\/head>/i,
+      '  <link rel="stylesheet" href="../../portal/styles/desktopEmbeddedBridge.css" />\n</head>'
+    );
+  }
+  if (!html.includes('desktopEmbeddedBridge.js')) {
+    html = html.replace(
+      /<\/body>/i,
+      '  <script type="module" src="../../portal/js/desktopEmbeddedBridge.js"></script>\n</body>'
+    );
+  }
+  fs.writeFileSync(studioIndexPath, html, 'utf8');
+}
+
 for (const rel of STATIC_ENTRIES) {
   const src = path.join(ROOT, rel);
   if (!fs.existsSync(src)) continue;
@@ -84,19 +101,21 @@ fs.mkdirSync(studiosDstRoot, { recursive: true });
 for (const st of SIBLING_STUDIOS) {
   const srcDir = path.join(WORKSPACE_PARENT, st.dir);
   if (!fs.existsSync(path.join(srcDir, 'index.html'))) continue;
-  copyRecursive(srcDir, path.join(studiosDstRoot, st.id), true);
+  const dstDir = path.join(studiosDstRoot, st.id);
+  copyRecursive(srcDir, dstDir, true);
+  injectDesktopBridge(path.join(dstDir, 'index.html'));
   bundledStudios.push(st.id);
 }
 
 fs.writeFileSync(
   path.join(studiosDstRoot, 'manifest.json'),
   JSON.stringify({
-    version: '2.23.0',
+    version: '4.0.0',
     bundled: bundledStudios,
     offlineReady: bundledStudios.length === SIBLING_STUDIOS.length
   }, null, 2)
 );
 
 console.log(
-  `✓ Sayr Desktop dist preparado em desktop-tauri/dist (${copiedCount} arquivos estáticos limpos · ${bundledStudios.length}/5 estúdios offline embutidos: ${bundledStudios.join(', ') || 'nenhum'}).`
+  `✓ Sayr Desktop dist v4.0 preparado em desktop-tauri/dist (${copiedCount} arquivos estáticos limpos · ${bundledStudios.length}/5 estúdios offline com Desktop Bridge: ${bundledStudios.join(', ') || 'nenhum'}).`
 );
