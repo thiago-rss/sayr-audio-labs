@@ -1066,3 +1066,85 @@ body.micro-stage-focus .keyboard-stage {
     transform: none;
   }
 }
+
+/* === SAYR_THEME_MOBILE_POLISH_V28: Polimento Fino de Temas & Experiencia Mobile === */
+/* 1. Ergonomia tatil e eliminacao de atraso 300ms em controles interativos */
+button,
+select,
+input,
+[role="tab"],
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 2. Foco de teclado nitido e acessivel em todos os 16 temas */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+a:focus-visible,
+[role="tab"]:focus-visible {
+  outline: 2px solid var(--accent-gold, var(--accent, #e2b963));
+  outline-offset: 2px;
+}
+
+/* 3. Contraste refinado em temas claros (Alabaster, Parchment, Ivory) */
+:root[data-color-scheme="light"] .sayr-popover,
+:root[data-color-scheme="light"] .sayr-drawer,
+:root[data-color-scheme="light"] .deck-panel,
+:root[data-color-scheme="light"] .header-menu-panel,
+:root[data-color-scheme="light"] .theme-gallery-panel {
+  border-color: rgba(42, 30, 18, 0.2) !important;
+  box-shadow: 0 20px 44px -16px rgba(32, 22, 12, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+}
+
+:root[data-color-scheme="light"] .sayr-select,
+:root[data-color-scheme="light"] select,
+:root[data-color-scheme="light"] input[type="search"],
+:root[data-color-scheme="light"] input[type="text"],
+:root[data-color-scheme="light"] input[type="number"] {
+  border-color: rgba(42, 30, 18, 0.22);
+}
+
+/* 4. Profundidade sutil de linha especular em temas escuros */
+:root[data-color-scheme="dark"] .sayr-popover,
+:root[data-color-scheme="dark"] .sayr-drawer,
+:root[data-color-scheme="dark"] .deck-panel {
+  box-shadow: 0 24px 56px -16px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* 5. Responsividade Mobile universal (iOS/Android: sem zoom involuntario, zero overflow, safe-area) */
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: clip;
+    overscroll-behavior-y: contain;
+  }
+
+  /* Evita auto-zoom do iOS Safari ao focar campos de busca/select */
+  input[type="text"],
+  input[type="search"],
+  input[type="number"],
+  select,
+  textarea {
+    font-size: max(16px, 0.95rem);
+  }
+
+  .sayr-popover,
+  .sayr-drawer {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .sayr-pill-btn,
+  .sayr-chip-btn,
+  .sayr-icon-btn,
+  .sayr-menu-row-btn,
+  .btn-mini,
+  .btn-pill {
+    min-height: 38px;
+  }
+}
+/* === /SAYR_THEME_MOBILE_POLISH_V28 === */

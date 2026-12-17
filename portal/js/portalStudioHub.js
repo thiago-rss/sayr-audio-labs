@@ -172,7 +172,8 @@ function downloadBlob(text, filename, mime) {
 }
 
 export function createPortalStudioHub({ onSaveVault, onToast } = {}) {
-  const syncBridge = createSayrSyncBridge({ appId: 'portal-master' });
+  let latestPortalState = null;
+  let lastRenderHost = null;
   const hubState = {
     bpm: 100,
     clockRunning: false,
@@ -182,8 +183,27 @@ export function createPortalStudioHub({ onSaveVault, onToast } = {}) {
     rightStudio: 'oud',
     splitOpen: false,
     trailTitle: 'Maqam Rast · Trilha Integrada',
-    teacherName: ''
+    teacherName: '',
+    connectedPeers: []
   };
+
+  const syncBridge = createSayrSyncBridge({
+    appId: 'portal-master',
+    getSnapshot: () => latestPortalState ? {
+      entityId: latestPortalState.entityId,
+      rootQ: latestPortalState.rootQ,
+      a4Hz: latestPortalState.a4Hz,
+      temperamentId: latestPortalState.temperamentId,
+      themeId: latestPortalState.themeId,
+      archId: latestPortalState.archId,
+      lang: latestPortalState.lang,
+      bpm: hubState.bpm
+    } : null,
+    onPeersChange: (peers) => {
+      hubState.connectedPeers = peers;
+      if (lastRenderHost && latestPortalState) renderInto(lastRenderHost, latestPortalState);
+    }
+  });
 
   function stopClock() {
     if (hubState.timerId !== null) {
@@ -236,15 +256,28 @@ export function createPortalStudioHub({ onSaveVault, onToast } = {}) {
   }
 
   function renderInto(host, st) {
+    lastRenderHost = host;
+    latestPortalState = st;
     const c = HUB_COPY[st.lang] || HUB_COPY.pt;
     const frag = document.createDocumentFragment();
 
-    // 1. Master Clock Card
+    // 1. Master Clock + Sessao Conectada entre Estudios
     const clockCard = mkEl('article', 'wb-card');
     const clockHead = mkEl('div', 'wb-card-head');
-    const pulseBadge = mkEl('span', 'wb-badge', hubState.clockRunning ? `LIVE · ${hubState.bpm} BPM` : `${hubState.bpm} BPM`);
+    const peerList = syncBridge.getConnectedPeers();
+    const peerCount = peerList.length;
+    const pulseBadge = mkEl(
+      'span',
+      'wb-badge',
+      hubState.clockRunning
+        ? `LIVE · ${hubState.bpm} BPM · ${peerCount} ${peerCount === 1 ? 'tab' : 'tabs'}`
+        : `${hubState.bpm} BPM · ${peerCount} ${peerCount === 1 ? 'estúdio conectado' : 'estúdios conectados'}`
+    );
     clockHead.append(mkEl('strong', 'wb-card-title', c.clockTitle), pulseBadge);
-    clockCard.append(clockHead, mkEl('p', 'portal-muted wb-card-desc', c.clockSub));
+    const peerNames = peerList.length
+      ? `Conectados: ${[...new Set(peerList.map((p) => p.appId))].join(' · ')}`
+      : c.clockSub;
+    clockCard.append(clockHead, mkEl('p', 'portal-muted wb-card-desc', peerNames));
 
     const clockBar = mkEl('div', 'wb-actions-row');
     const bpmInput = document.createElement('input');
@@ -274,7 +307,29 @@ export function createPortalStudioHub({ onSaveVault, onToast } = {}) {
         toggleClockBtn.textContent = c.stopClock;
       }
     });
-    clockBar.append(bpmInput, toggleClockBtn);
+
+    const syncAllBtn = mkEl('button', 'wb-btn', st.lang === 'en' ? 'Sync All Studios' : 'Sincronizar Todos');
+    syncAllBtn.type = 'button';
+    syncAllBtn.addEventListener('click', () => {
+      syncBridge.announcePresence();
+      syncBridge.publishContext({
+        entityId: st.entityId,
+        rootQ: st.rootQ,
+        a4Hz: st.a4Hz,
+        temperamentId: st.temperamentId,
+        themeId: st.themeId,
+        archId: st.archId,
+        lang: st.lang,
+        bpm: hubState.bpm
+      });
+      onToast?.(
+        st.lang === 'en'
+          ? `Session synced across open studios (${st.entityId}, A4=${st.a4Hz}Hz, ${hubState.bpm} BPM).`
+          : `Sessao sincronizada entre estudios (${st.entityId}, A4=${st.a4Hz}Hz, ${hubState.bpm} BPM).`
+      );
+    });
+
+    clockBar.append(bpmInput, toggleClockBtn, syncAllBtn);
     clockCard.append(clockBar);
     frag.append(clockCard);
 

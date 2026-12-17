@@ -1,9 +1,9 @@
 // @ts-check
 /**
- * sayrSyncBridge.js — Ponte BroadcastChannel Live Anti-Eco + Master Clock Multi-Estudio (sayr-core v2.7.0)
- * Sincroniza contexto (tema, arquitetura, idioma, A4, tonica, modo/entidade, temperamento),
- * notas tocadas ao vivo e transporte Master Clock (BPM, start/stop, compasso/pulso) entre
- * o Portal e os 5 estudios, mantendo compatibilidade retroativa com o canal legado.
+ * sayrSyncBridge.js — Ponte BroadcastChannel Live Anti-Eco + Sessao Conectada Multi-Estudio (sayr-core v2.8.0)
+ * Sincroniza contexto (tema, arquitetura, idioma, A4, tonica, modo/entidade, temperamento, BPM),
+ * notas tocadas ao vivo, transporte Master Clock (BPM, start/stop, compasso/pulso) e presenca ativa
+ * (descoberta de pares e handshake de snapshot) entre o Portal e os 5 estudios.
  */
 
 export const SAYR_SYNC_CHANNEL = 'sayr-audio-labs-sync-v1';
@@ -13,6 +13,7 @@ const VALID_ARCHS = new Set(['fluid', 'faceted', 'editorial', 'monolith']);
 const VALID_LANGS = new Set(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
 const VALID_MODES = new Set(['MAQAM', 'JINS', 'SCALE', 'CHORD', 'CADENCE']);
 const VALID_TRANSPORT_ACTIONS = new Set(['start', 'stop', 'bpm', 'beat', 'bar', 'resync']);
+const PEER_TTL_MS = 18000;
 
 export function sanitizeIncomingContext(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
@@ -22,6 +23,7 @@ export function sanitizeIncomingContext(raw) {
   if (typeof raw.archId === 'string' && VALID_ARCHS.has(raw.archId)) patch.archId = raw.archId;
   if (typeof raw.lang === 'string' && VALID_LANGS.has(raw.lang)) patch.lang = raw.lang;
   if (Number.isFinite(Number(raw.a4Hz))) patch.a4Hz = Math.max(415, Math.min(446, Math.round(Number(raw.a4Hz) * 10) / 10));
+  if (Number.isFinite(Number(raw.bpm))) patch.bpm = Math.max(30, Math.min(260, Math.round(Number(raw.bpm))));
   if (Number.isFinite(Number(raw.rootQ))) {
     const rq = ((Math.trunc(Number(raw.rootQ)) % 24) + 24) % 24;
     patch.rootQ = rq;
@@ -73,7 +75,15 @@ export function sanitizeIncomingTransport(raw) {
   };
 }
 
-export function createSayrSyncBridge({ appId = 'studio', onContextPatch, onLiveNote, onTransportEvent, enableLegacyChannel = true } = {}) {
+export function createSayrSyncBridge({
+  appId = 'studio',
+  onContextPatch,
+  onLiveNote,
+  onTransportEvent,
+  onPeersChange,
+  getSnapshot,
+  enableLegacyChannel = true
+} = {}) {
   const safeAppId = String(appId || 'studio').replace(/[^a-z0-9_-]/gi, '').slice(0, 20) || 'studio';
   const senderId = safeAppId + '_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 99999).toString(36);
   let enabled = true;
@@ -81,6 +91,50 @@ export function createSayrSyncBridge({ appId = 'studio', onContextPatch, onLiveN
   let channel = null;
   /** @type {BroadcastChannel | null} */
   let legacyChannel = null;
+  /** @type {Map<string, { senderId: string, appId: string, lastSeen: number }>} */
+  const peers = new Map();
+
+  const prunePeers = () => {
+    const now = Date.now();
+    let changed = false;
+    for (const [id, info] of peers.entries()) {
+      if (now - info.lastSeen > PEER_TTL_MS) {
+        peers.delete(id);
+        changed = true;
+      }
+    }
+    return changed;
+  };
+
+  const listPeers = () => {
+    prunePeers();
+    return Array.from(peers.values()).map((p) => ({ ...p }));
+  };
+
+  const notifyPeers = () => {
+    if (typeof onPeersChange === 'function') {
+      try { onPeersChange(listPeers()); } catch {}
+    }
+  };
+
+  const touchPeer = (id, srcApp) => {
+    if (!id || id === senderId) return;
+    const cleanSrc = String(srcApp || 'studio').replace(/[^a-z0-9_-]/gi, '').slice(0, 20) || 'studio';
+    const existed = peers.has(id);
+    peers.set(id, { senderId: id, appId: cleanSrc, lastSeen: Date.now() });
+    if (!existed || prunePeers()) notifyPeers();
+  };
+
+  const postPresence = (type, includeSnapshot = false) => {
+    if (!enabled || !channel) return false;
+    const payload = includeSnapshot && typeof getSnapshot === 'function'
+      ? sanitizeIncomingContext(getSnapshot())
+      : null;
+    try {
+      channel.postMessage({ type, senderId, src: safeAppId, ts: Date.now(), payload });
+      return true;
+    } catch { return false; }
+  };
 
   const handleIncomingSyncMessage = (msg) => {
     if (!enabled || !msg || typeof msg !== 'object') return false;
@@ -89,6 +143,38 @@ export function createSayrSyncBridge({ appId = 'studio', onContextPatch, onLiveN
       src: typeof msg.src === 'string' ? msg.src.slice(0, 24) : 'unknown',
       ts: Number.isFinite(Number(msg.ts)) ? Number(msg.ts) : Date.now()
     };
+
+    if (msg.type === 'SAYR_PRESENCE_LEAVE') {
+      if (msg.senderId && peers.delete(msg.senderId)) notifyPeers();
+      return true;
+    }
+
+    if (msg.senderId) touchPeer(msg.senderId, meta.src);
+
+    if (msg.type === 'SAYR_PRESENCE_PING') {
+      postPresence('SAYR_PRESENCE_PONG', true);
+      return true;
+    }
+
+    if (msg.type === 'SAYR_PRESENCE_PONG') {
+      if (msg.payload && typeof onContextPatch === 'function') {
+        const patch = sanitizeIncomingContext(msg.payload);
+        if (patch) onContextPatch(patch, meta);
+      }
+      notifyPeers();
+      return true;
+    }
+
+    if (msg.type === 'SAYR_SNAPSHOT_REQ') {
+      const snap = typeof getSnapshot === 'function' ? sanitizeIncomingContext(getSnapshot()) : null;
+      if (snap && channel) {
+        try {
+          channel.postMessage({ type: 'SAYR_CONTEXT_SYNC', senderId, src: safeAppId, ts: Date.now(), payload: snap });
+        } catch {}
+      }
+      return true;
+    }
+
     if (msg.type === 'SAYR_CONTEXT_SYNC') {
       const patch = sanitizeIncomingContext(msg.payload);
       if (patch && typeof onContextPatch === 'function') { onContextPatch(patch, meta); return true; }
@@ -110,16 +196,22 @@ export function createSayrSyncBridge({ appId = 'studio', onContextPatch, onLiveN
     return false;
   };
 
+  const handleUnload = () => { postPresence('SAYR_PRESENCE_LEAVE', false); };
+
   if (typeof BroadcastChannel === 'function') {
     try {
       channel = new BroadcastChannel(SAYR_SYNC_CHANNEL);
       channel.addEventListener('message', (ev) => handleIncomingSyncMessage(ev?.data));
+      postPresence('SAYR_PRESENCE_PING', false);
     } catch { channel = null; }
     if (enableLegacyChannel) {
       try {
         legacyChannel = new BroadcastChannel(SAYR_LEGACY_SYNC_CHANNEL);
         legacyChannel.addEventListener('message', (ev) => handleIncomingSyncMessage(ev?.data));
       } catch { legacyChannel = null; }
+    }
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('pagehide', handleUnload);
     }
   }
 
@@ -128,6 +220,9 @@ export function createSayrSyncBridge({ appId = 'studio', onContextPatch, onLiveN
     appId: safeAppId,
     setEnabled(v) { enabled = Boolean(v); },
     isEnabled() { return enabled; },
+    getConnectedPeers: listPeers,
+    announcePresence() { return postPresence('SAYR_PRESENCE_PING', false); },
+    requestSessionSync() { return postPresence('SAYR_SNAPSHOT_REQ', false); },
     handleIncomingSyncMessage,
     publishContext(state) {
       if (!enabled || !channel || !state) return false;
@@ -157,10 +252,15 @@ export function createSayrSyncBridge({ appId = 'studio', onContextPatch, onLiveN
       } catch { return false; }
     },
     close() {
+      postPresence('SAYR_PRESENCE_LEAVE', false);
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('pagehide', handleUnload);
+      }
       try { channel?.close(); } catch {}
       try { legacyChannel?.close(); } catch {}
       channel = null;
       legacyChannel = null;
+      peers.clear();
     }
   };
 }
