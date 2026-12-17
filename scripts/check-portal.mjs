@@ -299,3 +299,25 @@ assert.equal(forcedDesk.profile, 'desktop-studio');
 const studioHtml = fs.readFileSync(path.join(HUB, 'studio.html'), 'utf8');
 assert.ok(studioHtml.includes('Content-Security-Policy') && studioHtml.includes('desktopStudio.js'));
 console.log('  ✓ sayr-core v2.17: runtimeProfile.js (Desktop Studio vs Mobile Companion) + studio.html OK');
+
+const deskStore = await import(new URL('../core/hub/desktopWorkspaceStore.js', import.meta.url).href);
+assert.equal(deskStore.DESKTOP_PRESETS.length, 4, 'Desktop Studio deve expor 4 presets de bancada');
+const serialized = deskStore.serializeWorkbenchSayrpack({ layout: 'dual', panes: ['fretlab', 'melograph', 'iqa'], colRatio: 0.62, rowRatio: 0.48, entityId: 'hijaz', rootQ: 4, bpm: 124 });
+const reparsed = deskStore.parseWorkbenchSayrpack(serialized);
+assert.equal(reparsed.ok, true);
+assert.equal(reparsed.state.layout, 'dual');
+assert.equal(reparsed.state.colRatio, 0.62);
+assert.equal(reparsed.state.entityId, 'hijaz');
+assert.equal(reparsed.state.bpm, 124);
+assert.equal(deskStore.clampRatio(99, 0.28, 0.78, 0.56), 0.78);
+
+const midiRouterMod = await import(new URL('../core/audio/desktopMidiRouter.js', import.meta.url).href);
+const bendUp = midiRouterMod.parseMidiMessage([0xe0, 0x00, 0x60], { pitchBendRangeSemis: 2 });
+assert.equal(bendUp?.type, 'bend');
+assert.ok(bendUp && bendUp.cents > 90 && bendUp.cents <= 100);
+const noteOn = midiRouterMod.parseMidiMessage([0x90, 69, 100], { a4Hz: 440, channelBendCents: { 0: 50 } });
+assert.equal(noteOn?.type, 'on');
+assert.equal(noteOn?.noteName, 'A4');
+assert.equal(noteOn?.centsFrom12Tet, 50);
+assert.ok(noteOn && noteOn.freqHz > 452 && noteOn.freqHz < 454);
+console.log('  ✓ sayr-core v2.18: Desktop Studio v2.0 (4 presets, splitters, .sayrpack & Web MIDI/MPE 14-bit) OK');

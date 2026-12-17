@@ -1,14 +1,26 @@
 // @ts-check
 /**
- * desktopStudio.js — Controlador da Bancada Desktop Multi-Estudio (sayr-core v2.17.0)
- * Permite operar 1, 2 ou 3 estudios acoplados na mesma janela Web Desktop (ou Tauri v2)
- * com contexto sincronizado ao vivo via BroadcastChannel, mantendo 100% de acesso Web.
+ * desktopStudio.js — Controlador da Bancada Desktop Multi-Estudio v2.0 (sayr-core v2.18.0)
+ * Recursos Desktop aprofundados mantendo 100% de acesso Web aberto:
+ * - Splitters arrastaveis com persistencia local e presets de bancada
+ * - Roteador Web MIDI / MPE 14-bit ao vivo para todos os estudios acoplados
+ * - File System Access API nativo para abrir/salvar .sayrpack direto no disco (c/ fallback)
+ * - Transporte Master sincronizado (Play/Stop + Tap Tempo) via BroadcastChannel
  */
 import { THEMES, applyStudioThemeToDom, loadSavedThemePalette, saveThemePalette } from '../../core/themes/themes.js';
 import { createSayrSyncBridge } from '../../core/hub/sayrSyncBridge.js';
 import { SAYR_STUDIO_URLS, buildStudioDeepLinkHash } from '../../core/hub/sayrUrlCodec.js';
 import { applyRuntimeProfileToDom } from '../../core/ui/runtimeProfile.js';
 import { initSayrTermPopover } from '../../core/ui/termPopover.js';
+import {
+  DESKTOP_PRESETS,
+  clampRatio,
+  loadWorkbenchState,
+  saveWorkbenchState,
+  serializeWorkbenchSayrpack,
+  parseWorkbenchSayrpack
+} from '../../core/hub/desktopWorkspaceStore.js';
+import { createDesktopMidiRouter } from '../../core/audio/desktopMidiRouter.js';
 
 const STUDIO_LIST = Object.freeze([
   { id: 'oud', label: 'App Oud Visualizer', localPath: '../App-Oud-Visualizer/' },
@@ -30,31 +42,17 @@ const MAQAM_OPTIONS = Object.freeze([
 ]);
 
 const ROOT_OPTIONS = Object.freeze([
-  { q: 0, label: 'C' },
-  { q: 2, label: 'C#' },
-  { q: 4, label: 'D' },
-  { q: 6, label: 'Eb' },
-  { q: 8, label: 'E' },
-  { q: 10, label: 'F' },
-  { q: 12, label: 'F#' },
-  { q: 14, label: 'G' },
-  { q: 16, label: 'Ab' },
-  { q: 18, label: 'A' },
-  { q: 20, label: 'Bb' },
-  { q: 22, label: 'B' }
+  { q: 0, label: 'C' }, { q: 2, label: 'C#' }, { q: 4, label: 'D' }, { q: 6, label: 'Eb' },
+  { q: 8, label: 'E' }, { q: 10, label: 'F' }, { q: 12, label: 'F#' }, { q: 14, label: 'G' },
+  { q: 16, label: 'Ab' }, { q: 18, label: 'A' }, { q: 20, label: 'Bb' }, { q: 22, label: 'B' }
 ]);
 
-const state = {
-  layout: 'trio',
-  themeId: loadSavedThemePalette() || 'baghdad_night',
-  archId: 'fluid',
-  lang: 'pt',
-  entityId: 'rast',
-  rootQ: 0,
-  bpm: 108,
-  a4Hz: 440,
-  panes: ['oud', 'melograph', 'iqa']
-};
+let state = loadWorkbenchState({
+  themeId: loadSavedThemePalette() || 'baghdad_night'
+});
+let transportRunning = false;
+/** @type {number[]} */
+let tapTimestamps = [];
 
 function resolveStudioBaseUrl(studioId) {
   const host = window.location.hostname;
@@ -92,13 +90,35 @@ const syncBridge = createSayrSyncBridge({
   }),
   onPeersChange: (peers) => {
     const el = document.getElementById('desk-sync-status');
-    if (el) {
-      el.textContent = `Sync: ${Array.isArray(peers) ? peers.length : 0} estúdio(s)`;
+    if (el) el.textContent = `Sync: ${Array.isArray(peers) ? peers.length : 0} estúdio(s)`;
+  }
+});
+
+const midiRouter = createDesktopMidiRouter({
+  getA4Hz: () => state.a4Hz,
+  onDevicesChange: (inputs) => {
+    const btn = document.getElementById('desk-btn-midi');
+    const live = document.getElementById('desk-midi-live');
+    if (btn) {
+      btn.classList.toggle('is-active', inputs.length > 0);
+      btn.textContent = inputs.length > 0 ? `MIDI (${inputs.length})` : 'Conectar MIDI';
+    }
+    if (live) {
+      live.textContent = inputs.length > 0 ? `MIDI: ${inputs[0].name}` : 'MIDI: aguardando';
+    }
+  },
+  onNoteEvent: (kind, note) => {
+    syncBridge.publishNoteEvent(kind, note);
+    const live = document.getElementById('desk-midi-live');
+    if (live && kind === 'on') {
+      const bendStr = note.centsFrom12Tet ? ` (${note.centsFrom12Tet > 0 ? '+' : ''}${note.centsFrom12Tet}¢)` : '';
+      live.textContent = `MIDI: ${note.noteName}${bendStr} · ${note.freqHz} Hz`;
     }
   }
 });
 
 function broadcastMasterState() {
+  saveWorkbenchState(state);
   const payload = {
     themeId: state.themeId,
     archId: state.archId,
@@ -110,7 +130,7 @@ function broadcastMasterState() {
   };
   syncBridge.publishContext(payload);
   syncBridge.publishPracticeSession({
-    lessonId: 'desktop_workbench',
+    lessonId: `desktop_${state.presetId}`,
     lessonTitle: `Maqam ${state.entityId}`,
     ...payload
   });
@@ -123,31 +143,185 @@ function applyTheme() {
   saveThemePalette(state.themeId);
 }
 
+function applySplitRatios() {
+  const ws = document.getElementById('desk-workspace');
+  if (!ws) return;
+  ws.style.setProperty('--desk-col-left', `${(state.colRatio * 100).toFixed(2)}%`);
+  ws.style.setProperty('--desk-row-top', `${(state.rowRatio * 100).toFixed(2)}%`);
+}
+
+function syncFormValues() {
+  const setVal = (id, v) => {
+    const el = /** @type {HTMLInputElement | HTMLSelectElement | null} */ (document.getElementById(id));
+    if (el) el.value = String(v);
+  };
+  setVal('desk-sel-preset', state.presetId);
+  setVal('desk-sel-maqam', state.entityId);
+  setVal('desk-sel-root', state.rootQ);
+  setVal('desk-inp-bpm', state.bpm);
+  setVal('desk-sel-theme', state.themeId);
+  setVal('desk-sel-lang', state.lang);
+  document.querySelectorAll('[data-desk-layout]').forEach((b) => {
+    b.classList.toggle('is-active', b.getAttribute('data-desk-layout') === state.layout);
+  });
+}
+
 function renderPanes(forceReload = false) {
-  const grid = document.getElementById('desk-grid');
-  if (grid) grid.dataset.layout = state.layout;
+  const ws = document.getElementById('desk-workspace');
+  if (ws) ws.dataset.layout = state.layout;
+  applySplitRatios();
 
   const visibleCount = state.layout === 'focus' ? 1 : (state.layout === 'dual' ? 2 : 3);
-
   for (let i = 0; i < 3; i += 1) {
-    const paneEl = document.getElementById(`desk-pane-${i}`);
     const frameEl = /** @type {HTMLIFrameElement | null} */ (document.getElementById(`desk-frame-${i}`));
     const popoutEl = /** @type {HTMLAnchorElement | null} */ (document.getElementById(`desk-popout-${i}`));
     const selEl = /** @type {HTMLSelectElement | null} */ (document.getElementById(`desk-sel-pane-${i}`));
-    if (!paneEl || !frameEl) continue;
+    if (!frameEl) continue;
 
-    const show = i < visibleCount;
-    paneEl.hidden = !show;
     const studioId = state.panes[i];
     if (selEl) selEl.value = studioId;
     const targetUrl = buildPaneUrl(studioId);
     if (popoutEl) popoutEl.href = targetUrl;
 
-    if (show && (forceReload || frameEl.dataset.loadedStudio !== studioId)) {
+    if (i < visibleCount && (forceReload || frameEl.dataset.loadedStudio !== studioId)) {
       frameEl.dataset.loadedStudio = studioId;
       frameEl.src = targetUrl;
     }
   }
+}
+
+function setupResizers() {
+  const ws = document.getElementById('desk-workspace');
+  const colResizer = document.getElementById('desk-resizer-col');
+  const rowResizer = document.getElementById('desk-resizer-row');
+  const rightCol = document.querySelector('.desk-col-right');
+
+  if (colResizer && ws) {
+    colResizer.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      colResizer.setPointerCapture(ev.pointerId);
+      document.body.classList.add('is-resizing');
+      const onMove = (m) => {
+        const rect = ws.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        state.colRatio = clampRatio((m.clientX - rect.left) / rect.width, 0.28, 0.78, 0.56);
+        applySplitRatios();
+      };
+      const onUp = () => {
+        document.body.classList.remove('is-resizing');
+        colResizer.removeEventListener('pointermove', onMove);
+        colResizer.removeEventListener('pointerup', onUp);
+        saveWorkbenchState(state);
+      };
+      colResizer.addEventListener('pointermove', onMove);
+      colResizer.addEventListener('pointerup', onUp);
+    });
+  }
+
+  if (rowResizer && rightCol) {
+    rowResizer.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      rowResizer.setPointerCapture(ev.pointerId);
+      document.body.classList.add('is-resizing-row');
+      const onMove = (m) => {
+        const rect = rightCol.getBoundingClientRect();
+        if (rect.height <= 0) return;
+        state.rowRatio = clampRatio((m.clientY - rect.top) / rect.height, 0.24, 0.76, 0.54);
+        applySplitRatios();
+      };
+      const onUp = () => {
+        document.body.classList.remove('is-resizing-row');
+        rowResizer.removeEventListener('pointermove', onMove);
+        rowResizer.removeEventListener('pointerup', onUp);
+        saveWorkbenchState(state);
+      };
+      rowResizer.addEventListener('pointermove', onMove);
+      rowResizer.addEventListener('pointerup', onUp);
+    });
+  }
+}
+
+function toggleMasterTransport() {
+  transportRunning = !transportRunning;
+  const btn = document.getElementById('desk-btn-transport');
+  if (btn) {
+    btn.classList.toggle('is-active', transportRunning);
+    btn.textContent = transportRunning ? 'Stop Sync' : 'Play Sync';
+  }
+  syncBridge.publishTransportEvent({
+    action: transportRunning ? 'start' : 'stop',
+    bpm: state.bpm
+  });
+}
+
+function handleTapTempo() {
+  const now = Date.now();
+  if (tapTimestamps.length && now - tapTimestamps[tapTimestamps.length - 1] > 2200) {
+    tapTimestamps = [];
+  }
+  tapTimestamps.push(now);
+  if (tapTimestamps.length > 6) tapTimestamps.shift();
+  if (tapTimestamps.length >= 2) {
+    let sum = 0;
+    for (let i = 1; i < tapTimestamps.length; i += 1) sum += tapTimestamps[i] - tapTimestamps[i - 1];
+    const avgMs = sum / (tapTimestamps.length - 1);
+    if (avgMs > 250 && avgMs < 1600) {
+      state.bpm = Math.max(40, Math.min(220, Math.round(60000 / avgMs)));
+      syncFormValues();
+      broadcastMasterState();
+      syncBridge.publishTransportEvent({ action: 'bpm', bpm: state.bpm });
+    }
+  }
+}
+
+async function saveWorkbenchToDisk() {
+  const jsonText = serializeWorkbenchSayrpack(state);
+  const suggestedName = `sayr-desktop-${state.entityId}-${state.bpm}bpm.sayrpack`;
+  if (typeof /** @type {any} */ (window).showSaveFilePicker === 'function') {
+    try {
+      const handle = await /** @type {any} */ (window).showSaveFilePicker({
+        suggestedName,
+        types: [{ description: 'Sayr Session Pack', accept: { 'application/json': ['.sayrpack', '.json'] } }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(jsonText);
+      await writable.close();
+      return;
+    } catch { return; }
+  }
+  const blob = new Blob([jsonText], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = suggestedName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function applyImportedPackText(rawText) {
+  const parsed = parseWorkbenchSayrpack(rawText, state);
+  if (!parsed.ok || !parsed.state) return;
+  state = parsed.state;
+  applyTheme();
+  syncFormValues();
+  renderPanes(true);
+  broadcastMasterState();
+}
+
+async function openWorkbenchFromDisk() {
+  if (typeof /** @type {any} */ (window).showOpenFilePicker === 'function') {
+    try {
+      const [handle] = await /** @type {any} */ (window).showOpenFilePicker({
+        multiple: false,
+        types: [{ description: 'Sayr Session Pack', accept: { 'application/json': ['.sayrpack', '.json'] } }]
+      });
+      const file = await handle.getFile();
+      applyImportedPackText(await file.text());
+      return;
+    } catch { return; }
+  }
+  const inp = /** @type {HTMLInputElement | null} */ (document.getElementById('desk-file-fallback'));
+  inp?.click();
 }
 
 function renderCapabilities() {
@@ -174,12 +348,34 @@ function renderCapabilities() {
   });
 }
 
-function populateSelects() {
+function populateControls() {
+  const selPreset = /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-preset'));
   const selMaqam = /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-maqam'));
   const selRoot = /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-root'));
   const selTheme = /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-theme'));
   const selLang = /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-lang'));
   const inpBpm = /** @type {HTMLInputElement | null} */ (document.getElementById('desk-inp-bpm'));
+
+  if (selPreset) {
+    DESKTOP_PRESETS.forEach((p) => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.label;
+      selPreset.appendChild(opt);
+    });
+    selPreset.addEventListener('change', () => {
+      const found = DESKTOP_PRESETS.find((p) => p.id === selPreset.value);
+      if (!found) return;
+      state.presetId = found.id;
+      state.layout = found.layout;
+      state.panes = found.panes.slice();
+      state.colRatio = found.colRatio;
+      state.rowRatio = found.rowRatio;
+      syncFormValues();
+      renderPanes(false);
+      saveWorkbenchState(state);
+    });
+  }
 
   if (selMaqam) {
     MAQAM_OPTIONS.forEach((m) => {
@@ -188,11 +384,7 @@ function populateSelects() {
       opt.textContent = m.label;
       selMaqam.appendChild(opt);
     });
-    selMaqam.value = state.entityId;
-    selMaqam.addEventListener('change', () => {
-      state.entityId = selMaqam.value;
-      broadcastMasterState();
-    });
+    selMaqam.addEventListener('change', () => { state.entityId = selMaqam.value; broadcastMasterState(); });
   }
 
   if (selRoot) {
@@ -202,11 +394,7 @@ function populateSelects() {
       opt.textContent = r.label;
       selRoot.appendChild(opt);
     });
-    selRoot.value = String(state.rootQ);
-    selRoot.addEventListener('change', () => {
-      state.rootQ = Number(selRoot.value) || 0;
-      broadcastMasterState();
-    });
+    selRoot.addEventListener('change', () => { state.rootQ = Number(selRoot.value) || 0; broadcastMasterState(); });
   }
 
   if (selTheme) {
@@ -216,29 +404,19 @@ function populateSelects() {
       opt.textContent = th.name;
       selTheme.appendChild(opt);
     });
-    selTheme.value = state.themeId;
-    selTheme.addEventListener('change', () => {
-      state.themeId = selTheme.value;
-      applyTheme();
-      broadcastMasterState();
-    });
+    selTheme.addEventListener('change', () => { state.themeId = selTheme.value; applyTheme(); broadcastMasterState(); });
   }
 
   if (selLang) {
-    selLang.value = state.lang;
-    selLang.addEventListener('change', () => {
-      state.lang = selLang.value;
-      applyTheme();
-      broadcastMasterState();
-    });
+    selLang.addEventListener('change', () => { state.lang = selLang.value; applyTheme(); broadcastMasterState(); });
   }
 
   if (inpBpm) {
-    inpBpm.value = String(state.bpm);
     inpBpm.addEventListener('change', () => {
       state.bpm = Math.max(40, Math.min(220, Math.round(Number(inpBpm.value) || 108)));
       inpBpm.value = String(state.bpm);
       broadcastMasterState();
+      syncBridge.publishTransportEvent({ action: 'bpm', bpm: state.bpm });
     });
   }
 
@@ -251,27 +429,58 @@ function populateSelects() {
       opt.textContent = s.label;
       sel.appendChild(opt);
     });
-    sel.value = state.panes[i];
     sel.addEventListener('change', () => {
       state.panes[i] = sel.value;
+      saveWorkbenchState(state);
       renderPanes(false);
     });
   }
 
   document.querySelectorAll('[data-desk-layout]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const next = btn.getAttribute('data-desk-layout') || 'trio';
-      state.layout = next;
-      document.querySelectorAll('[data-desk-layout]').forEach((b) => {
-        b.classList.toggle('is-active', b.getAttribute('data-desk-layout') === next);
-      });
+      state.layout = btn.getAttribute('data-desk-layout') || 'trio';
+      syncFormValues();
       renderPanes(false);
+      saveWorkbenchState(state);
     });
+  });
+
+  document.getElementById('desk-btn-transport')?.addEventListener('click', toggleMasterTransport);
+  document.getElementById('desk-btn-tap')?.addEventListener('click', handleTapTempo);
+  document.getElementById('desk-btn-midi')?.addEventListener('click', async () => {
+    const res = await midiRouter.connect();
+    const live = document.getElementById('desk-midi-live');
+    if (!res.ok && live) live.textContent = 'MIDI: indisponível neste navegador';
+  });
+  document.getElementById('desk-btn-save-pack')?.addEventListener('click', saveWorkbenchToDisk);
+  document.getElementById('desk-btn-open-pack')?.addEventListener('click', openWorkbenchFromDisk);
+  document.getElementById('desk-file-fallback')?.addEventListener('change', async (ev) => {
+    const input = /** @type {HTMLInputElement} */ (ev.target);
+    const file = input.files?.[0];
+    if (file) applyImportedPackText(await file.text());
+    input.value = '';
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    const tag = (document.activeElement?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+    if (ev.key === '1') { state.layout = 'focus'; syncFormValues(); renderPanes(false); saveWorkbenchState(state); }
+    else if (ev.key === '2') { state.layout = 'dual'; syncFormValues(); renderPanes(false); saveWorkbenchState(state); }
+    else if (ev.key === '3') { state.layout = 'trio'; syncFormValues(); renderPanes(false); saveWorkbenchState(state); }
+    else if (ev.code === 'Space') { ev.preventDefault(); toggleMasterTransport(); }
+    else if (ev.altKey && ev.key.toLowerCase() === 'r') {
+      state.colRatio = 0.56;
+      state.rowRatio = 0.54;
+      applySplitRatios();
+      saveWorkbenchState(state);
+    }
   });
 }
 
 applyTheme();
-populateSelects();
+populateControls();
+syncFormValues();
 renderCapabilities();
+setupResizers();
 renderPanes(true);
 initSayrTermPopover({ getLang: () => state.lang });

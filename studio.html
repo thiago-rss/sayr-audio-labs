@@ -15,14 +15,18 @@
       <div class="desk-brand-group">
         <a href="./index.html" class="desk-back-link">← Portal</a>
         <h1 class="desk-title">Sayr Desktop Studio</h1>
+        <select id="desk-sel-preset" class="desk-select" aria-label="Preset de bancada"></select>
       </div>
 
       <div class="desk-controls">
         <div class="desk-layout-group" role="group" aria-label="Layout da bancada">
-          <button type="button" class="desk-layout-btn" data-desk-layout="focus">Foco</button>
-          <button type="button" class="desk-layout-btn" data-desk-layout="dual">Dual</button>
-          <button type="button" class="desk-layout-btn is-active" data-desk-layout="trio">Trio</button>
+          <button type="button" class="desk-layout-btn" data-desk-layout="focus" title="Layout Foco (atalho 1)">Foco</button>
+          <button type="button" class="desk-layout-btn" data-desk-layout="dual" title="Layout Dual (atalho 2)">Dual</button>
+          <button type="button" class="desk-layout-btn is-active" data-desk-layout="trio" title="Layout Trio (atalho 3)">Trio</button>
         </div>
+
+        <button type="button" id="desk-btn-transport" class="desk-btn" title="Iniciar ou pausar transporte sincronizado (Espaço)">Play Sync</button>
+        <button type="button" id="desk-btn-tap" class="desk-btn" title="Marcar andamento no pulso">Tap</button>
 
         <label class="desk-field">
           <span class="sayr-term" data-sayr-term="maqam">Maqam</span>
@@ -56,11 +60,21 @@
           </select>
         </label>
       </div>
+
+      <div class="desk-tools-group">
+        <button type="button" id="desk-btn-midi" class="desk-btn" title="Conectar controlador Web MIDI / MPE">Conectar MIDI</button>
+        <button type="button" id="desk-btn-open-pack" class="desk-btn" title="Abrir sessão .sayrpack do disco">Abrir</button>
+        <button type="button" id="desk-btn-save-pack" class="desk-btn" title="Salvar sessão .sayrpack no disco">Salvar</button>
+        <input type="file" id="desk-file-fallback" accept=".sayrpack,.json" hidden />
+      </div>
     </header>
 
     <div class="desk-caps-bar">
       <div id="desk-caps-list" class="desk-caps-list"></div>
-      <span id="desk-sync-status">Sync: 0 estúdio(s)</span>
+      <div class="desk-tools-group">
+        <span id="desk-midi-live" class="desk-midi-live">MIDI: aguardando</span>
+        <span id="desk-sync-status">Sync: 0 estúdio(s)</span>
+      </div>
     </div>
 
     <div id="desk-mobile-notice" class="desk-mobile-notice" hidden>
@@ -68,36 +82,44 @@
       <a href="./index.html" class="desk-back-link">Abrir Portal Mobile</a>
     </div>
 
-    <main id="desk-grid" class="desk-grid" data-layout="trio">
-      <section id="desk-pane-0" class="desk-pane desk-pane-primary">
-        <div class="desk-pane-head">
-          <select id="desk-sel-pane-0" class="desk-select" aria-label="Estúdio do painel principal"></select>
-          <div class="desk-pane-actions">
-            <a id="desk-popout-0" class="desk-pane-popout" target="_blank" rel="noopener noreferrer">Abrir janela</a>
+    <main id="desk-workspace" class="desk-workspace" data-layout="trio">
+      <div class="desk-col-left">
+        <section id="desk-pane-0" class="desk-pane">
+          <div class="desk-pane-head">
+            <select id="desk-sel-pane-0" class="desk-select" aria-label="Estúdio do painel principal"></select>
+            <div class="desk-pane-actions">
+              <a id="desk-popout-0" class="desk-pane-popout" target="_blank" rel="noopener noreferrer">Abrir janela</a>
+            </div>
           </div>
-        </div>
-        <iframe id="desk-frame-0" class="desk-frame" title="Painel Principal" allow="microphone; midi"></iframe>
-      </section>
+          <iframe id="desk-frame-0" class="desk-frame" title="Painel Principal" allow="microphone; midi"></iframe>
+        </section>
+      </div>
 
-      <section id="desk-pane-1" class="desk-pane">
-        <div class="desk-pane-head">
-          <select id="desk-sel-pane-1" class="desk-select" aria-label="Estúdio do painel superior direito"></select>
-          <div class="desk-pane-actions">
-            <a id="desk-popout-1" class="desk-pane-popout" target="_blank" rel="noopener noreferrer">Abrir janela</a>
-          </div>
-        </div>
-        <iframe id="desk-frame-1" class="desk-frame" title="Painel Secundário" allow="microphone; midi"></iframe>
-      </section>
+      <div id="desk-resizer-col" class="desk-resizer desk-resizer-col" role="separator" aria-orientation="vertical" aria-label="Redimensionar colunas"></div>
 
-      <section id="desk-pane-2" class="desk-pane">
-        <div class="desk-pane-head">
-          <select id="desk-sel-pane-2" class="desk-select" aria-label="Estúdio do painel inferior direito"></select>
-          <div class="desk-pane-actions">
-            <a id="desk-popout-2" class="desk-pane-popout" target="_blank" rel="noopener noreferrer">Abrir janela</a>
+      <div class="desk-col-right">
+        <section id="desk-pane-1" class="desk-pane">
+          <div class="desk-pane-head">
+            <select id="desk-sel-pane-1" class="desk-select" aria-label="Estúdio do painel superior direito"></select>
+            <div class="desk-pane-actions">
+              <a id="desk-popout-1" class="desk-pane-popout" target="_blank" rel="noopener noreferrer">Abrir janela</a>
+            </div>
           </div>
-        </div>
-        <iframe id="desk-frame-2" class="desk-frame" title="Painel Auxiliar" allow="microphone; midi"></iframe>
-      </section>
+          <iframe id="desk-frame-1" class="desk-frame" title="Painel Secundário" allow="microphone; midi"></iframe>
+        </section>
+
+        <div id="desk-resizer-row" class="desk-resizer desk-resizer-row" role="separator" aria-orientation="horizontal" aria-label="Redimensionar linhas"></div>
+
+        <section id="desk-pane-2" class="desk-pane">
+          <div class="desk-pane-head">
+            <select id="desk-sel-pane-2" class="desk-select" aria-label="Estúdio do painel inferior direito"></select>
+            <div class="desk-pane-actions">
+              <a id="desk-popout-2" class="desk-pane-popout" target="_blank" rel="noopener noreferrer">Abrir janela</a>
+            </div>
+          </div>
+          <iframe id="desk-frame-2" class="desk-frame" title="Painel Auxiliar" allow="microphone; midi"></iframe>
+        </section>
+      </div>
     </main>
   </div>
 

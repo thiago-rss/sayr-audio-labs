@@ -43,6 +43,8 @@ const PRECACHE_ASSETS = [
   './studio.html',
   './portal/js/desktopStudio.js',
   './portal/styles/desktopStudio.css',
+  './core/hub/desktopWorkspaceStore.js',
+  './core/audio/desktopMidiRouter.js',
   './portal/js/portalStudioHub.js'
 ];
 
