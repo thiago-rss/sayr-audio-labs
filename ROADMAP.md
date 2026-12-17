@@ -2,7 +2,7 @@
 
 > Guia técnico e musical para as próximas fases do **Sayr Studio** (`desktop-macos/` — SwiftUI + Metal GPU + CoreAudio/C++20 `SayrDSPKernel` + Tauri Desktop Sync).
 >
-> **Estado Atual (Ciclo Completo v15.0.0 — Fases 1 a 5 + Ciclo v15 Concluídos):** Suíte nativa macOS multi-janelas com catálogo enciclopédico expandido (45 Maqamat/Dastgahs/Ragas, 14 Cadências, 32 Iqa'at/Usuls, 22 Dossiês Interativos), `SayrDSPKernel v3` (8 modelos físicos incluindo Bağlama, Santur e Kamancheh, desafinação de cursos duplos 0–6¢, 4 perfis de excitador, humanizador rítmico *center-to-rim*, pitch-bend contínuo lock-free, MPE ±48st, 5 IRs até 8192 taps, compressor óptico/limiter) e visualização 120Hz (Waterfall 2.5D, Mapa Constelação de Modulação *Intiqal* `⌘⇧I`, nós harmônicos nas cordas do Oud e Modo Palco `⌘⇧F`).
+> **Estado Atual (Ciclo Completo v17.0.0 — Fases 1–5 + Ciclos v15, v16 e v17 Concluídos):** Suíte nativa macOS multi-janelas com **Academia de Estudos Aprofundados** importada 100% da versão WEB (**26 Módulos · 78 Lições · 78 Dossiês Teóricos · Study Coach · Revisão Espaçada**), catálogo enciclopédico (45 Maqamat/Dastgahs/Ragas, 14 Cadências, 32 Iqa'at/Usuls), `SayrDSPKernel v3` (8 modelos físicos, MIDI Clock 24 PPQN, MTS `.syx`, 5 IRs até 8192 taps), IA Pedagógica Offline no Melograph (Detector de Maqam + MusicXML 4.0) e visualização 120Hz.
 
 ---
 
@@ -104,31 +104,37 @@
 - **Drone Inteligente com Seguimento de *Intiqal*:** Alternância no Mapa Constelação (`⌘⇧I`) para o Drone 3:2 acompanhar automaticamente a tônica tradicional ao modular.
 - **Temperamentos Históricos no Menu / MicroLab:** Presets musicológicos **Al-Farabi (27:22)**, **Safi al-Din (17 limas)**, **Arel-Ezgi-Uzdilek (53-TET)** e **Entonação Justa 5-Limit**.
 
+## [x] Ciclo v17.0 — Academia de Estudos Aprofundados (Importação Completa WEB) & Refinamento Gráfico — Concluído
+
+- **Importação Completa do Currículo WEB (`App-Oud-Visualizer`):** 26 Módulos estruturados em 5 níveis (*Base*, *Intermediário*, *Avançado*, *Mestre* e *Mundo & Estúdio*), **78 Lições** numeradas (`#01`–`#78`) e **78 Dossiês Teóricos** completos com Tarefa Prática, Dica Auditiva, Estrutura/Sayr, Temperamento, Armadilhas Comuns e Repertório de Referência, todos mapeados 1:1 para os 5 modos nativos (`Maqam`, `Jins`, `Escala`, `Acorde`, `Cadência`).
+- **Study Coach Nativo & Motor de Revisão Espaçada:** 3 estágios de domínio (*Iniciado 2d*, *Em Prática 4d*, *Dominado 10d*), **Call & Response** em 3 velocidades (`0.65×`, `0.85×`, `1.0×`), **Rotina de Aquecimento Diário (10 min)** em 3 fases, **Contraste Auditivo A/B (`b3` vs `3-`)**, **Caderno de Anotações Pessoais** por lição e **Diário de Prática** persistidos offline em `analytics.json`.
+- **Refinamento Gráfico:** Nova interface de 3 abas na Academia (`Dossiê & Teoria`, `Coach & Prática`, `Caderno & Revisão`) com busca em tempo real, anel de progresso circular acelerado via `.drawingGroup()` e **Banner de Continuidade da Academia** integrado diretamente na tela inicial (`SanctuaryHomeView`).
+
 ---
 
-## Próximo Ciclo — Roadmap Estratégico v17.0 a v20.0
+## Próximo Ciclo — Roadmap Estratégico v18.0 a v22.0
 
-### Fase 6 — Plug-in Audio Unit v3 (AUv3), MTS-ESP & Ableton Link (v16.0)
-- **Instrumento AUv3 Nativo (`SayrDSP.appex`):** Empacotar o `SayrDSPKernel v3` (8 modelos físicos + microafinação 24-TET/53-TET/Scala) como plug-in AUv3 Universal (Apple Silicon + Intel) utilizável diretamente dentro do Logic Pro, Ableton Live, Reaper e GarageBand.
-- **Protocolo ODDSound MTS-ESP (Master & Client):** Sincronização microtonal em tempo real entre o Sayr Studio e sintetizadores externos na mesma sessão de DAW.
-- **Ableton Link & Relógio MIDI Bidirecional:** Sincronização de andamento, fase de compasso e troca de seções A→B→C do Iqa' Studio com DAWs e dispositivos na rede local.
+### Fase 18 — Estudos Técnicos Gerativos (Études) & Validação YIN ao Vivo no Coach (v18.0)
+- **Gerador Nativo de Études 24-TET:** Portar o motor de estudos técnicos da versão WEB (arpejos de *Jins*, bordaduras de *Zahfa*, saltos de *Hijaz*, padrões de palheta *Risha* e condução de *Sayr*) com reprodução sincronizada no braço do Oud/FretLab e exportação direta para PDF/MusicXML.
+- **Validação Acústica ao Vivo no Call & Response & Checkpoints YIN:** Conectar o microfone/DI YIN do `SayrAudioEngine` diretamente à aba *Coach & Prática* para pontuar automaticamente cada nota tocada na fase *Sua Vez* (precisão média em cents gravada no `StudyAnalyticsStore`).
+- **Relatório Imprimível & Backup Portátil do Estudante (`.json` / PDF):** Exportar e restaurar todo o progresso da Academia (estágios, anotações, diário, histórico YIN) em um arquivo portátil compatível com a versão WEB, além de boletim PDF de evolução.
 
-### Fase 7 — IA Pedagógica Offline & Transcrição Automática de *Taqsim* (v17.0)
-- **Transcrição Automática Áudio → Notação Microtonal:** Conversão da curva YIN do Melograph em partitura quantizada com acidentes de quarto de tom (`MusicXML 4.0` e MIDI MPE 14-bit) preservando ornamentos (*glissando*, *trilo*, *mordente*).
-- **Detector Automático de Maqam & Modulações (*Intiqal*):** Classificador leve 100% offline que identifica em tempo real qual *Jins* e qual *Maqam* o músico está improvisando e marca o ponto exato de modulação na linha do tempo.
-- **Coach Adaptativo de Entonação:** Sessões diárias personalizadas geradas a partir do histórico do `StudyAnalyticsStore`, focando nos graus microtonais com maior desvio médio em cents.
+### Fase 19 — Ensemble Virtual (*Takht*) & Gravador Multi-Pista Interno (v19.0)
+- **Takht Virtual Interativo:** Acompanhamento leve em tempo real (*Riqq* + *Darbuka* + *Drone* + ostinato modal de *Qanun*/*Oud* grave) que responde dinamicamente à intensidade do microfone/instrumento.
+- **Gravador Multi-Pista (4 Canais WAV):** Captura simultânea e separada de Microfone (voz/Oud acústico), Instrumento Sintetizado, Percussão Iqa' e Drone em arquivos WAV prontos para mixagem na DAW.
+- **Presets de Sala & Microfonação Estéreo (`SayrDSPKernel v4`):** Simulação de posicionamento de microfone (roseta vs. braço vs. ambiente estéreo M/S) com largura estéreo ajustável.
 
-### Fase 8 — Ensemble Virtual & Acompanhamento Adaptativo em Tempo Real (v18.0)
-- **Takht Virtual Interativo:** Acompanhamento multi-instrumental leve (*Riqq* + *Darbuka* + *Drone* / *Qanun* ostinato) que segue dinamicamente a intensidade e o fraseado do músico captado pelo microfone.
-- **Drone Inteligente com Seguimento de *Intiqal*:** Opção para o pedal 3:2 modular suavemente com *crossfade* de fase quando o músico pousa na dominante (*Ghammaz*) ou muda de Maqam no Mapa Constelação.
-- **Gravador Multi-Pista Interno (4 Canais):** Registro simultâneo em WAV separado de Microfone (voz/instrumento acústico), Instrumento Interno, Percussão Iqa' e Drone para mixagem posterior.
+### Fase 20 — Editor Visual de Temperamentos Históricos & Ecossistema `.sayrpack` v2 (v20.0)
+- **Editor Interativo de Curvas de Entonação (Cents / Komas / Razões Justas):** Ajuste visual grau a grau com auditoria de batimentos em Hz em tempo real e comparação A/B entre sistemas históricos (Al-Farabi, Safi al-Din, 53-TET, 31-TET, 72-TET).
+- **Pacotes Curriculares `.sayrpack` v2:** Formato unificado contendo Maqam customizado, afinação `.scl`/`.kbm`, sequência Iqa' A→B→C, IR acústico embutido e lição/dossiê autoral em Markdown para professores e alunos.
+- **Quick Look no Finder:** Pré-visualização instantânea de arquivos `.sayrpack` e `.scl` exibindo o diagrama polar 24-TET e metadados sem abrir o aplicativo.
 
-### Fase 9 — Editor de Temperamentos Históricos & Ecossistema `.sayrpack` (v19.0)
-- **Editor Visual de Curvas de Entonação (Cents / Komas / Razões Justas):** Criação e comparação A/B de sistemas próprios (Al-Farabi, Safi al-Din, Yekta, Arel-Ezgi-Uzdilek, 31-TET, 53-TET, 72-TET) com auditoria de batimentos acústicos.
-- **Pacotes Curriculares `.sayrpack` v2:** Suporte a pacotes completos contendo Maqam customizado, afinação `.scl`/`.kbm`, ciclos Iqa' A→B→C, IR acústico embutido e dossiê de estudo em Markdown.
-- **Visualizador Quick Look no Finder:** Pré-visualização instantânea no macOS de arquivos `.sayrpack` e `.scl` exibindo o diagrama polar microtonal e metadados.
+### Fase 21 — Plug-in Audio Unit v3 (AUv3), MTS-ESP & Ableton Link (v21.0)
+- **Instrumento AUv3 Nativo (`SayrDSP.appex`):** Empacotar o `SayrDSPKernel` (8 modelos físicos + microafinação 24-TET/53-TET/Scala) como plug-in Universal (Apple Silicon + Intel) utilizável diretamente no Logic Pro, Ableton Live, Reaper e GarageBand.
+- **ODDSound MTS-ESP (Master & Client):** Sincronização microtonal em tempo real entre o Sayr Studio e sintetizadores externos na mesma sessão de DAW.
+- **Ableton Link & Relógio MIDI Bidirecional:** Sincronismo de andamento, fase de compasso e troca de seções A→B→C com DAWs e dispositivos na rede local.
 
-### Fase 10 — Distribuição Profissional, Shaders Metal Nativos & Acessibilidade Total (v20.0)
-- **Pipeline Xcode / Developer ID + Notarização Apple:** Build Universal assinado, notarizado pela Apple e empacotado em `.dmg` com fundo customizado e atualizações automáticas via **Sparkle**.
-- **Biblioteca `.metallib` Dedicada (Xcode Full Toolchain):** Migração das ondas estacionárias, espectrograma Waterfall 2.5D e halos do Mapa *Intiqal* para shaders Metal compilados com consumo mínimo de GPU em telas ProMotion 120Hz.
-- **Acessibilidade VoiceOver Musical & Navegação Full-Keyboard:** Leitura sonora de graus, desvios em cents e golpes rítmicos, além de alto contraste certificado WCAG AAA em todas as 16 paletas.
+### Fase 22 — Distribuição Profissional, Shaders `.metallib` & Acessibilidade Musical (v22.0)
+- **Pipeline Xcode / Developer ID + Notarização Apple + Sparkle:** Build Universal assinado, notarizado pela Apple e empacotado em `.dmg` com atualizações automáticas silenciosas.
+- **Shaders `.metallib` Compilados (ProMotion 120Hz):** Migração das ondas estacionárias, espectrograma Waterfall 2.5D e constelação *Intiqal* para shaders Metal compilados de baixíssimo consumo energético.
+- **Acessibilidade VoiceOver Musical & Contraste WCAG AAA:** Leitura sonora de graus, desvios em cents e golpes rítmicos, com navegação 100% por teclado e alto contraste certificado nas 16 paletas.
