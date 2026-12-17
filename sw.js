@@ -42,6 +42,7 @@ const PRECACHE_ASSETS = [
   './core/ui/runtimeProfile.js',
   './studio.html',
   './portal/js/desktopStudio.js',
+  './portal/js/desktopStudioI18n.js',
   './portal/styles/desktopStudio.css',
   './core/hub/desktopWorkspaceStore.js',
   './core/hub/desktopScenesStore.js',

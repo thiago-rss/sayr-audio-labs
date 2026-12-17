@@ -13,7 +13,7 @@
   <div class="desk-shell">
     <header class="desk-topbar">
       <div class="desk-brand-group">
-        <a href="./index.html" class="desk-back-link">← Portal</a>
+        <a href="./index.html" id="desk-back-link" class="desk-back-link">← Portal</a>
         <h1 class="desk-title">Sayr Desktop Studio</h1>
         <select id="desk-sel-preset" class="desk-select" aria-label="Preset de bancada"></select>
       </div>
@@ -27,37 +27,37 @@
 
         <button type="button" id="desk-btn-transport" class="desk-btn" title="Iniciar ou pausar transporte sincronizado (Espaço)">Play Sync</button>
         <button type="button" id="desk-btn-tap" class="desk-btn" title="Marcar andamento no pulso">Tap</button>
-        <button type="button" id="desk-btn-drone" class="desk-btn" title="Ativar ou silenciar drone mestre (Tônica + Quinta)">Drone</button>
+        <button type="button" id="desk-btn-drone" class="desk-btn" title="Ativar ou silenciar drone mestre (D)">Drone</button>
         <input id="desk-rng-vol" type="range" min="0" max="100" value="35" class="desk-vol-slider" aria-label="Volume do drone mestre" title="Volume do drone mestre" />
         <button type="button" id="desk-btn-panic" class="desk-btn desk-btn-panic" title="Silenciar transporte e drone mestre (Esc)">Silenciar</button>
 
         <label class="desk-field">
-          <span class="sayr-term" data-sayr-term="maqam">Maqam</span>
+          <span id="desk-lbl-maqam" class="sayr-term" data-sayr-term="maqam">Maqam</span>
           <select id="desk-sel-maqam" class="desk-select"></select>
         </label>
 
         <label class="desk-field">
-          <span>Tônica</span>
+          <span id="desk-lbl-root">Tônica</span>
           <select id="desk-sel-root" class="desk-select"></select>
         </label>
 
         <label class="desk-field">
-          <span>BPM</span>
+          <span id="desk-lbl-bpm">BPM</span>
           <input id="desk-inp-bpm" type="number" min="40" max="220" value="108" class="desk-input desk-input-bpm" />
         </label>
 
         <label class="desk-field">
-          <span>A4</span>
+          <span id="desk-lbl-a4">A4</span>
           <input id="desk-inp-a4" type="number" min="415" max="446" step="0.5" value="440" class="desk-input desk-input-a4" title="Referência de diapasão A4 (Hz)" />
         </label>
 
         <label class="desk-field">
-          <span>Tema</span>
+          <span id="desk-lbl-theme">Tema</span>
           <select id="desk-sel-theme" class="desk-select"></select>
         </label>
 
         <label class="desk-field">
-          <span>Idioma</span>
+          <span id="desk-lbl-lang">Idioma</span>
           <select id="desk-sel-lang" class="desk-select">
             <option value="pt">PT</option>
             <option value="en">EN</option>
@@ -73,6 +73,7 @@
         <button type="button" id="desk-btn-midi" class="desk-btn" title="Conectar controlador Web MIDI / MPE">Conectar MIDI</button>
         <button type="button" id="desk-btn-open-pack" class="desk-btn" title="Abrir sessão .sayrpack do disco">Abrir</button>
         <button type="button" id="desk-btn-save-pack" class="desk-btn" title="Salvar sessão .sayrpack no disco">Salvar</button>
+        <button type="button" id="desk-btn-help" class="desk-btn" title="Atalhos de teclado (?)">?</button>
         <input type="file" id="desk-file-fallback" accept=".sayrpack,.json" hidden />
       </div>
     </header>
@@ -81,7 +82,7 @@
       <div id="desk-caps-list" class="desk-caps-list"></div>
       <div class="desk-scenes-group">
         <label class="desk-field">
-          <span>Cena</span>
+          <span id="desk-lbl-scene">Cena</span>
           <select id="desk-sel-scene" class="desk-select desk-select-scene" aria-label="Cenas de estudo salvas"></select>
         </label>
         <button type="button" id="desk-btn-save-scene" class="desk-pane-btn" title="Salvar configuração atual como nova cena de estudo">+ Cena</button>
@@ -94,8 +95,8 @@
     </div>
 
     <div id="desk-mobile-notice" class="desk-mobile-notice" hidden>
-      <span>Você está em uma tela móvel. Para melhor ergonomia, use os estúdios individuais otimizados no Portal.</span>
-      <a href="./index.html" class="desk-back-link">Abrir Portal Mobile</a>
+      <span id="desk-mobile-notice-text">Você está em uma tela móvel. Para melhor ergonomia, use os estúdios individuais otimizados no Portal.</span>
+      <a href="./index.html" id="desk-mobile-notice-link" class="desk-back-link">Abrir Portal Mobile</a>
     </div>
 
     <main id="desk-workspace" class="desk-workspace" data-layout="trio">
@@ -142,6 +143,16 @@
         </section>
       </div>
     </main>
+  </div>
+
+  <div id="desk-shortcuts-modal" class="desk-modal" role="dialog" aria-modal="true" aria-labelledby="desk-help-title" hidden>
+    <div class="desk-modal-card">
+      <div class="desk-modal-head">
+        <h2 id="desk-help-title" class="desk-modal-title">Atalhos do Sayr Desktop Studio</h2>
+        <button type="button" id="desk-btn-help-close" class="desk-pane-btn">Fechar</button>
+      </div>
+      <ul id="desk-help-list" class="desk-help-list"></ul>
+    </div>
   </div>
 
   <script type="module" src="./portal/js/desktopStudio.js"></script>

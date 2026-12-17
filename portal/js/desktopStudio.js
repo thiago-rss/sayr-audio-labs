@@ -27,6 +27,7 @@ import {
   deleteDesktopScene
 } from '../../core/hub/desktopScenesStore.js';
 import { createDesktopMasterDrone } from '../../core/audio/desktopMasterDrone.js';
+import { getDesktopCopy } from './desktopStudioI18n.js';
 
 const STUDIO_LIST = Object.freeze([
   { id: 'oud', label: 'App Oud Visualizer', localPath: '../App-Oud-Visualizer/' },
@@ -177,11 +178,79 @@ function broadcastMasterState() {
   });
 }
 
+function applyDesktopI18n() {
+  const c = getDesktopCopy(state.lang);
+  const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  setText('desk-back-link', c.backPortal);
+  setText('desk-btn-transport', transportRunning ? c.stopSync : c.playSync);
+  setText('desk-btn-tap', c.tap);
+  setText('desk-btn-drone', c.drone);
+  setText('desk-btn-panic', c.panic);
+  setText('desk-lbl-maqam', c.lblMaqam);
+  setText('desk-lbl-root', c.lblRoot);
+  setText('desk-lbl-bpm', c.lblBpm);
+  setText('desk-lbl-a4', c.lblA4);
+  setText('desk-lbl-theme', c.lblTheme);
+  setText('desk-lbl-lang', c.lblLang);
+  setText('desk-btn-open-pack', c.btnOpen);
+  setText('desk-btn-save-pack', c.btnSave);
+  setText('desk-lbl-scene', c.lblScene);
+  setText('desk-btn-save-scene', c.btnSaveScene);
+  setText('desk-mobile-notice-text', c.mobileNotice);
+  setText('desk-mobile-notice-link', c.openMobilePortal);
+  setText('desk-help-title', c.helpTitle);
+  setText('desk-btn-help-close', c.helpClose);
+  document.querySelectorAll('[data-desk-layout]').forEach((b) => {
+    const k = b.getAttribute('data-desk-layout');
+    if (k === 'focus') b.textContent = c.layoutFocus;
+    else if (k === 'dual') b.textContent = c.layoutDual;
+    else if (k === 'trio') b.textContent = c.layoutTrio;
+  });
+  for (let i = 0; i < 3; i += 1) setText(`desk-popout-${i}`, c.openWindow);
+  const selPreset = /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-preset'));
+  if (selPreset) {
+    Array.from(selPreset.options).forEach((opt) => {
+      const localized = c['preset_' + opt.value];
+      if (localized) opt.textContent = localized;
+    });
+  }
+  const helpList = document.getElementById('desk-help-list');
+  if (helpList) {
+    helpList.textContent = '';
+    const rows = [
+      ['1 / 2 / 3', c.hkLayouts],
+      ['Space', c.hkTransport],
+      ['D', c.hkDrone],
+      ['Esc', c.hkPanic],
+      ['Alt + R', c.hkResetSplit],
+      ['?', c.hkHelp]
+    ];
+    rows.forEach(([keyLabel, desc]) => {
+      const li = document.createElement('li');
+      li.className = 'desk-help-row';
+      const spanDesc = document.createElement('span');
+      spanDesc.textContent = desc;
+      const kbd = document.createElement('kbd');
+      kbd.className = 'desk-kbd';
+      kbd.textContent = keyLabel;
+      li.append(spanDesc, kbd);
+      helpList.appendChild(li);
+    });
+  }
+  renderScenesSelect(/** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-scene'))?.value || '');
+}
+
+function setShortcutsModalOpen(open) {
+  const modal = document.getElementById('desk-shortcuts-modal');
+  if (modal) modal.hidden = !open;
+}
+
 function applyTheme() {
   applyStudioThemeToDom(state.themeId, state.archId);
   document.documentElement.lang = state.lang;
   document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
   saveThemePalette(state.themeId);
+  applyDesktopI18n();
 }
 
 function applySplitRatios() {
@@ -619,14 +688,33 @@ function populateControls() {
     input.value = '';
   });
 
+  document.getElementById('desk-btn-help')?.addEventListener('click', () => {
+    const modal = document.getElementById('desk-shortcuts-modal');
+    setShortcutsModalOpen(Boolean(modal?.hidden));
+  });
+  document.getElementById('desk-btn-help-close')?.addEventListener('click', () => setShortcutsModalOpen(false));
+  document.getElementById('desk-shortcuts-modal')?.addEventListener('click', (ev) => {
+    if (ev.target === ev.currentTarget) setShortcutsModalOpen(false);
+  });
+
   document.addEventListener('keydown', (ev) => {
     const tag = (document.activeElement?.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+    const modal = document.getElementById('desk-shortcuts-modal');
+    if (ev.key === 'Escape') {
+      if (modal && !modal.hidden) { setShortcutsModalOpen(false); return; }
+      panicStopAll();
+      return;
+    }
+    if (ev.key === '?') { setShortcutsModalOpen(Boolean(modal?.hidden)); return; }
     if (ev.key === '1') { state.layout = 'focus'; syncFormValues(); renderPanes(false); saveWorkbenchState(state); }
     else if (ev.key === '2') { state.layout = 'dual'; syncFormValues(); renderPanes(false); saveWorkbenchState(state); }
     else if (ev.key === '3') { state.layout = 'trio'; syncFormValues(); renderPanes(false); saveWorkbenchState(state); }
     else if (ev.code === 'Space') { ev.preventDefault(); toggleMasterTransport(); }
-    else if (ev.key === 'Escape') { panicStopAll(); }
+    else if (ev.key.toLowerCase() === 'd' && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+      const isOn = masterDrone.toggle(state.rootQ, state.a4Hz);
+      document.getElementById('desk-btn-drone')?.classList.toggle('is-active', isOn);
+    }
     else if (ev.altKey && ev.key.toLowerCase() === 'r') {
       state.colRatio = 0.56;
       state.rowRatio = 0.54;

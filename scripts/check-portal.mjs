@@ -337,3 +337,10 @@ assert.ok(Math.abs(dC440.fifthHz / dC440.rootHz - 1.5) < 0.002, 'Quinta justa do
 const dA432 = droneMod.computeDroneFrequencies(18, 432);
 assert.ok(Math.abs(dA432.rootHz - 216) < 0.05, 'A3 em A4=432 deve ser 216.00 Hz');
 console.log('  ✓ sayr-core v2.19: Desktop Studio v2.2 (Cenas de Estudo, Drone Mestre 3:2 & Tauri OSC/Native) OK');
+
+const deskI18n = await import(new URL('../portal/js/desktopStudioI18n.js', import.meta.url).href);
+const deskPtKeys = Object.keys(deskI18n.DESKTOP_COPY.pt).sort();
+for (const lg of ['en', 'es', 'fr', 'ar', 'tr']) {
+  assert.deepEqual(Object.keys(deskI18n.DESKTOP_COPY[lg]).sort(), deskPtKeys, `Chaves divergentes em desktopStudioI18n (${lg})`);
+}
+console.log('  ✓ Desktop Studio v2.3: desktopStudioI18n.js (paridade 100% nos 6 idiomas PT/EN/ES/FR/AR/TR) OK');

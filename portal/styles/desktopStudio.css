@@ -167,6 +167,80 @@ body.is-resizing-row iframe {
   max-width: 210px;
 }
 
+.desk-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 6, 4, 0.72);
+  backdrop-filter: blur(6px);
+  padding: 16px;
+}
+
+.desk-modal[hidden] {
+  display: none;
+}
+
+.desk-modal-card {
+  width: min(480px, 100%);
+  border-radius: 14px;
+  background: var(--sayr-panel, #191511);
+  border: 1px solid color-mix(in srgb, var(--sayr-brass, #dfb86c) 45%, var(--sayr-line, rgba(255, 255, 255, 0.16)));
+  padding: 16px 18px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+}
+
+.desk-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.desk-modal-title {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--sayr-brass, #dfb86c);
+}
+
+.desk-help-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.desk-help-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.82rem;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--sayr-line, rgba(255, 255, 255, 0.08));
+}
+
+.desk-help-row:last-child {
+  border-bottom: 0;
+}
+
+.desk-kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--sayr-brass, #dfb86c) 50%, var(--sayr-line, rgba(255, 255, 255, 0.18)));
+  background: var(--sayr-elevated, #211c17);
+  color: var(--sayr-brass, #dfb86c);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .desk-layout-group {
   display: inline-flex;
   align-items: center;
