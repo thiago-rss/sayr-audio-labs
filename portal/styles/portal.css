@@ -772,3 +772,38 @@ body[data-colorblind="1"] .portal-menu-row.is-active {
   height: 9px;
   border-width: 0;
 }
+
+/* Onda 3 · Pílula de Ressonância Ativa no Santuário do Portal */
+.portal-resonance-pill {
+  margin-top: 8px;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--portal-pill);
+  border: 1px solid color-mix(in srgb, var(--portal-accent) 40%, var(--portal-border));
+  background: color-mix(in srgb, var(--portal-bg) 52%, transparent);
+  color: var(--portal-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.16s ease;
+}
+
+.portal-resonance-pill:hover {
+  border-color: var(--portal-accent);
+  background: color-mix(in srgb, var(--portal-accent) 14%, transparent);
+  transform: translateY(-1px);
+}
+
+.portal-resonance-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--portal-accent);
+  box-shadow: 0 0 10px var(--portal-accent);
+  flex-shrink: 0;
+}

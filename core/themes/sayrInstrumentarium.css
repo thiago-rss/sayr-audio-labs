@@ -910,3 +910,61 @@ body[data-colorblind="1"] .sayr-card {
   border-color: color-mix(in srgb, var(--sayr-brass) 65%, var(--sayr-line));
   transform: translateY(-1px);
 }
+
+/* ==========================================================================
+   13. ONDA 3 — FLOATING ZEN HUD & INSTRUMENT CONSOLE HARMONY (v2.12.0)
+   Unifica Modo Imersivo (Zen), HUDs flutuantes e barras de foco nos 5 estúdios
+   ========================================================================== */
+
+.zen-floating-hud,
+.zen-practice-bar,
+.zen-setlist-hud,
+.zen-exit-pill {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid color-mix(in srgb, var(--sayr-brass) 42%, var(--sayr-line));
+  box-shadow:
+    inset 0 1px 0 var(--sayr-specular-strong),
+    0 16px 42px rgba(0, 0, 0, 0.42),
+    0 0 0 1px color-mix(in srgb, var(--sayr-brass) 16%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.zen-telemetry-badge {
+  border: 1px solid color-mix(in srgb, var(--sayr-brass) 32%, var(--sayr-line));
+  background: color-mix(in srgb, var(--sayr-ground) 55%, transparent);
+  letter-spacing: 0.03em;
+}
+
+/* Destaque de holofote acústico quando qualquer estúdio entra em Modo Zen */
+body[data-zen="true"] .neck-showcase,
+body[data-zen="true"] .fretboard-panel,
+body[data-zen="true"] .keyboard-stage,
+body[data-zen="true"] .wheel-stage-host,
+body[data-zen="true"] .sayr-stage-shell {
+  border-color: color-mix(in srgb, var(--sayr-brass) 52%, var(--sayr-line));
+  box-shadow:
+    inset 0 1px 0 var(--sayr-specular-strong),
+    0 28px 72px rgba(0, 0, 0, 0.46),
+    0 0 44px color-mix(in srgb, var(--sayr-brass) 12%, transparent);
+}
+
+/* Harmonia de divisores internos nos Docks e Barras de Comando */
+.sayr-dock-cluster {
+  gap: 6px;
+}
+
+.dock-primary-row {
+  gap: 8px;
+}
+
+/* Refinamento de scrollbars finas e discretas em todos os painéis e popovers */
+.portal-popover,
+.floating-popover,
+.sayr-popover,
+.sayr-drawer,
+.studio-deck,
+.atelier-deck {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--sayr-brass) 42%, transparent) transparent;
+}

@@ -218,6 +218,12 @@ function updateSessionSummaryPill() {
   const mName = m ? m.label.replace(/^Maqam\s+/, '') : state.entityId;
   const rName = r ? r.label.split(' ')[0] : 'C';
   pill.textContent = mName + ' · ' + rName + ' · ' + state.a4Hz + ' Hz';
+  const heroRes = document.getElementById('hero-resonance-text');
+  if (heroRes) {
+    const tp = PORTAL_TEMPERAMENTS.find((x) => x.id === state.temperamentId);
+    const tpShort = tp ? tp.label.split(' ')[0] : '24-TET';
+    heroRes.textContent = mName + ' · ' + rName + ' · ' + state.a4Hz + ' Hz · ' + tpShort;
+  }
 }
 
 function showPortalToast(msg) {
@@ -754,6 +760,10 @@ function initPortal() {
     btnSession.classList.toggle('is-active', open);
   };
   btnSession?.addEventListener('click', () => setSessionOpen(Boolean(sessionDrawer?.hidden)));
+  document.getElementById('btn-hero-resonance')?.addEventListener('click', () => {
+    setSessionOpen(true);
+    sessionDrawer?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
   document.getElementById('btn-close-session')?.addEventListener('click', () => setSessionOpen(false));
   document.getElementById('btn-hero-session')?.addEventListener('click', () => {
     setSessionOpen(true);
