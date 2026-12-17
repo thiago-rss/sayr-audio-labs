@@ -97,9 +97,16 @@
 - **Pilar 2 · Sonoro `SayrDSPKernel v3` (v15.2):** 3 novos modelos físicos em C++20 (**Bağlama / Saz**, **Santur** e **Kamancheh**, totalizando 8 instrumentos), controle contínuo de desafinação de cursos duplos (`0–6¢`), 4 perfis de excitador (*Risha*, *Unha*, *Feltro*, *Arco*) e humanizador rítmico *center-to-rim* no motor de percussão modal.
 - **Pilar 3 · Gráfico & Interação (v15.3 / v15.0.0):** Espectrograma **Waterfall 2.5D** acelerado via `.drawingGroup()` (120Hz), grade 4×2 de 8 timbres no Ateliê Acústico, **Mapa Constelação de Modulação (*Intiqal*)** interativo (`⌘⇧I`), nós harmônicos estacionários (2º e 3º parciais) nas cordas do Oud e atalho direto de Modo Palco / Zen (`⌘⇧F`).
 
+## [x] Ciclo v16.0 — MIDI Clock 24 PPQN, MTS `.syx`, Detector Offline de Maqam, Transcrição MusicXML 4.0 & Temperamentos Históricos — Concluído
+
+- **MIDI Clock Master Out (24 PPQN) & MTS Bulk Tuning Dump (`.syx`):** Sincronização de transporte (`0xFA`/`0xF8`/`0xFC`) em tempo real via CoreMIDI Virtual Out e exportação de tabela de afinação MIDI Tuning Standard de 408 bytes (resolução de `0,0061¢` nas 128 notas).
+- **IA Pedagógica Offline no Melograph:** Detector estatístico 24-TET de Maqam & *Intiqal* (Top 3 afinidades em tempo real com pulo modal em 1 clique) + transcrição direta da curva YIN para **MusicXML 4.0** com quartos de tom.
+- **Drone Inteligente com Seguimento de *Intiqal*:** Alternância no Mapa Constelação (`⌘⇧I`) para o Drone 3:2 acompanhar automaticamente a tônica tradicional ao modular.
+- **Temperamentos Históricos no Menu / MicroLab:** Presets musicológicos **Al-Farabi (27:22)**, **Safi al-Din (17 limas)**, **Arel-Ezgi-Uzdilek (53-TET)** e **Entonação Justa 5-Limit**.
+
 ---
 
-## Próximo Ciclo — Roadmap Estratégico v16.0 a v20.0
+## Próximo Ciclo — Roadmap Estratégico v17.0 a v20.0
 
 ### Fase 6 — Plug-in Audio Unit v3 (AUv3), MTS-ESP & Ableton Link (v16.0)
 - **Instrumento AUv3 Nativo (`SayrDSP.appex`):** Empacotar o `SayrDSPKernel v3` (8 modelos físicos + microafinação 24-TET/53-TET/Scala) como plug-in AUv3 Universal (Apple Silicon + Intel) utilizável diretamente dentro do Logic Pro, Ableton Live, Reaper e GarageBand.
