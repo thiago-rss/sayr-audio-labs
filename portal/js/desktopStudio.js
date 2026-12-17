@@ -51,6 +51,7 @@ let state = loadWorkbenchState({
   themeId: loadSavedThemePalette() || 'baghdad_night'
 });
 let transportRunning = false;
+let applyingRemoteSync = false;
 /** @type {number[]} */
 let tapTimestamps = [];
 
@@ -88,6 +89,31 @@ const syncBridge = createSayrSyncBridge({
     a4Hz: state.a4Hz,
     bpm: state.bpm
   }),
+  onContextPatch: (patch) => {
+    if (!patch || applyingRemoteSync) return;
+    applyingRemoteSync = true;
+    try {
+      let changed = false;
+      if (patch.themeId && patch.themeId !== state.themeId) { state.themeId = patch.themeId; applyTheme(); changed = true; }
+      if (patch.lang && patch.lang !== state.lang) { state.lang = patch.lang; applyTheme(); changed = true; }
+      if (Number.isFinite(patch.rootQ) && patch.rootQ !== state.rootQ) { state.rootQ = patch.rootQ; changed = true; }
+      if (Number.isFinite(patch.a4Hz) && patch.a4Hz !== state.a4Hz) { state.a4Hz = patch.a4Hz; changed = true; }
+      if (Number.isFinite(patch.bpm) && patch.bpm !== state.bpm) { state.bpm = patch.bpm; changed = true; }
+      if (patch.entityId) {
+        const cleanEntity = String(patch.entityId).replace(/^maqam_/, '');
+        if (MAQAM_OPTIONS.some((m) => m.id === cleanEntity) && cleanEntity !== state.entityId) {
+          state.entityId = cleanEntity;
+          changed = true;
+        }
+      }
+      if (changed) {
+        saveWorkbenchState(state);
+        syncFormValues();
+      }
+    } finally {
+      applyingRemoteSync = false;
+    }
+  },
   onPeersChange: (peers) => {
     const el = document.getElementById('desk-sync-status');
     if (el) el.textContent = `Sync: ${Array.isArray(peers) ? peers.length : 0} estúdio(s)`;
@@ -159,6 +185,7 @@ function syncFormValues() {
   setVal('desk-sel-maqam', state.entityId);
   setVal('desk-sel-root', state.rootQ);
   setVal('desk-inp-bpm', state.bpm);
+  setVal('desk-inp-a4', state.a4Hz);
   setVal('desk-sel-theme', state.themeId);
   setVal('desk-sel-lang', state.lang);
   document.querySelectorAll('[data-desk-layout]').forEach((b) => {
@@ -340,12 +367,21 @@ function renderCapabilities() {
     { label: `BroadcastChannel: ${runtime.capabilities.hasBroadcastChannel ? 'Ativo' : 'Off'}`, ok: runtime.capabilities.hasBroadcastChannel }
   ];
 
-  badges.forEach((b) => {
+  badges.forEach((b, idx) => {
     const span = document.createElement('span');
     span.className = `desk-cap-pill${b.ok ? ' is-ok' : ''}`;
+    if (idx === 0) span.id = 'desk-cap-runtime';
     span.textContent = b.label;
     list.appendChild(span);
   });
+
+  const tauriInvoke = /** @type {any} */ (window).__TAURI__?.core?.invoke;
+  if (typeof tauriInvoke === 'function') {
+    tauriInvoke('sayr_runtime_info').then((info) => {
+      const rtEl = document.getElementById('desk-cap-runtime');
+      if (rtEl && info) rtEl.textContent = `Runtime: ${String(info)}`;
+    }).catch(() => {});
+  }
 }
 
 function populateControls() {
@@ -419,6 +455,37 @@ function populateControls() {
       syncBridge.publishTransportEvent({ action: 'bpm', bpm: state.bpm });
     });
   }
+
+  const inpA4 = /** @type {HTMLInputElement | null} */ (document.getElementById('desk-inp-a4'));
+  if (inpA4) {
+    inpA4.addEventListener('change', () => {
+      state.a4Hz = Math.max(415, Math.min(446, Math.round((Number(inpA4.value) || 440) * 10) / 10));
+      inpA4.value = String(state.a4Hz);
+      broadcastMasterState();
+    });
+  }
+
+  document.querySelectorAll('[data-desk-swap]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-desk-swap'));
+      if (idx !== 1 && idx !== 2) return;
+      const tmp = state.panes[0];
+      state.panes[0] = state.panes[idx];
+      state.panes[idx] = tmp;
+      saveWorkbenchState(state);
+      renderPanes(false);
+    });
+  });
+
+  document.querySelectorAll('[data-desk-reload]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-desk-reload'));
+      const frameEl = /** @type {HTMLIFrameElement | null} */ (document.getElementById(`desk-frame-${idx}`));
+      if (!frameEl) return;
+      frameEl.dataset.loadedStudio = '';
+      renderPanes(false);
+    });
+  });
 
   for (let i = 0; i < 3; i += 1) {
     const sel = /** @type {HTMLSelectElement | null} */ (document.getElementById(`desk-sel-pane-${i}`));

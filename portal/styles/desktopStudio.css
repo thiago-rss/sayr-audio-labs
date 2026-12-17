@@ -121,6 +121,27 @@ body.is-resizing-row iframe {
   font-variant-numeric: tabular-nums;
 }
 
+.desk-input-a4 {
+  width: 68px;
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-pane-btn {
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--sayr-line, rgba(255, 255, 255, 0.16));
+  background: transparent;
+  color: var(--sayr-ink, #f2eadf);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.desk-pane-btn:hover {
+  border-color: var(--sayr-brass, #dfb86c);
+  color: var(--sayr-brass, #dfb86c);
+}
+
 .desk-layout-group {
   display: inline-flex;
   align-items: center;

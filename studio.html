@@ -44,6 +44,11 @@
         </label>
 
         <label class="desk-field">
+          <span>A4</span>
+          <input id="desk-inp-a4" type="number" min="415" max="446" step="0.5" value="440" class="desk-input desk-input-a4" title="Referência de diapasão A4 (Hz)" />
+        </label>
+
+        <label class="desk-field">
           <span>Tema</span>
           <select id="desk-sel-theme" class="desk-select"></select>
         </label>
@@ -88,6 +93,7 @@
           <div class="desk-pane-head">
             <select id="desk-sel-pane-0" class="desk-select" aria-label="Estúdio do painel principal"></select>
             <div class="desk-pane-actions">
+              <button type="button" class="desk-pane-btn" data-desk-reload="0" title="Recarregar painel">↻</button>
               <a id="desk-popout-0" class="desk-pane-popout" target="_blank" rel="noopener noreferrer">Abrir janela</a>
             </div>
           </div>
@@ -102,6 +108,8 @@
           <div class="desk-pane-head">
             <select id="desk-sel-pane-1" class="desk-select" aria-label="Estúdio do painel superior direito"></select>
             <div class="desk-pane-actions">
+              <button type="button" class="desk-pane-btn" data-desk-swap="1" title="Trocar com painel principal">⇄</button>
+              <button type="button" class="desk-pane-btn" data-desk-reload="1" title="Recarregar painel">↻</button>
               <a id="desk-popout-1" class="desk-pane-popout" target="_blank" rel="noopener noreferrer">Abrir janela</a>
             </div>
           </div>
@@ -114,6 +122,8 @@
           <div class="desk-pane-head">
             <select id="desk-sel-pane-2" class="desk-select" aria-label="Estúdio do painel inferior direito"></select>
             <div class="desk-pane-actions">
+              <button type="button" class="desk-pane-btn" data-desk-swap="2" title="Trocar com painel principal">⇄</button>
+              <button type="button" class="desk-pane-btn" data-desk-reload="2" title="Recarregar painel">↻</button>
               <a id="desk-popout-2" class="desk-pane-popout" target="_blank" rel="noopener noreferrer">Abrir janela</a>
             </div>
           </div>
