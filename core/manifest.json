@@ -1,6 +1,6 @@
 {
   "schema": "sayr-core/v2",
-  "version": "2.16.0",
+  "version": "2.17.0",
   "repos": {
     "oud": "../App-Oud-Visualizer",
     "melo": "../App-Sayr-Melograph",
@@ -317,6 +317,17 @@
         "fret": "js/views/termPopover.js",
         "micro": "js/ui/termPopover.js",
         "iqa": "js/ui/termPopover.js"
+      }
+    },
+    {
+      "id": "runtimeProfile",
+      "source": "core/ui/runtimeProfile.js",
+      "targets": {
+        "oud": "js/ui/runtimeProfile.js",
+        "melo": "js/ui/runtimeProfile.js",
+        "fret": "js/views/runtimeProfile.js",
+        "micro": "js/ui/runtimeProfile.js",
+        "iqa": "js/ui/runtimeProfile.js"
       }
     }
   ]

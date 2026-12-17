@@ -39,6 +39,10 @@ const PRECACHE_ASSETS = [
   './core/audio/microtonalTranscriber.js',
   './core/ui/workbookExporter.js',
   './core/ui/termPopover.js',
+  './core/ui/runtimeProfile.js',
+  './studio.html',
+  './portal/js/desktopStudio.js',
+  './portal/styles/desktopStudio.css',
   './portal/js/portalStudioHub.js'
 ];
 

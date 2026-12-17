@@ -276,3 +276,26 @@ assert.equal(cleanPractice?.lessonId, 'ch1_l1');
 assert.equal(cleanPractice?.bpm, 108);
 assert.ok(!String(cleanPractice?.lessonTitle || '').includes('<'));
 console.log('  ✓ sayr-core v2.16: termPopover.js (6 termos × 6 idiomas) + SAYR_PRACTICE_SESSION OK');
+
+const rtMod = await import(new URL('../core/ui/runtimeProfile.js', import.meta.url).href);
+const deskProf = rtMod.resolveRuntimeProfile({
+  nav: { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/130.0', maxTouchPoints: 0, requestMIDIAccess: () => {} },
+  win: { innerWidth: 1440, innerHeight: 900, location: { search: '' }, AudioWorkletNode: function () {}, showOpenFilePicker: () => {} }
+});
+assert.equal(deskProf.profile, 'desktop-studio');
+assert.equal(deskProf.capabilities.hasWebMidi, true);
+assert.equal(deskProf.capabilities.isMobileWebKit, false);
+const iosProf = rtMod.resolveRuntimeProfile({
+  nav: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1', maxTouchPoints: 5 },
+  win: { innerWidth: 390, innerHeight: 844, location: { search: '' } }
+});
+assert.equal(iosProf.profile, 'mobile-companion');
+assert.equal(iosProf.capabilities.isMobileWebKit, true);
+const forcedDesk = rtMod.resolveRuntimeProfile({
+  nav: { userAgent: 'iPhone AppleWebKit Mobile', maxTouchPoints: 5 },
+  win: { innerWidth: 390, innerHeight: 844, location: { search: '?profile=desktop' } }
+});
+assert.equal(forcedDesk.profile, 'desktop-studio');
+const studioHtml = fs.readFileSync(path.join(HUB, 'studio.html'), 'utf8');
+assert.ok(studioHtml.includes('Content-Security-Policy') && studioHtml.includes('desktopStudio.js'));
+console.log('  ✓ sayr-core v2.17: runtimeProfile.js (Desktop Studio vs Mobile Companion) + studio.html OK');

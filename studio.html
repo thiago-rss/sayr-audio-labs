@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; frame-src 'self' https:; connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:;" />
+  <title>Sayr Desktop Studio — Bancada Multi-Estúdio</title>
+  <link rel="stylesheet" href="./portal/styles/themes.css" />
+  <link rel="stylesheet" href="./core/themes/sayrInstrumentarium.css" />
+  <link rel="stylesheet" href="./portal/styles/desktopStudio.css" />
+</head>
+<body>
+  <div class="desk-shell">
+    <header class="desk-topbar">
+      <div class="desk-brand-group">
+        <a href="./index.html" class="desk-back-link">← Portal</a>
+        <h1 class="desk-title">Sayr Desktop Studio</h1>
+      </div>
+
+      <div class="desk-controls">
+        <div class="desk-layout-group" role="group" aria-label="Layout da bancada">
+          <button type="button" class="desk-layout-btn" data-desk-layout="focus">Foco</button>
+          <button type="button" class="desk-layout-btn" data-desk-layout="dual">Dual</button>
+          <button type="button" class="desk-layout-btn is-active" data-desk-layout="trio">Trio</button>
+        </div>
+
+        <label class="desk-field">
+          <span class="sayr-term" data-sayr-term="maqam">Maqam</span>
+          <select id="desk-sel-maqam" class="desk-select"></select>
+        </label>
+
+        <label class="desk-field">
+          <span>Tônica</span>
+          <select id="desk-sel-root" class="desk-select"></select>
+        </label>
+
+        <label class="desk-field">
+          <span>BPM</span>
+          <input id="desk-inp-bpm" type="number" min="40" max="220" value="108" class="desk-input desk-input-bpm" />
+        </label>
+
+        <label class="desk-field">
+          <span>Tema</span>
+          <select id="desk-sel-theme" class="desk-select"></select>
+        </label>
+
+        <label class="desk-field">
+          <span>Idioma</span>
+          <select id="desk-sel-lang" class="desk-select">
+            <option value="pt">PT</option>
+            <option value="en">EN</option>
+            <option value="es">ES</option>
+            <option value="fr">FR</option>
+            <option value="ar">AR</option>
+            <option value="tr">TR</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <div class="desk-caps-bar">
+      <div id="desk-caps-list" class="desk-caps-list"></div>
+      <span id="desk-sync-status">Sync: 0 estúdio(s)</span>
+    </div>
+
+    <div id="desk-mobile-notice" class="desk-mobile-notice" hidden>
+      <span>Você está em uma tela móvel. Para melhor ergonomia, use os estúdios individuais otimizados no Portal.</span>
+      <a href="./index.html" class="desk-back-link">Abrir Portal Mobile</a>
+    </div>
+
+    <main id="desk-grid" class="desk-grid" data-layout="trio">
+      <section id="desk-pane-0" class="desk-pane desk-pane-primary">
+        <div class="desk-pane-head">
+          <select id="desk-sel-pane-0" class="desk-select" aria-label="Estúdio do painel principal"></select>
+          <div class="desk-pane-actions">
+            <a id="desk-popout-0" class="desk-pane-popout" target="_blank" rel="noopener noreferrer">Abrir janela</a>
+          </div>
+        </div>
+        <iframe id="desk-frame-0" class="desk-frame" title="Painel Principal" allow="microphone; midi"></iframe>
+      </section>
+
+      <section id="desk-pane-1" class="desk-pane">
+        <div class="desk-pane-head">
+          <select id="desk-sel-pane-1" class="desk-select" aria-label="Estúdio do painel superior direito"></select>
+          <div class="desk-pane-actions">
+            <a id="desk-popout-1" class="desk-pane-popout" target="_blank" rel="noopener noreferrer">Abrir janela</a>
+          </div>
+        </div>
+        <iframe id="desk-frame-1" class="desk-frame" title="Painel Secundário" allow="microphone; midi"></iframe>
+      </section>
+
+      <section id="desk-pane-2" class="desk-pane">
+        <div class="desk-pane-head">
+          <select id="desk-sel-pane-2" class="desk-select" aria-label="Estúdio do painel inferior direito"></select>
+          <div class="desk-pane-actions">
+            <a id="desk-popout-2" class="desk-pane-popout" target="_blank" rel="noopener noreferrer">Abrir janela</a>
+          </div>
+        </div>
+        <iframe id="desk-frame-2" class="desk-frame" title="Painel Auxiliar" allow="microphone; midi"></iframe>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./portal/js/desktopStudio.js"></script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import { applyRuntimeProfileToDom } from '../../core/ui/runtimeProfile.js';
 // @ts-check
 /**
  * portal.js — Controlador do Portal Vitrine Sayr Audio Labs (100% DOM API, 16 Temas × 4 Arquiteturas × 6 Idiomas)
@@ -914,3 +915,5 @@ workbench = createPortalWorkbench({
 });
 workbench.render();
 initSayrTermPopover({ getLang: () => state.lang });
+
+applyRuntimeProfileToDom();
