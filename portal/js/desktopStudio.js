@@ -225,6 +225,13 @@ function toggleMasterClick() {
   document.getElementById('desk-btn-click')?.classList.toggle('is-active', next);
 }
 
+/** @type {Set<string>} */
+const bundledOfflineStudios = new Set();
+
+function isTauriRuntime() {
+  return typeof /** @type {any} */ (window).__TAURI__?.core?.invoke === 'function';
+}
+
 function invokeTauriNative(cmd, args = {}) {
   const fn = /** @type {any} */ (window).__TAURI__?.core?.invoke;
   if (typeof fn !== 'function') return Promise.resolve(null);
@@ -232,6 +239,9 @@ function invokeTauriNative(cmd, args = {}) {
 }
 
 function resolveStudioBaseUrl(studioId) {
+  if (bundledOfflineStudios.has(studioId)) {
+    return `./studios/${studioId}/index.html`;
+  }
   const host = window.location.hostname;
   const isLocal = host === '127.0.0.1' || host === 'localhost' || window.location.protocol === 'file:';
   const item = STUDIO_LIST.find((s) => s.id === studioId) || STUDIO_LIST[0];
@@ -239,6 +249,32 @@ function resolveStudioBaseUrl(studioId) {
     return item.localPath;
   }
   return SAYR_STUDIO_URLS[studioId] || SAYR_STUDIO_URLS.oud;
+}
+
+async function probeOfflineStudioBundle() {
+  const isNative = isTauriRuntime();
+  document.body.dataset.sayrNative = isNative ? 'true' : 'false';
+  const badge = document.getElementById('desk-edition-badge');
+  if (badge) {
+    badge.classList.toggle('is-native', isNative);
+    badge.textContent = isNative ? 'DESKTOP NATIVE' : 'WEB WORKBENCH';
+  }
+  try {
+    const resp = await fetch('./studios/manifest.json', { cache: 'no-store' });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (Array.isArray(data?.bundled)) {
+        data.bundled.forEach((id) => bundledOfflineStudios.add(String(id)));
+        if (bundledOfflineStudios.size > 0 && badge) {
+          badge.classList.add('is-native');
+          badge.textContent = isNative
+            ? `DESKTOP NATIVE · ${bundledOfflineStudios.size} OFFLINE`
+            : `WORKBENCH · ${bundledOfflineStudios.size} OFFLINE`;
+        }
+        if (bundledOfflineStudios.size > 0) renderPanes(true);
+      }
+    }
+  } catch { /* manifest offline opcional fora do bundle */ }
 }
 
 function buildPaneUrl(studioId) {
@@ -1197,13 +1233,111 @@ function populateControls() {
     await downloadOrSaveBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), fname, 'text/markdown', '.md');
   });
 
+  document.querySelectorAll('[data-desk-popout]').forEach((link) => {
+    link.addEventListener('click', async (ev) => {
+      if (!isTauriRuntime()) return;
+      ev.preventDefault();
+      const idx = Number(link.getAttribute('data-desk-popout'));
+      const studioId = state.panes[idx] || 'oud';
+      const item = STUDIO_LIST.find((s) => s.id === studioId) || STUDIO_LIST[0];
+      await invokeTauriNative('sayr_open_studio_window', {
+        studioId,
+        title: `Sayr Desktop Studio — ${item.label}`,
+        url: buildPaneUrl(studioId)
+      });
+    });
+  });
+
+  async function refreshLibraryModal() {
+    const listEl = document.getElementById('desk-lib-list');
+    const pathEl = document.getElementById('desk-lib-path');
+    if (!listEl) return;
+    listEl.textContent = '';
+    const info = await invokeTauriNative('sayr_library_info');
+    if (!info || !Array.isArray(info.entries)) {
+      if (pathEl) pathEl.textContent = 'Modo Web: use Abrir / Salvar na barra superior para gerenciar .sayrpack no disco.';
+      return;
+    }
+    if (pathEl) pathEl.textContent = info.root_path;
+    if (info.entries.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'desk-lib-row';
+      empty.textContent = 'Nenhum arquivo salvo ainda. Clique em Salvar Sessão no Acervo.';
+      listEl.appendChild(empty);
+      return;
+    }
+    info.entries.forEach((entry) => {
+      const row = document.createElement('div');
+      row.className = 'desk-lib-row';
+      const left = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = entry.name;
+      const meta = document.createElement('div');
+      meta.className = 'desk-lib-meta';
+      meta.textContent = `${entry.subdir} · ${(entry.size_bytes / 1024).toFixed(1)} KB`;
+      left.append(title, meta);
+      row.appendChild(left);
+      if (entry.name.endsWith('.sayrpack') || entry.name.endsWith('.json')) {
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'desk-pane-btn';
+        openBtn.textContent = 'Abrir';
+        openBtn.addEventListener('click', async () => {
+          const txt = await invokeTauriNative('sayr_library_read_text', { subdir: entry.subdir, filename: entry.name });
+          if (typeof txt === 'string' && txt.trim()) {
+            applyImportedPackText(txt);
+            setLibraryModalOpen(false);
+          }
+        });
+        row.appendChild(openBtn);
+      }
+      listEl.appendChild(row);
+    });
+  }
+
+  function setLibraryModalOpen(open) {
+    const modal = document.getElementById('desk-library-modal');
+    if (!modal) return;
+    modal.hidden = !open;
+    if (open) refreshLibraryModal();
+  }
+
+  document.getElementById('desk-btn-library')?.addEventListener('click', () => setLibraryModalOpen(true));
+  document.getElementById('desk-btn-lib-close')?.addEventListener('click', () => setLibraryModalOpen(false));
+  document.getElementById('desk-library-modal')?.addEventListener('click', (ev) => {
+    if (ev.target === ev.currentTarget) setLibraryModalOpen(false);
+  });
+  document.getElementById('desk-btn-lib-refresh')?.addEventListener('click', refreshLibraryModal);
+  document.getElementById('desk-btn-lib-save-current')?.addEventListener('click', async () => {
+    const fname = `sayr-session-${state.entityId}-${state.bpm}bpm.sayrpack`;
+    const saved = await invokeTauriNative('sayr_library_save_text', {
+      subdir: 'sessions',
+      filename: fname,
+      content: serializeWorkbenchSayrpack(state)
+    });
+    if (saved) refreshLibraryModal();
+    else saveWorkbenchToDisk();
+  });
+
+  const tauriListen = /** @type {any} */ (window).__TAURI__?.event?.listen;
+  if (typeof tauriListen === 'function') {
+    tauriListen('sayr://open-file', (ev) => {
+      const payload = ev?.payload;
+      if (payload && typeof payload.content === 'string') {
+        applyImportedPackText(payload.content);
+      }
+    }).catch(() => {});
+  }
+
   document.addEventListener('keydown', (ev) => {
     const tag = (document.activeElement?.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
     const modal = document.getElementById('desk-shortcuts-modal');
     const hwModal = document.getElementById('desk-hw-modal');
     const clsModal = document.getElementById('desk-classroom-modal');
+    const libModal = document.getElementById('desk-library-modal');
     if (ev.key === 'Escape') {
+      if (libModal && !libModal.hidden) { setLibraryModalOpen(false); return; }
       if (clsModal && !clsModal.hidden) { setClassroomModalOpen(false); return; }
       if (hwModal && !hwModal.hidden) { setHwModalOpen(false); return; }
       if (modal && !modal.hidden) { setShortcutsModalOpen(false); return; }
@@ -1243,4 +1377,5 @@ syncFormValues();
 renderCapabilities();
 setupResizers();
 renderPanes(true);
+probeOfflineStudioBundle();
 initSayrTermPopover({ getLang: () => state.lang });

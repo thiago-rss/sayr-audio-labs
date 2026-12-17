@@ -14,24 +14,20 @@
     <header class="desk-topbar">
       <div class="desk-brand-group">
         <a href="./index.html" id="desk-back-link" class="desk-back-link">← Portal</a>
-        <h1 class="desk-title">Sayr Desktop Studio</h1>
-        <select id="desk-sel-preset" class="desk-select" aria-label="Preset de bancada"></select>
+        <div class="desk-brand-stack">
+          <h1 class="desk-title">Sayr Desktop Studio</h1>
+          <span id="desk-edition-badge" class="desk-edition-badge">WEB WORKBENCH</span>
+        </div>
+        <select id="desk-sel-preset" class="desk-select desk-select-preset" aria-label="Preset de bancada"></select>
       </div>
 
-      <div class="desk-controls">
-        <div class="desk-layout-group" role="group" aria-label="Layout da bancada">
-          <button type="button" class="desk-layout-btn" data-desk-layout="focus" title="Layout Foco (atalho 1)">Foco</button>
-          <button type="button" class="desk-layout-btn" data-desk-layout="dual" title="Layout Dual (atalho 2)">Dual</button>
-          <button type="button" class="desk-layout-btn is-active" data-desk-layout="trio" title="Layout Trio (atalho 3)">Trio</button>
-        </div>
-
-        <button type="button" id="desk-btn-transport" class="desk-btn" title="Iniciar ou pausar transporte sincronizado (Espaço)">Play Sync</button>
+      <div class="desk-transport-pod" role="region" aria-label="Transporte e Afinação Mestre">
+        <button type="button" id="desk-btn-transport" class="desk-btn desk-btn-play" title="Iniciar ou pausar transporte sincronizado (Espaço)">Play Sync</button>
         <span id="desk-beat-led" class="desk-beat-led" aria-hidden="true"></span>
         <button type="button" id="desk-btn-click" class="desk-btn" title="Ativar ou silenciar clique audível do pulso mestre (C)">Click</button>
         <button type="button" id="desk-btn-tap" class="desk-btn" title="Marcar andamento no pulso">Tap</button>
-        <button type="button" id="desk-btn-drone" class="desk-btn" title="Ativar ou silenciar drone mestre (D)">Drone</button>
-        <input id="desk-rng-vol" type="range" min="0" max="100" value="35" class="desk-vol-slider" aria-label="Volume do drone mestre" title="Volume do drone mestre" />
-        <button type="button" id="desk-btn-panic" class="desk-btn desk-btn-panic" title="Silenciar transporte e drone mestre (Esc)">Silenciar</button>
+
+        <span class="desk-pod-sep" aria-hidden="true"></span>
 
         <label class="desk-field">
           <span id="desk-lbl-maqam" class="sayr-term" data-sayr-term="maqam">Maqam</span>
@@ -53,6 +49,14 @@
           <input id="desk-inp-a4" type="number" min="415" max="446" step="0.5" value="440" class="desk-input desk-input-a4" title="Referência de diapasão A4 (Hz)" />
         </label>
 
+        <span class="desk-pod-sep" aria-hidden="true"></span>
+
+        <button type="button" id="desk-btn-drone" class="desk-btn" title="Ativar ou silenciar drone mestre (D)">Drone</button>
+        <input id="desk-rng-vol" type="range" min="0" max="100" value="35" class="desk-vol-slider" aria-label="Volume do drone mestre" title="Volume do drone mestre" />
+        <button type="button" id="desk-btn-panic" class="desk-btn desk-btn-panic" title="Silenciar transporte e drone mestre (Esc)">Silenciar</button>
+      </div>
+
+      <div class="desk-tools-group">
         <label class="desk-field">
           <span id="desk-lbl-theme">Tema</span>
           <select id="desk-sel-theme" class="desk-select"></select>
@@ -69,12 +73,7 @@
             <option value="tr">TR</option>
           </select>
         </label>
-      </div>
 
-      <div class="desk-tools-group">
-        <button type="button" id="desk-btn-midi" class="desk-btn" title="Conectar controlador Web MIDI / MPE">Conectar MIDI</button>
-        <button type="button" id="desk-btn-audio-hw" class="desk-btn" title="Configurar interface de Áudio, MIDI, Buffer e OSC">Áudio/MIDI</button>
-        <button type="button" id="desk-btn-classroom" class="desk-btn" title="Sala de Aula Professor–Aluno e Relatórios (L)">Sala de Aula</button>
         <button type="button" id="desk-btn-open-pack" class="desk-btn" title="Abrir sessão .sayrpack do disco">Abrir</button>
         <button type="button" id="desk-btn-save-pack" class="desk-btn" title="Salvar sessão .sayrpack no disco">Salvar</button>
         <button type="button" id="desk-btn-help" class="desk-btn" title="Atalhos de teclado (?)">?</button>
@@ -82,7 +81,86 @@
       </div>
     </header>
 
-    <div class="desk-caps-bar">
+    <div id="desk-mobile-notice" class="desk-mobile-notice" hidden>
+      <span id="desk-mobile-notice-text">Você está em uma tela móvel. Para melhor ergonomia, use os estúdios individuais otimizados no Portal.</span>
+      <a href="./index.html" id="desk-mobile-notice-link" class="desk-back-link">Abrir Portal Mobile</a>
+    </div>
+
+    <div class="desk-body">
+      <aside class="desk-rail" aria-label="Dock de ferramentas da bancada">
+        <div class="desk-rail-section" role="group" aria-label="Layout da bancada">
+          <button type="button" class="desk-rail-btn desk-layout-btn" data-desk-layout="focus" title="Layout Foco (atalho 1)">Foco</button>
+          <button type="button" class="desk-rail-btn desk-layout-btn" data-desk-layout="dual" title="Layout Dual (atalho 2)">Dual</button>
+          <button type="button" class="desk-rail-btn desk-layout-btn is-active" data-desk-layout="trio" title="Layout Trio (atalho 3)">Trio</button>
+        </div>
+
+        <span class="desk-rail-sep" aria-hidden="true"></span>
+
+        <div class="desk-rail-section">
+          <button type="button" id="desk-btn-midi" class="desk-rail-btn" title="Conectar controlador Web MIDI / MPE">MIDI</button>
+          <button type="button" id="desk-btn-audio-hw" class="desk-rail-btn" title="Configurar interface de Áudio, MIDI, Buffer e OSC">Áudio</button>
+          <button type="button" id="desk-btn-rec" class="desk-rail-btn desk-btn-rec" title="Gravar sessão de estudo (.wav + marcadores)">Gravar</button>
+          <button type="button" id="desk-btn-classroom" class="desk-rail-btn" title="Sala de Aula Professor–Aluno e Relatórios (L)">Aula</button>
+          <button type="button" id="desk-btn-library" class="desk-rail-btn" title="Biblioteca Local de Sessões (~/Documents/Sayr Audio Labs)">Acervo</button>
+        </div>
+      </aside>
+
+      <main id="desk-workspace" class="desk-workspace" data-layout="trio">
+        <div class="desk-col-left">
+          <section id="desk-pane-0" class="desk-pane">
+            <div class="desk-pane-head">
+              <div class="desk-pane-title-group">
+                <span class="desk-pane-badge">01</span>
+                <select id="desk-sel-pane-0" class="desk-select" aria-label="Estúdio do painel principal"></select>
+              </div>
+              <div class="desk-pane-actions">
+                <button type="button" class="desk-pane-btn" data-desk-reload="0" title="Recarregar painel">↻</button>
+                <a id="desk-popout-0" class="desk-pane-popout" data-desk-popout="0" target="_blank" rel="noopener noreferrer">Abrir janela</a>
+              </div>
+            </div>
+            <iframe id="desk-frame-0" class="desk-frame" title="Painel Principal" allow="microphone; midi"></iframe>
+          </section>
+        </div>
+
+        <div id="desk-resizer-col" class="desk-resizer desk-resizer-col" role="separator" aria-orientation="vertical" aria-label="Redimensionar colunas"></div>
+
+        <div class="desk-col-right">
+          <section id="desk-pane-1" class="desk-pane">
+            <div class="desk-pane-head">
+              <div class="desk-pane-title-group">
+                <span class="desk-pane-badge">02</span>
+                <select id="desk-sel-pane-1" class="desk-select" aria-label="Estúdio do painel superior direito"></select>
+              </div>
+              <div class="desk-pane-actions">
+                <button type="button" class="desk-pane-btn" data-desk-swap="1" title="Trocar com painel principal">⇄</button>
+                <button type="button" class="desk-pane-btn" data-desk-reload="1" title="Recarregar painel">↻</button>
+                <a id="desk-popout-1" class="desk-pane-popout" data-desk-popout="1" target="_blank" rel="noopener noreferrer">Abrir janela</a>
+              </div>
+            </div>
+            <iframe id="desk-frame-1" class="desk-frame" title="Painel Secundário" allow="microphone; midi"></iframe>
+          </section>
+
+          <div id="desk-resizer-row" class="desk-resizer desk-resizer-row" role="separator" aria-orientation="horizontal" aria-label="Redimensionar linhas"></div>
+
+          <section id="desk-pane-2" class="desk-pane">
+            <div class="desk-pane-head">
+              <div class="desk-pane-title-group">
+                <span class="desk-pane-badge">03</span>
+                <select id="desk-sel-pane-2" class="desk-select" aria-label="Estúdio do painel inferior direito"></select>
+              </div>
+              <div class="desk-pane-actions">
+                <button type="button" class="desk-pane-btn" data-desk-swap="2" title="Trocar com painel principal">⇄</button>
+                <button type="button" class="desk-pane-btn" data-desk-reload="2" title="Recarregar painel">↻</button>
+                <a id="desk-popout-2" class="desk-pane-popout" data-desk-popout="2" target="_blank" rel="noopener noreferrer">Abrir janela</a>
+              </div>
+            </div>
+            <iframe id="desk-frame-2" class="desk-frame" title="Painel Auxiliar" allow="microphone; midi"></iframe>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <footer class="desk-statusbar">
       <div id="desk-caps-list" class="desk-caps-list"></div>
       <div class="desk-scenes-group">
         <label class="desk-field">
@@ -93,7 +171,6 @@
         <button type="button" id="desk-btn-del-scene" class="desk-pane-btn" title="Remover cena selecionada">✕</button>
       </div>
       <div class="desk-tools-group">
-        <button type="button" id="desk-btn-rec" class="desk-pane-btn desk-btn-rec" title="Gravar sessão de estudo (.wav + marcadores)">Gravar</button>
         <button type="button" id="desk-btn-marker" class="desk-pane-btn" title="Adicionar marcador na gravação (M)" disabled>+ Marca</button>
         <button type="button" id="desk-btn-export-wav" class="desk-pane-btn" title="Exportar gravação em WAV 16-bit" hidden>.WAV</button>
         <button type="button" id="desk-btn-export-rec-pack" class="desk-pane-btn" title="Exportar .sayrpack anotado da gravação" hidden>.sayrpack</button>
@@ -101,57 +178,7 @@
         <span id="desk-midi-live" class="desk-midi-live">MIDI: aguardando</span>
         <span id="desk-sync-status">Sync: 0 estúdio(s)</span>
       </div>
-    </div>
-
-    <div id="desk-mobile-notice" class="desk-mobile-notice" hidden>
-      <span id="desk-mobile-notice-text">Você está em uma tela móvel. Para melhor ergonomia, use os estúdios individuais otimizados no Portal.</span>
-      <a href="./index.html" id="desk-mobile-notice-link" class="desk-back-link">Abrir Portal Mobile</a>
-    </div>
-
-    <main id="desk-workspace" class="desk-workspace" data-layout="trio">
-      <div class="desk-col-left">
-        <section id="desk-pane-0" class="desk-pane">
-          <div class="desk-pane-head">
-            <select id="desk-sel-pane-0" class="desk-select" aria-label="Estúdio do painel principal"></select>
-            <div class="desk-pane-actions">
-              <button type="button" class="desk-pane-btn" data-desk-reload="0" title="Recarregar painel">↻</button>
-              <a id="desk-popout-0" class="desk-pane-popout" target="_blank" rel="noopener noreferrer">Abrir janela</a>
-            </div>
-          </div>
-          <iframe id="desk-frame-0" class="desk-frame" title="Painel Principal" allow="microphone; midi"></iframe>
-        </section>
-      </div>
-
-      <div id="desk-resizer-col" class="desk-resizer desk-resizer-col" role="separator" aria-orientation="vertical" aria-label="Redimensionar colunas"></div>
-
-      <div class="desk-col-right">
-        <section id="desk-pane-1" class="desk-pane">
-          <div class="desk-pane-head">
-            <select id="desk-sel-pane-1" class="desk-select" aria-label="Estúdio do painel superior direito"></select>
-            <div class="desk-pane-actions">
-              <button type="button" class="desk-pane-btn" data-desk-swap="1" title="Trocar com painel principal">⇄</button>
-              <button type="button" class="desk-pane-btn" data-desk-reload="1" title="Recarregar painel">↻</button>
-              <a id="desk-popout-1" class="desk-pane-popout" target="_blank" rel="noopener noreferrer">Abrir janela</a>
-            </div>
-          </div>
-          <iframe id="desk-frame-1" class="desk-frame" title="Painel Secundário" allow="microphone; midi"></iframe>
-        </section>
-
-        <div id="desk-resizer-row" class="desk-resizer desk-resizer-row" role="separator" aria-orientation="horizontal" aria-label="Redimensionar linhas"></div>
-
-        <section id="desk-pane-2" class="desk-pane">
-          <div class="desk-pane-head">
-            <select id="desk-sel-pane-2" class="desk-select" aria-label="Estúdio do painel inferior direito"></select>
-            <div class="desk-pane-actions">
-              <button type="button" class="desk-pane-btn" data-desk-swap="2" title="Trocar com painel principal">⇄</button>
-              <button type="button" class="desk-pane-btn" data-desk-reload="2" title="Recarregar painel">↻</button>
-              <a id="desk-popout-2" class="desk-pane-popout" target="_blank" rel="noopener noreferrer">Abrir janela</a>
-            </div>
-          </div>
-          <iframe id="desk-frame-2" class="desk-frame" title="Painel Auxiliar" allow="microphone; midi"></iframe>
-        </section>
-      </div>
-    </main>
+    </footer>
   </div>
 
   <div id="desk-shortcuts-modal" class="desk-modal" role="dialog" aria-modal="true" aria-labelledby="desk-help-title" hidden>
@@ -299,6 +326,25 @@
         <div class="desk-hw-actions">
           <button type="button" id="desk-btn-cls-save" class="desk-btn">Salvar na Bancada</button>
           <button type="button" id="desk-btn-cls-export-task" class="desk-btn is-active">Exportar Tarefa .sayrpack</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="desk-library-modal" class="desk-modal" role="dialog" aria-modal="true" aria-labelledby="desk-lib-title" hidden>
+    <div class="desk-modal-card desk-modal-card-wide">
+      <div class="desk-modal-head">
+        <h2 id="desk-lib-title" class="desk-modal-title">Biblioteca Local — Sayr Audio Labs</h2>
+        <button type="button" id="desk-btn-lib-close" class="desk-pane-btn">Fechar</button>
+      </div>
+      <div class="desk-hw-form">
+        <div class="desk-hw-status-row">
+          <span id="desk-lib-path" class="desk-cap-pill is-ok">~/Documents/Sayr Audio Labs</span>
+        </div>
+        <div id="desk-lib-list" class="desk-lib-list"></div>
+        <div class="desk-hw-actions">
+          <button type="button" id="desk-btn-lib-refresh" class="desk-btn">Atualizar</button>
+          <button type="button" id="desk-btn-lib-save-current" class="desk-btn is-active">Salvar Sessão no Acervo</button>
         </div>
       </div>
     </div>
