@@ -110,12 +110,12 @@ for (const st of SIBLING_STUDIOS) {
 fs.writeFileSync(
   path.join(studiosDstRoot, 'manifest.json'),
   JSON.stringify({
-    version: '4.0.0',
+    version: '4.1.0',
     bundled: bundledStudios,
     offlineReady: bundledStudios.length === SIBLING_STUDIOS.length
   }, null, 2)
 );
 
 console.log(
-  `✓ Sayr Desktop dist v4.0 preparado em desktop-tauri/dist (${copiedCount} arquivos estáticos limpos · ${bundledStudios.length}/5 estúdios offline com Desktop Bridge: ${bundledStudios.join(', ') || 'nenhum'}).`
+  `✓ Sayr Desktop dist v4.1 preparado em desktop-tauri/dist (${copiedCount} arquivos estáticos limpos · ${bundledStudios.length}/5 estúdios offline com Desktop Bridge: ${bundledStudios.join(', ') || 'nenhum'}).`
 );

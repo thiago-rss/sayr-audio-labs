@@ -1,8 +1,9 @@
 // @ts-check
 /**
  * desktopEmbeddedBridge.js — Ponte leve injetada apenas no bundle desktop-tauri/dist
- * Garante que atalhos globais (⌘K, ⌘1–5, ⌘0, ⌘\, ⌘Shift+D) funcionem mesmo com foco
- * dentro de qualquer estúdio, além de sincronizar tema/arquitetura instantaneamente.
+ * Garante que atalhos globais (⌘K, ⌘1–5, ⌘0, ⌘\, ⌘Shift+D, ⌘Shift+M) funcionem mesmo
+ * com foco dentro de qualquer estúdio, sincroniza tema/arquitetura e repassa eventos
+ * de redimensionamento fluido de janela para redesenho imediato de Canvas/SVG.
  */
 (function initSayrDesktopEmbeddedBridge() {
   if (typeof window === 'undefined' || window.parent === window) return;
@@ -48,16 +49,26 @@
     }
   }, true);
 
-  // 2. Receber sincronização direta de tema/arquitetura do Host Desktop
+  // 2. Receber sincronização direta de tema/arquitetura e viewport do Host Desktop
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  let resizeTimer = null;
   window.addEventListener('message', (ev) => {
     const data = ev?.data;
     if (!data || typeof data !== 'object') return;
     if (data.type === 'SAYR_DESKTOP_STYLE') {
       if (data.archId) document.documentElement.dataset.shape = String(data.archId);
       if (data.themeId) document.documentElement.dataset.theme = String(data.themeId);
+    } else if (data.type === 'SAYR_DESKTOP_VIEWPORT') {
+      if (data.tier) document.documentElement.dataset.desktopTier = String(data.tier);
+      document.documentElement.dataset.desktopMirror = data.mirror ? 'true' : 'false';
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        window.dispatchEvent(new Event('resize'));
+      }, 60);
     }
   });
 
   // 3. Notificar o Host que o estúdio embutido está pronto
+  document.documentElement.dataset.desktopEmbedded = 'true';
   postToHost({ type: 'SAYR_DESKTOP_CHILD_READY' });
 })();

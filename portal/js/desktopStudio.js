@@ -91,7 +91,11 @@ let currentView = 'sanctuary'; // 'sanctuary' | 'portal'
 let activeStudioId = state.panes?.[0] || 'oud';
 let mirrorOpen = false;
 let mirrorStudioId = state.panes?.[1] || 'melograph';
+let mirrorAxisPref = 'auto'; // 'auto' | 'horizontal' | 'vertical'
+let activeMirrorAxis = 'horizontal';
+let activeViewportTier = 'wide';
 let railExpanded = false;
+let userRailExpandedPref = false;
 let transportRunning = false;
 let applyingRemoteSync = false;
 /** @type {number[]} */
@@ -228,6 +232,31 @@ function broadcastStyleToChildren() {
   if (mFrame && mirrorOpen) {
     try { mFrame.contentWindow?.postMessage(msg, window.location.origin); } catch { /* ignore */ }
   }
+}
+
+function broadcastViewportToChildren() {
+  const msg = { type: 'SAYR_DESKTOP_VIEWPORT', tier: activeViewportTier, mirror: mirrorOpen, axis: activeMirrorAxis };
+  portalFrames.forEach((frame) => {
+    try { frame.contentWindow?.postMessage(msg, window.location.origin); } catch { /* ignore */ }
+  });
+  const mFrame = /** @type {HTMLIFrameElement | null} */ (document.getElementById('desk-mirror-frame'));
+  if (mFrame && mirrorOpen) {
+    try { mFrame.contentWindow?.postMessage(msg, window.location.origin); } catch { /* ignore */ }
+  }
+}
+
+function applyResponsiveMirrorAxis() {
+  const stage = document.getElementById('desk-stage-realm');
+  const resizer = document.getElementById('desk-mirror-resizer');
+  const axisBtn = document.getElementById('desk-btn-mirror-axis');
+  const stageW = stage ? stage.getBoundingClientRect().width : window.innerWidth;
+  const nextAxis = mirrorAxisPref === 'auto'
+    ? (stageW > 0 && stageW < 960 ? 'vertical' : 'horizontal')
+    : mirrorAxisPref;
+  activeMirrorAxis = nextAxis;
+  if (stage) stage.dataset.mirrorAxis = nextAxis;
+  if (resizer) resizer.setAttribute('aria-orientation', nextAxis === 'vertical' ? 'horizontal' : 'vertical');
+  if (axisBtn) axisBtn.textContent = nextAxis === 'vertical' ? '⇄' : '⇅';
 }
 
 /* ==========================================================================
@@ -485,7 +514,9 @@ function updateRailUi() {
 
 function toggleRailExpanded() {
   railExpanded = !railExpanded;
+  userRailExpandedPref = railExpanded;
   updateRailUi();
+  setTimeout(() => { applyResponsiveMirrorAxis(); broadcastViewportToChildren(); }, 220);
 }
 
 function showSanctuary() {
@@ -563,7 +594,9 @@ function setMirrorOpen(open, preferredStudioId = '') {
       frame.src = buildStudioUrl(mirrorStudioId);
     }
   }
+  applyResponsiveMirrorAxis();
   updateRailUi();
+  broadcastViewportToChildren();
 }
 
 function launchRitual(primaryId, mirrorId) {
@@ -1445,22 +1478,64 @@ function setupMirrorResizer() {
   resizer.addEventListener('pointerdown', (ev) => {
     ev.preventDefault();
     resizer.setPointerCapture(ev.pointerId);
-    document.body.classList.add('is-resizing');
+    const isVertical = activeMirrorAxis === 'vertical';
+    const cls = isVertical ? 'is-resizing-v' : 'is-resizing';
+    document.body.classList.add(cls);
     const onMove = (m) => {
       const rect = stage.getBoundingClientRect();
-      if (rect.width <= 0) return;
-      state.colRatio = clampRatio((m.clientX - rect.left) / rect.width, 0.30, 0.72, 0.54);
+      if (isVertical) {
+        if (rect.height <= 0) return;
+        state.colRatio = clampRatio((m.clientY - rect.top) / rect.height, 0.28, 0.72, 0.52);
+      } else {
+        if (rect.width <= 0) return;
+        state.colRatio = clampRatio((m.clientX - rect.left) / rect.width, 0.28, 0.72, 0.54);
+      }
       stage.style.setProperty('--mirror-split', `${(state.colRatio * 100).toFixed(2)}%`);
     };
-    const onUp = () => {
-      document.body.classList.remove('is-resizing');
+    const onDone = () => {
+      document.body.classList.remove('is-resizing', 'is-resizing-v');
       resizer.removeEventListener('pointermove', onMove);
-      resizer.removeEventListener('pointerup', onUp);
+      resizer.removeEventListener('pointerup', onDone);
+      resizer.removeEventListener('pointercancel', onDone);
       saveWorkbenchState(state);
+      broadcastViewportToChildren();
     };
     resizer.addEventListener('pointermove', onMove);
-    resizer.addEventListener('pointerup', onUp);
+    resizer.addEventListener('pointerup', onDone);
+    resizer.addEventListener('pointercancel', onDone);
   });
+}
+
+function setupWindowResizeObserver() {
+  const shell = document.getElementById('desk-shell') || document.body;
+  const applyViewportMetrics = (width) => {
+    const nextTier = width >= 1360 ? 'wide' : width >= 1080 ? 'medium' : width >= 820 ? 'compact' : 'narrow';
+    const tierChanged = nextTier !== activeViewportTier;
+    activeViewportTier = nextTier;
+    document.body.dataset.viewportTier = nextTier;
+    if (width < 1040 && railExpanded) {
+      railExpanded = false;
+      updateRailUi();
+    } else if (width >= 1200 && userRailExpandedPref && !railExpanded) {
+      railExpanded = true;
+      updateRailUi();
+    }
+    applyResponsiveMirrorAxis();
+    if (tierChanged) broadcastViewportToChildren();
+  };
+
+  applyViewportMetrics(window.innerWidth);
+  if (typeof ResizeObserver === 'function') {
+    let rafId = 0;
+    const ro = new ResizeObserver((entries) => {
+      const w = entries[0]?.contentRect?.width || window.innerWidth;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => applyViewportMetrics(w));
+    });
+    ro.observe(shell);
+  } else {
+    window.addEventListener('resize', () => applyViewportMetrics(window.innerWidth));
+  }
 }
 
 function renderCapabilities() {
@@ -1630,6 +1705,11 @@ function wireControls() {
   document.getElementById('desk-btn-chamber')?.addEventListener('click', () => setChamberOpen(true));
 
   // Espelho Duplo controls
+  document.getElementById('desk-btn-mirror-axis')?.addEventListener('click', () => {
+    mirrorAxisPref = activeMirrorAxis === 'vertical' ? 'horizontal' : 'vertical';
+    applyResponsiveMirrorAxis();
+    broadcastViewportToChildren();
+  });
   document.getElementById('desk-btn-mirror-reload')?.addEventListener('click', reloadMirrorFrame);
   document.getElementById('desk-btn-mirror-close')?.addEventListener('click', () => setMirrorOpen(false));
   document.getElementById('desk-btn-mirror-popout')?.addEventListener('click', () => openStudioNativeOrTab(mirrorStudioId));
@@ -1817,6 +1897,7 @@ function wireControls() {
     if (!data || typeof data !== 'object') return;
     if (data.type === 'SAYR_DESKTOP_CHILD_READY') {
       broadcastStyleToChildren();
+      broadcastViewportToChildren();
       return;
     }
     if (data.type === 'SAYR_DESKTOP_HOTKEY') {
@@ -1924,6 +2005,7 @@ async function bootSanctuaryDesktop() {
   syncFormValues();
   renderCapabilities();
   setupMirrorResizer();
+  setupWindowResizeObserver();
   await probeOfflineStudioBundle();
   showSanctuary();
   initSayrTermPopover({ getLang: () => state.lang });

@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./core/themes/sayrInstrumentarium.css" />
   <link rel="stylesheet" href="./portal/styles/desktopStudio.css" />
 </head>
-<body data-view="sanctuary" data-rail="compact" data-drone="off" data-transport="off">
+<body data-view="sanctuary" data-rail="compact" data-viewport-tier="wide" data-drone="off" data-transport="off">
   <!-- Camada atmosférica etérea de fundo (Smoke & Mirrors · pointer-events: none) -->
   <div class="sanctuary-mist" aria-hidden="true">
     <div class="mist-plume mist-plume-a"></div>
@@ -161,7 +161,7 @@
       </section>
 
       <!-- 2. PALCO FULL-CANVAS DOS PORTAIS (Zero elementos flutuantes sobre o estúdio) -->
-      <section id="desk-stage-realm" class="stage-realm" data-mirror="false" hidden aria-label="Palco de Estúdios">
+      <section id="desk-stage-realm" class="stage-realm" data-mirror="false" data-mirror-axis="horizontal" hidden aria-label="Palco de Estúdios">
         <div id="desk-primary-well" class="stage-well stage-well-primary">
           <div id="desk-portal-veil" class="portal-loading-veil" hidden>
             <div class="portal-loading-sigil" aria-hidden="true"></div>
@@ -176,6 +176,7 @@
           <div class="mirror-veil-bar">
             <span id="desk-mirror-tag" class="mirror-veil-tag">ESPELHO</span>
             <select id="desk-sel-mirror" class="rh-select" aria-label="Estúdio no Espelho"></select>
+            <button type="button" id="desk-btn-mirror-axis" class="rh-btn rh-btn-icon" title="Alternar divisão Horizontal / Vertical">⇅</button>
             <button type="button" id="desk-btn-mirror-reload" class="rh-btn rh-btn-icon" title="Recarregar Espelho">↻</button>
             <button type="button" id="desk-btn-mirror-swap" class="rh-btn rh-btn-icon" title="Trocar Espelho com Portal Principal">⇄</button>
             <button type="button" id="desk-btn-mirror-popout" class="rh-btn rh-btn-icon" title="Abrir Espelho em janela separada">↗</button>

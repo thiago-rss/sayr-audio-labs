@@ -31,3 +31,16 @@ a[href*="sayr-audio-labs"],
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(223, 184, 108, 0.48);
 }
+
+/* Adaptação fluida quando em modo Espelho ou janela compacta */
+html[data-desktop-mirror="true"] body,
+html[data-desktop-tier="compact"] body,
+html[data-desktop-tier="narrow"] body {
+  --sayr-outer-pad: 6px;
+}
+
+html[data-desktop-mirror="true"] header,
+html[data-desktop-tier="narrow"] header {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
