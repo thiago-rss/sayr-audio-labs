@@ -74,6 +74,7 @@
       <div class="desk-tools-group">
         <button type="button" id="desk-btn-midi" class="desk-btn" title="Conectar controlador Web MIDI / MPE">Conectar MIDI</button>
         <button type="button" id="desk-btn-audio-hw" class="desk-btn" title="Configurar interface de Áudio, MIDI, Buffer e OSC">Áudio/MIDI</button>
+        <button type="button" id="desk-btn-classroom" class="desk-btn" title="Sala de Aula Professor–Aluno e Relatórios (L)">Sala de Aula</button>
         <button type="button" id="desk-btn-open-pack" class="desk-btn" title="Abrir sessão .sayrpack do disco">Abrir</button>
         <button type="button" id="desk-btn-save-pack" class="desk-btn" title="Salvar sessão .sayrpack no disco">Salvar</button>
         <button type="button" id="desk-btn-help" class="desk-btn" title="Atalhos de teclado (?)">?</button>
@@ -221,6 +222,83 @@
           <button type="button" id="desk-btn-osc-listen" class="desk-btn">Escutar OSC</button>
           <button type="button" id="desk-btn-hw-refresh" class="desk-btn">Atualizar dispositivos</button>
           <button type="button" id="desk-btn-hw-apply" class="desk-btn is-active">Aplicar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="desk-classroom-modal" class="desk-modal" role="dialog" aria-modal="true" aria-labelledby="desk-cls-title" hidden>
+    <div class="desk-modal-card desk-modal-card-wide">
+      <div class="desk-modal-head">
+        <h2 id="desk-cls-title" class="desk-modal-title">Sala de Aula — Professor &amp; Aluno</h2>
+        <button type="button" id="desk-btn-cls-close" class="desk-pane-btn">Fechar</button>
+      </div>
+      <div class="desk-tabs" role="tablist">
+        <button type="button" id="desk-cls-tab-student" class="desk-tab is-active" role="tab" aria-selected="true">Aluno · Estudo &amp; Entrega</button>
+        <button type="button" id="desk-cls-tab-teacher" class="desk-tab" role="tab" aria-selected="false">Professor · Criar Tarefa</button>
+      </div>
+
+      <div id="desk-cls-panel-student" class="desk-hw-form">
+        <div class="desk-cls-header-box">
+          <strong id="desk-cls-active-title">Estudo de Entonação</strong>
+          <div id="desk-cls-meta" class="desk-hw-status-row"></div>
+        </div>
+        <div class="desk-cls-progress-wrap">
+          <div class="desk-cls-progress-head">
+            <span id="desk-cls-progress-text">0/0 (0%)</span>
+            <span id="desk-cls-rec-status" class="desk-cap-pill">Sem gravação vinculada</span>
+          </div>
+          <div class="desk-cls-progress-track"><div id="desk-cls-progress-fill" class="desk-cls-progress-fill"></div></div>
+        </div>
+        <p id="desk-cls-notes-view" class="desk-cls-notes"></p>
+        <div id="desk-cls-checklist" class="desk-cls-checklist"></div>
+        <label class="desk-hw-field">
+          <span id="desk-lbl-cls-reflections">Reflexões de Estudo</span>
+          <textarea id="desk-cls-reflections" class="desk-textarea" rows="3" placeholder="Anotações sobre afinação, fraseado, andamento ou passagens difíceis..."></textarea>
+        </label>
+        <div class="desk-hw-actions">
+          <button type="button" id="desk-btn-cls-import" class="desk-btn">Importar Tarefa</button>
+          <button type="button" id="desk-btn-cls-export-sub" class="desk-btn">Exportar Entrega .sayrpack</button>
+          <button type="button" id="desk-btn-cls-export-md" class="desk-btn is-active">Relatório .md</button>
+        </div>
+      </div>
+
+      <div id="desk-cls-panel-teacher" class="desk-hw-form" hidden>
+        <label class="desk-hw-field">
+          <span id="desk-lbl-cls-title">Título da Tarefa</span>
+          <input id="desk-cls-inp-title" type="text" class="desk-input" maxlength="120" />
+        </label>
+        <div class="desk-hw-grid-2">
+          <label class="desk-hw-field">
+            <span id="desk-lbl-cls-teacher">Professor(a)</span>
+            <input id="desk-cls-inp-teacher" type="text" class="desk-input" maxlength="80" />
+          </label>
+          <label class="desk-hw-field">
+            <span id="desk-lbl-cls-student">Aluno(a)</span>
+            <input id="desk-cls-inp-student" type="text" class="desk-input" maxlength="80" />
+          </label>
+        </div>
+        <div class="desk-hw-grid-2">
+          <label class="desk-hw-field">
+            <span id="desk-lbl-cls-tol">Tolerância (±cents)</span>
+            <input id="desk-cls-inp-tol" type="number" min="5" max="35" value="15" class="desk-input" />
+          </label>
+          <label class="desk-hw-field">
+            <span id="desk-lbl-cls-min">Meta (min)</span>
+            <input id="desk-cls-inp-min" type="number" min="1" max="180" value="15" class="desk-input" />
+          </label>
+        </div>
+        <label class="desk-hw-field">
+          <span id="desk-lbl-cls-notes">Orientações Pedagógicas</span>
+          <textarea id="desk-cls-inp-notes" class="desk-textarea" rows="3"></textarea>
+        </label>
+        <label class="desk-hw-field">
+          <span id="desk-lbl-cls-list">Checklist (1 objetivo por linha)</span>
+          <textarea id="desk-cls-inp-list" class="desk-textarea" rows="4"></textarea>
+        </label>
+        <div class="desk-hw-actions">
+          <button type="button" id="desk-btn-cls-save" class="desk-btn">Salvar na Bancada</button>
+          <button type="button" id="desk-btn-cls-export-task" class="desk-btn is-active">Exportar Tarefa .sayrpack</button>
         </div>
       </div>
     </div>

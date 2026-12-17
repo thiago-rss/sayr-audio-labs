@@ -36,6 +36,14 @@ import {
 } from '../../core/audio/desktopNativeBridge.js';
 import { createDesktopOscBridge, formatOscPreview } from '../../core/audio/desktopOscBridge.js';
 import { createDesktopSessionRecorder, buildRecordedSessionSayrpack } from '../../core/audio/desktopSessionRecorder.js';
+import {
+  loadClassroomState,
+  saveClassroomState,
+  buildClassroomSayrpack,
+  parseClassroomSayrpack,
+  computeClassroomSummary,
+  formatClassroomReportMarkdown
+} from '../../core/hub/desktopClassroomEngine.js';
 import { getDesktopCopy } from './desktopStudioI18n.js';
 
 const STUDIO_LIST = Object.freeze([
@@ -72,6 +80,7 @@ let applyingRemoteSync = false;
 let tapTimestamps = [];
 let scenes = loadDesktopScenes();
 let hwConfig = loadAudioHardwareConfig();
+let classroomState = loadClassroomState();
 const masterDrone = createDesktopMasterDrone();
 
 const oscBridge = createDesktopOscBridge({
@@ -369,6 +378,24 @@ function applyDesktopI18n() {
   setText('desk-btn-hw-apply', c.hwApply);
   setText('desk-btn-rec', sessionRecorder.isRecording() ? c.btnRecStop : c.btnRec);
   setText('desk-btn-marker', c.btnMarker);
+  setText('desk-btn-classroom', c.btnClassroom);
+  setText('desk-cls-title', c.clsTitle);
+  setText('desk-btn-cls-close', c.helpClose);
+  setText('desk-cls-tab-student', c.clsTabStudent);
+  setText('desk-cls-tab-teacher', c.clsTabTeacher);
+  setText('desk-lbl-cls-reflections', c.clsReflections);
+  setText('desk-btn-cls-import', c.clsImportTask);
+  setText('desk-btn-cls-export-sub', c.clsExportSub);
+  setText('desk-btn-cls-export-md', c.clsExportMd);
+  setText('desk-lbl-cls-title', c.clsInpTitle);
+  setText('desk-lbl-cls-teacher', c.clsTeacher);
+  setText('desk-lbl-cls-student', c.clsStudent);
+  setText('desk-lbl-cls-tol', c.clsTol);
+  setText('desk-lbl-cls-min', c.clsMin);
+  setText('desk-lbl-cls-notes', c.clsNotes);
+  setText('desk-lbl-cls-list', c.clsChecklist);
+  setText('desk-btn-cls-save', c.clsSaveBench);
+  setText('desk-btn-cls-export-task', c.clsExportTask);
   document.querySelectorAll('[data-desk-layout]').forEach((b) => {
     const k = b.getAttribute('data-desk-layout');
     if (k === 'focus') b.textContent = c.layoutFocus;
@@ -392,6 +419,7 @@ function applyDesktopI18n() {
       ['C', 'Click'],
       ['D', c.hkDrone],
       ['M', c.hkMarker],
+      ['L', c.hkClassroom],
       ['Esc', c.hkPanic],
       ['Alt + R', c.hkResetSplit],
       ['?', c.hkHelp]
@@ -673,7 +701,143 @@ async function saveWorkbenchToDisk() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function renderClassroomModal() {
+  const a = classroomState.assignment;
+  const titleEl = document.getElementById('desk-cls-active-title');
+  if (titleEl) titleEl.textContent = a.title;
+  const metaEl = document.getElementById('desk-cls-meta');
+  if (metaEl) {
+    metaEl.textContent = '';
+    const pills = [
+      a.teacher ? `Prof: ${a.teacher}` : '',
+      a.student ? `Aluno: ${a.student}` : '',
+      `±${a.targetToleranceCents}¢`,
+      `${a.targetDurationMin} min`,
+      `Maqam ${state.entityId} · ${state.bpm} BPM`
+    ].filter(Boolean);
+    pills.forEach((txt) => {
+      const span = document.createElement('span');
+      span.className = 'desk-cap-pill is-ok';
+      span.textContent = txt;
+      metaEl.appendChild(span);
+    });
+  }
+  const notesEl = document.getElementById('desk-cls-notes-view');
+  if (notesEl) notesEl.textContent = a.notes || '';
+
+  const take = sessionRecorder.getLastTake();
+  const summary = computeClassroomSummary({
+    checklist: a.checklist,
+    practiceSeconds,
+    midiNotes: take?.midiNotes || [],
+    targetToleranceCents: a.targetToleranceCents
+  });
+  const progTxt = document.getElementById('desk-cls-progress-text');
+  if (progTxt) progTxt.textContent = `${summary.completedCount}/${summary.totalCount} (${summary.completionPct}%)`;
+  const progFill = document.getElementById('desk-cls-progress-fill');
+  if (progFill) progFill.style.width = `${summary.completionPct}%`;
+  const recStatus = document.getElementById('desk-cls-rec-status');
+  if (recStatus) {
+    recStatus.classList.toggle('is-ok', Boolean(take));
+    recStatus.textContent = take
+      ? `Take: ${take.durationSec.toFixed(1)}s · ${take.markers.length} marca(s) · ${take.midiNotes.length} MIDI`
+      : 'Sem gravação vinculada';
+  }
+
+  const listEl = document.getElementById('desk-cls-checklist');
+  if (listEl) {
+    listEl.textContent = '';
+    a.checklist.forEach((item, idx) => {
+      const label = document.createElement('label');
+      label.className = `desk-cls-check-row${item.done ? ' is-done' : ''}`;
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = Boolean(item.done);
+      cb.addEventListener('change', () => {
+        classroomState.assignment.checklist[idx].done = cb.checked;
+        classroomState = saveClassroomState(classroomState);
+        renderClassroomModal();
+      });
+      const span = document.createElement('span');
+      span.textContent = item.text;
+      label.append(cb, span);
+      listEl.appendChild(label);
+    });
+  }
+
+  const reflEl = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('desk-cls-reflections'));
+  if (reflEl && document.activeElement !== reflEl) reflEl.value = classroomState.reflections || '';
+
+  const setIn = (id, v) => {
+    const el = /** @type {HTMLInputElement | HTMLTextAreaElement | null} */ (document.getElementById(id));
+    if (el) el.value = String(v ?? '');
+  };
+  setIn('desk-cls-inp-title', a.title);
+  setIn('desk-cls-inp-teacher', a.teacher);
+  setIn('desk-cls-inp-student', a.student);
+  setIn('desk-cls-inp-tol', a.targetToleranceCents);
+  setIn('desk-cls-inp-min', a.targetDurationMin);
+  setIn('desk-cls-inp-notes', a.notes);
+  setIn('desk-cls-inp-list', a.checklist.map((i) => i.text).join('\\n'));
+}
+
+function setClassroomTab(tab) {
+  const isTeacher = tab === 'teacher';
+  document.getElementById('desk-cls-tab-student')?.classList.toggle('is-active', !isTeacher);
+  document.getElementById('desk-cls-tab-teacher')?.classList.toggle('is-active', isTeacher);
+  document.getElementById('desk-cls-tab-student')?.setAttribute('aria-selected', String(!isTeacher));
+  document.getElementById('desk-cls-tab-teacher')?.setAttribute('aria-selected', String(isTeacher));
+  const pStu = document.getElementById('desk-cls-panel-student');
+  const pTch = document.getElementById('desk-cls-panel-teacher');
+  if (pStu) pStu.hidden = isTeacher;
+  if (pTch) pTch.hidden = !isTeacher;
+}
+
+function setClassroomModalOpen(open) {
+  const modal = document.getElementById('desk-classroom-modal');
+  if (!modal) return;
+  modal.hidden = !open;
+  if (open) renderClassroomModal();
+}
+
+function readTeacherFormIntoClassroom() {
+  const getV = (id) => /** @type {HTMLInputElement | HTMLTextAreaElement | null} */ (document.getElementById(id))?.value || '';
+  const lines = getV('desk-cls-inp-list').split(/\\r?\\n/).map((s) => s.trim()).filter(Boolean);
+  classroomState = saveClassroomState({
+    ...classroomState,
+    assignment: {
+      title: getV('desk-cls-inp-title'),
+      teacher: getV('desk-cls-inp-teacher'),
+      student: getV('desk-cls-inp-student'),
+      targetToleranceCents: Number(getV('desk-cls-inp-tol')) || 15,
+      targetDurationMin: Number(getV('desk-cls-inp-min')) || 15,
+      notes: getV('desk-cls-inp-notes'),
+      checklist: lines.length ? lines : classroomState.assignment.checklist
+    }
+  });
+  renderClassroomModal();
+}
+
 function applyImportedPackText(rawText) {
+  const clsParsed = parseClassroomSayrpack(rawText);
+  if (clsParsed.ok && clsParsed.assignment) {
+    classroomState = saveClassroomState({
+      assignment: clsParsed.assignment,
+      reflections: clsParsed.reflections || classroomState.reflections
+    });
+    const s = clsParsed.session || {};
+    if (s.entityId && MAQAM_OPTIONS.some((m) => m.id === s.entityId)) state.entityId = s.entityId;
+    if (Number.isFinite(s.rootQ)) state.rootQ = /** @type {number} */ (s.rootQ);
+    if (Number.isFinite(s.a4Hz)) state.a4Hz = /** @type {number} */ (s.a4Hz);
+    if (Number.isFinite(s.bpm)) { state.bpm = /** @type {number} */ (s.bpm); masterClock.setBpm(state.bpm); }
+    applyTheme();
+    syncFormValues();
+    renderPanes(true);
+    broadcastMasterState();
+    setClassroomTab('student');
+    setClassroomModalOpen(true);
+    return;
+  }
   const parsed = parseWorkbenchSayrpack(rawText, state);
   if (!parsed.ok || !parsed.state) return;
   state = parsed.state;
@@ -985,12 +1149,62 @@ function populateControls() {
     setHwModalOpen(false);
   });
 
+  document.getElementById('desk-btn-classroom')?.addEventListener('click', () => setClassroomModalOpen(true));
+  document.getElementById('desk-btn-cls-close')?.addEventListener('click', () => setClassroomModalOpen(false));
+  document.getElementById('desk-classroom-modal')?.addEventListener('click', (ev) => {
+    if (ev.target === ev.currentTarget) setClassroomModalOpen(false);
+  });
+  document.getElementById('desk-cls-tab-student')?.addEventListener('click', () => setClassroomTab('student'));
+  document.getElementById('desk-cls-tab-teacher')?.addEventListener('click', () => setClassroomTab('teacher'));
+  document.getElementById('desk-cls-reflections')?.addEventListener('input', (ev) => {
+    classroomState.reflections = /** @type {HTMLTextAreaElement} */ (ev.target).value;
+    classroomState = saveClassroomState(classroomState);
+  });
+  document.getElementById('desk-btn-cls-import')?.addEventListener('click', openWorkbenchFromDisk);
+  document.getElementById('desk-btn-cls-save')?.addEventListener('click', () => {
+    readTeacherFormIntoClassroom();
+    setClassroomTab('student');
+  });
+  document.getElementById('desk-btn-cls-export-task')?.addEventListener('click', async () => {
+    readTeacherFormIntoClassroom();
+    const pack = buildClassroomSayrpack({ kind: 'teacher-assignment', session: state, assignment: classroomState.assignment });
+    const fname = `sayr-tarefa-${state.entityId}-${state.bpm}bpm.sayrpack`;
+    await downloadOrSaveBlob(new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' }), fname, 'application/json', '.sayrpack');
+  });
+  document.getElementById('desk-btn-cls-export-sub')?.addEventListener('click', async () => {
+    const take = sessionRecorder.getLastTake();
+    const pack = buildClassroomSayrpack({
+      kind: 'student-submission',
+      session: state,
+      assignment: classroomState.assignment,
+      reflections: classroomState.reflections,
+      practiceSeconds,
+      recording: take ? { ...take, wavFilename: `sayr-rec-${state.entityId}-${state.bpm}bpm.wav` } : null
+    });
+    const fname = `sayr-entrega-${state.entityId}-${state.bpm}bpm.sayrpack`;
+    await downloadOrSaveBlob(new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' }), fname, 'application/json', '.sayrpack');
+  });
+  document.getElementById('desk-btn-cls-export-md')?.addEventListener('click', async () => {
+    const take = sessionRecorder.getLastTake();
+    const md = formatClassroomReportMarkdown({
+      assignment: classroomState.assignment,
+      session: state,
+      recording: take,
+      practiceSeconds,
+      reflections: classroomState.reflections
+    });
+    const fname = `sayr-relatorio-${state.entityId}-${state.bpm}bpm.md`;
+    await downloadOrSaveBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), fname, 'text/markdown', '.md');
+  });
+
   document.addEventListener('keydown', (ev) => {
     const tag = (document.activeElement?.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
     const modal = document.getElementById('desk-shortcuts-modal');
     const hwModal = document.getElementById('desk-hw-modal');
+    const clsModal = document.getElementById('desk-classroom-modal');
     if (ev.key === 'Escape') {
+      if (clsModal && !clsModal.hidden) { setClassroomModalOpen(false); return; }
       if (hwModal && !hwModal.hidden) { setHwModalOpen(false); return; }
       if (modal && !modal.hidden) { setShortcutsModalOpen(false); return; }
       panicStopAll();
@@ -1010,6 +1224,9 @@ function populateControls() {
     }
     else if (ev.key.toLowerCase() === 'm' && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
       sessionRecorder.addMarker();
+    }
+    else if (ev.key.toLowerCase() === 'l' && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+      setClassroomModalOpen(Boolean(clsModal?.hidden));
     }
     else if (ev.altKey && ev.key.toLowerCase() === 'r') {
       state.colRatio = 0.56;

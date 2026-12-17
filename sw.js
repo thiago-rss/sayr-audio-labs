@@ -52,6 +52,7 @@ const PRECACHE_ASSETS = [
   './core/audio/desktopNativeBridge.js',
   './core/audio/desktopOscBridge.js',
   './core/audio/desktopSessionRecorder.js',
+  './core/hub/desktopClassroomEngine.js',
   './portal/js/portalStudioHub.js'
 ];
 

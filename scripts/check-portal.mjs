@@ -35,6 +35,7 @@ const jsFiles = [
   'core/audio/desktopNativeBridge.js',
   'core/audio/desktopOscBridge.js',
   'core/audio/desktopSessionRecorder.js',
+  'core/hub/desktopClassroomEngine.js',
   'portal/js/desktopStudio.js',
   'sw.js'
 ];
@@ -405,3 +406,44 @@ assert.equal(recPack.recording.markerCount, 1);
 assert.ok(!recPack.recording.markers[0].label.includes('<'));
 assert.equal(recPack.recording.noteCount, 1);
 console.log('  ✓ Fase N3: desktopSessionRecorder.js (WAV PCM 16-bit + .sayrpack anotado) OK');
+
+const clsMod = await import(new URL('../core/hub/desktopClassroomEngine.js', import.meta.url).href);
+const taskPack = clsMod.buildClassroomSayrpack({
+  kind: 'teacher-assignment',
+  session: { entityId: 'hijaz', rootQ: 4, a4Hz: 432, bpm: 92, layout: 'trio', panes: ['oud', 'melograph', 'iqa'] },
+  assignment: {
+    title: 'Estudo Hijaz <script>',
+    teacher: 'Prof. Sayr',
+    student: 'Aluno 1',
+    targetToleranceCents: 12,
+    targetDurationMin: 20,
+    notes: 'Manter a segunda aumentada expressiva e estável.',
+    checklist: ['Estabilizar tônica', 'Entoar fraseado lento']
+  }
+});
+assert.equal(taskPack.kind, 'teacher-assignment');
+assert.ok(!taskPack.assignment.title.includes('<'));
+const parsedTask = clsMod.parseClassroomSayrpack(JSON.stringify(taskPack));
+assert.equal(parsedTask.ok, true);
+assert.equal(parsedTask.session.entityId, 'hijaz');
+assert.equal(parsedTask.assignment.checklist.length, 2);
+const pollutedTask = clsMod.parseClassroomSayrpack('{"__proto__":{"polluted":true},"schema":"sayrpack/v1","kind":"teacher-assignment"}');
+assert.equal(pollutedTask.ok, true);
+assert.equal(({}).polluted, undefined);
+const clsSummary = clsMod.computeClassroomSummary({
+  checklist: [{ id: '1', text: 'A', done: true }, { id: '2', text: 'B', done: false }],
+  practiceSeconds: 420,
+  midiNotes: [{ centsFrom12Tet: -8 }, { centsFrom12Tet: 10 }, { centsFrom12Tet: 24 }],
+  targetToleranceCents: 12
+});
+assert.equal(clsSummary.completionPct, 50);
+assert.equal(clsSummary.withinTolerancePct, 67);
+const mdReport = clsMod.formatClassroomReportMarkdown({
+  assignment: { ...parsedTask.assignment, checklist: [{ id: '1', text: 'Estabilizar tônica', done: true }, { id: '2', text: 'Entoar fraseado lento', done: false }] },
+  session: taskPack.session,
+  recording: { durationSec: 25.5, sampleRate: 48000, markers: [{ timeSec: 6.2, label: 'Modulação' }], midiNotes: [{ centsFrom12Tet: -5 }] },
+  practiceSeconds: 420,
+  reflections: 'Boa estabilidade no registro grave.'
+});
+assert.ok(mdReport.includes('# Sayr Desktop Studio') && mdReport.includes('- [x] Estabilizar tônica') && mdReport.includes('Modulação'));
+console.log('  ✓ Fase N4: desktopClassroomEngine.js (Professor–Aluno .sayrpack, anti-XSS, métricas & Relatório .md) OK');
