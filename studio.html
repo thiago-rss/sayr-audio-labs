@@ -202,11 +202,19 @@
             </select>
           </label>
           <label class="desk-hw-field">
-            <span id="desk-lbl-hw-osc">Porta OSC UDP</span>
+            <span id="desk-lbl-hw-osc">Porta OSC Saída</span>
             <input id="desk-inp-hw-osc" type="number" min="1024" max="65535" value="9000" class="desk-input" />
           </label>
+          <label class="desk-hw-field">
+            <span id="desk-lbl-hw-osc-in">Porta OSC Entrada</span>
+            <input id="desk-inp-hw-osc-in" type="number" min="1024" max="65535" value="9001" class="desk-input" />
+          </label>
+        </div>
+        <div class="desk-hw-status-row">
+          <span id="desk-osc-live" class="desk-cap-pill">OSC IN: inativo</span>
         </div>
         <div class="desk-hw-actions">
+          <button type="button" id="desk-btn-osc-listen" class="desk-btn">Escutar OSC</button>
           <button type="button" id="desk-btn-hw-refresh" class="desk-btn">Atualizar dispositivos</button>
           <button type="button" id="desk-btn-hw-apply" class="desk-btn is-active">Aplicar</button>
         </div>

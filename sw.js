@@ -50,6 +50,7 @@ const PRECACHE_ASSETS = [
   './core/audio/desktopMasterDrone.js',
   './core/audio/desktopMasterClock.js',
   './core/audio/desktopNativeBridge.js',
+  './core/audio/desktopOscBridge.js',
   './portal/js/portalStudioHub.js'
 ];
 

@@ -14,7 +14,8 @@ export const DEFAULT_AUDIO_HW_CONFIG = Object.freeze({
   midiInput: 'all',
   bufferFrames: 128,
   sampleRate: 48000,
-  oscPort: 9000
+  oscPort: 9000,
+  oscListenPort: 9001
 });
 
 export function estimateRoundtripLatencyMs(bufferFrames = 128, sampleRate = 48000) {
@@ -31,13 +32,15 @@ export function sanitizeAudioHardwareConfig(raw = {}) {
   const buf = Number(raw?.bufferFrames);
   const sr = Number(raw?.sampleRate);
   const port = Math.round(Number(raw?.oscPort));
+  const listenPort = Math.round(Number(raw?.oscListenPort));
   return {
     inputDevice: safeStr(raw?.inputDevice, DEFAULT_AUDIO_HW_CONFIG.inputDevice),
     outputDevice: safeStr(raw?.outputDevice, DEFAULT_AUDIO_HW_CONFIG.outputDevice),
     midiInput: safeStr(raw?.midiInput, DEFAULT_AUDIO_HW_CONFIG.midiInput),
     bufferFrames: BUFFER_SIZES.includes(buf) ? buf : DEFAULT_AUDIO_HW_CONFIG.bufferFrames,
     sampleRate: SAMPLE_RATES.includes(sr) ? sr : DEFAULT_AUDIO_HW_CONFIG.sampleRate,
-    oscPort: Number.isFinite(port) && port >= 1024 && port <= 65535 ? port : DEFAULT_AUDIO_HW_CONFIG.oscPort
+    oscPort: Number.isFinite(port) && port >= 1024 && port <= 65535 ? port : DEFAULT_AUDIO_HW_CONFIG.oscPort,
+    oscListenPort: Number.isFinite(listenPort) && listenPort >= 1024 && listenPort <= 65535 ? listenPort : DEFAULT_AUDIO_HW_CONFIG.oscListenPort
   };
 }
 

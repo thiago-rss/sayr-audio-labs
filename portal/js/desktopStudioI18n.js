@@ -67,7 +67,10 @@ export const DESKTOP_COPY = Object.freeze({
     hwOsc: 'Porta OSC UDP',
     hwRefresh: 'Atualizar dispositivos',
     hwApply: 'Aplicar',
-    hwLatency: 'Latência ida/volta'
+    hwLatency: 'Latência ida/volta',
+    hwOscIn: 'Porta OSC Entrada',
+    oscListen: 'Escutar OSC',
+    oscStop: 'Parar OSC'
   },
   en: {
     backPortal: '← Portal',
@@ -131,7 +134,10 @@ export const DESKTOP_COPY = Object.freeze({
     hwOsc: 'OSC UDP Port',
     hwRefresh: 'Refresh devices',
     hwApply: 'Apply',
-    hwLatency: 'Round-trip latency'
+    hwLatency: 'Round-trip latency',
+    hwOscIn: 'OSC Input Port',
+    oscListen: 'Listen OSC',
+    oscStop: 'Stop OSC'
   },
   es: {
     backPortal: '← Portal',
@@ -195,7 +201,10 @@ export const DESKTOP_COPY = Object.freeze({
     hwOsc: 'Puerto OSC UDP',
     hwRefresh: 'Actualizar dispositivos',
     hwApply: 'Aplicar',
-    hwLatency: 'Latencia ida/vuelta'
+    hwLatency: 'Latencia ida/vuelta',
+    hwOscIn: 'Puerto OSC Entrada',
+    oscListen: 'Escuchar OSC',
+    oscStop: 'Detener OSC'
   },
   fr: {
     backPortal: '← Portail',
@@ -259,7 +268,10 @@ export const DESKTOP_COPY = Object.freeze({
     hwOsc: 'Port OSC UDP',
     hwRefresh: 'Actualiser',
     hwApply: 'Appliquer',
-    hwLatency: 'Latence aller-retour'
+    hwLatency: 'Latence aller-retour',
+    hwOscIn: 'Port OSC Entrée',
+    oscListen: 'Écouter OSC',
+    oscStop: 'Arrêter OSC'
   },
   ar: {
     backPortal: '→ البوابة',
@@ -323,7 +335,10 @@ export const DESKTOP_COPY = Object.freeze({
     hwOsc: 'منفذ OSC UDP',
     hwRefresh: 'تحديث الأجهزة',
     hwApply: 'تطبيق',
-    hwLatency: 'زمن التأخير الكلي'
+    hwLatency: 'زمن التأخير الكلي',
+    hwOscIn: 'منفذ OSC الوارد',
+    oscListen: 'استماع OSC',
+    oscStop: 'إيقاف OSC'
   },
   tr: {
     backPortal: '← Portal',
@@ -387,7 +402,10 @@ export const DESKTOP_COPY = Object.freeze({
     hwOsc: 'OSC UDP Portu',
     hwRefresh: 'Aygıtları yenile',
     hwApply: 'Uygula',
-    hwLatency: 'Gidiş-dönüş gecikmesi'
+    hwLatency: 'Gidiş-dönüş gecikmesi',
+    hwOscIn: 'OSC Giriş Portu',
+    oscListen: 'OSC Dinle',
+    oscStop: 'OSC Durdur'
   }
 });
 

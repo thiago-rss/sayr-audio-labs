@@ -34,6 +34,7 @@ import {
   probeDesktopAudioMidiDevices,
   applyDesktopAudioConfig
 } from '../../core/audio/desktopNativeBridge.js';
+import { createDesktopOscBridge, formatOscPreview } from '../../core/audio/desktopOscBridge.js';
 import { getDesktopCopy } from './desktopStudioI18n.js';
 
 const STUDIO_LIST = Object.freeze([
@@ -71,6 +72,52 @@ let tapTimestamps = [];
 let scenes = loadDesktopScenes();
 let hwConfig = loadAudioHardwareConfig();
 const masterDrone = createDesktopMasterDrone();
+
+const oscBridge = createDesktopOscBridge({
+  onStatusChange: (status) => {
+    const c = getDesktopCopy(state.lang);
+    const btn = document.getElementById('desk-btn-osc-listen');
+    const live = document.getElementById('desk-osc-live');
+    if (btn) {
+      btn.classList.toggle('is-active', status.listening);
+      btn.textContent = status.listening ? c.oscStop : c.oscListen;
+    }
+    if (live) {
+      live.classList.toggle('is-ok', status.listening);
+      live.textContent = status.detail || (status.listening ? `OSC IN: 127.0.0.1:${status.port}` : 'OSC IN: inativo');
+    }
+  },
+  onOscMessage: (msg) => {
+    if (!msg) return;
+    const live = document.getElementById('desk-osc-live');
+    if (live) live.textContent = formatOscPreview(msg);
+    let changed = false;
+    if (Number.isFinite(msg.bpm) && msg.bpm !== state.bpm) {
+      state.bpm = /** @type {number} */ (msg.bpm);
+      masterClock.setBpm(state.bpm);
+      syncBridge.publishTransportEvent({ action: 'bpm', bpm: state.bpm });
+      changed = true;
+    }
+    if (msg.entityId && msg.entityId !== state.entityId) {
+      state.entityId = msg.entityId;
+      changed = true;
+    }
+    if (Number.isFinite(msg.rootQ) && msg.rootQ !== state.rootQ) {
+      state.rootQ = /** @type {number} */ (msg.rootQ);
+      changed = true;
+    }
+    if (Number.isFinite(msg.a4Hz) && msg.a4Hz !== state.a4Hz) {
+      state.a4Hz = /** @type {number} */ (msg.a4Hz);
+      changed = true;
+    }
+    if (msg.action === 'start' && !transportRunning) toggleMasterTransport();
+    else if (msg.action === 'stop' && transportRunning) toggleMasterTransport();
+    if (changed) {
+      syncFormValues();
+      broadcastMasterState();
+    }
+  }
+});
 /** @type {ReturnType<typeof setTimeout> | null} */
 let beatLedTimer = null;
 let practiceSeconds = 0;
@@ -239,6 +286,7 @@ function broadcastMasterState() {
     lessonTitle: `Maqam ${state.entityId}`,
     ...payload
   });
+  oscBridge.sendContext({ entityId: state.entityId, rootQ: state.rootQ, a4Hz: state.a4Hz }, hwConfig.oscPort);
 }
 
 function applyDesktopI18n() {
@@ -272,6 +320,8 @@ function applyDesktopI18n() {
   setText('desk-lbl-hw-buf', c.hwBuf);
   setText('desk-lbl-hw-sr', c.hwSr);
   setText('desk-lbl-hw-osc', c.hwOsc);
+  setText('desk-lbl-hw-osc-in', c.hwOscIn);
+  setText('desk-btn-osc-listen', oscBridge.isListening() ? c.oscStop : c.oscListen);
   setText('desk-btn-hw-refresh', c.hwRefresh);
   setText('desk-btn-hw-apply', c.hwApply);
   document.querySelectorAll('[data-desk-layout]').forEach((b) => {
@@ -355,9 +405,11 @@ async function refreshHardwareModal() {
   const bufEl = /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-hw-buf'));
   const srEl = /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-hw-sr'));
   const oscEl = /** @type {HTMLInputElement | null} */ (document.getElementById('desk-inp-hw-osc'));
+  const oscInEl = /** @type {HTMLInputElement | null} */ (document.getElementById('desk-inp-hw-osc-in'));
   if (bufEl) bufEl.value = String(hwConfig.bufferFrames);
   if (srEl) srEl.value = String(hwConfig.sampleRate);
   if (oscEl) oscEl.value = String(hwConfig.oscPort);
+  if (oscInEl) oscInEl.value = String(hwConfig.oscListenPort || 9001);
   updateHwLatencyBadge();
 }
 
@@ -843,6 +895,14 @@ function populateControls() {
   document.getElementById('desk-btn-hw-refresh')?.addEventListener('click', refreshHardwareModal);
   document.getElementById('desk-sel-hw-buf')?.addEventListener('change', updateHwLatencyBadge);
   document.getElementById('desk-sel-hw-sr')?.addEventListener('change', updateHwLatencyBadge);
+  document.getElementById('desk-btn-osc-listen')?.addEventListener('click', async () => {
+    const inPort = Number(/** @type {HTMLInputElement | null} */ (document.getElementById('desk-inp-hw-osc-in'))?.value || hwConfig.oscListenPort || 9001);
+    if (oscBridge.isListening()) {
+      await oscBridge.stopListener();
+    } else {
+      await oscBridge.startListener(inPort);
+    }
+  });
   document.getElementById('desk-btn-hw-apply')?.addEventListener('click', async () => {
     const nextCfg = {
       inputDevice: /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-hw-in'))?.value || 'default',
@@ -850,7 +910,8 @@ function populateControls() {
       midiInput: /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-hw-midi'))?.value || 'all',
       bufferFrames: Number(/** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-hw-buf'))?.value || 128),
       sampleRate: Number(/** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-hw-sr'))?.value || 48000),
-      oscPort: Number(/** @type {HTMLInputElement | null} */ (document.getElementById('desk-inp-hw-osc'))?.value || 9000)
+      oscPort: Number(/** @type {HTMLInputElement | null} */ (document.getElementById('desk-inp-hw-osc'))?.value || 9000),
+      oscListenPort: Number(/** @type {HTMLInputElement | null} */ (document.getElementById('desk-inp-hw-osc-in'))?.value || 9001)
     };
     hwConfig = await applyDesktopAudioConfig(nextCfg);
     updateHwLatencyBadge();

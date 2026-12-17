@@ -33,6 +33,7 @@ const jsFiles = [
   'core/audio/instrumentAudioRegistry.js',
   'core/audio/desktopMasterClock.js',
   'core/audio/desktopNativeBridge.js',
+  'core/audio/desktopOscBridge.js',
   'portal/js/desktopStudio.js',
   'sw.js'
 ];
@@ -369,3 +370,17 @@ assert.ok(fs.existsSync(iconPath), 'Ícone Tauri icons/icon.png deve existir');
 const iconHdr = fs.readFileSync(iconPath).subarray(0, 8);
 assert.deepEqual([...iconHdr], [137, 80, 78, 71, 13, 10, 26, 10], 'icons/icon.png deve ter assinatura PNG válida');
 console.log('  ✓ Fase N1: desktopNativeBridge.js (latência, sanitização) & ícones Tauri RGBA PNG OK');
+
+const oscMod = await import(new URL('../core/audio/desktopOscBridge.js', import.meta.url).href);
+const oscNorm = oscMod.normalizeIncomingOscPayload({ address: '/sayr/maqam', entity_id: 'maqam_hijaz', root_q: 4, bpm: 132, a4_hz: 432 });
+assert.equal(oscNorm?.entityId, 'hijaz');
+assert.equal(oscNorm?.rootQ, 4);
+assert.equal(oscNorm?.bpm, 132);
+assert.equal(oscNorm?.a4Hz, 432);
+assert.equal(oscMod.normalizeIncomingOscPayload({ address: '/evil/hack' }), null);
+let gotOsc = null;
+const oscBr = oscMod.createDesktopOscBridge({ onOscMessage: (m) => { gotOsc = m; } });
+assert.equal(oscBr.injectTestMessage({ address: '/sayr/bpm', action: 'bpm', bpm: 118 }), true);
+assert.equal(gotOsc?.bpm, 118);
+assert.ok(oscMod.formatOscPreview(gotOsc).includes('118 BPM'));
+console.log('  ✓ Fase N2: desktopOscBridge.js (OSC 1.0 bidirecional, sanitização & preview) OK');
