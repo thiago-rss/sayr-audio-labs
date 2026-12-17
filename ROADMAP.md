@@ -2,11 +2,11 @@
 
 > Guia técnico e musical para as próximas fases do **Sayr Studio** (`desktop-macos/` — SwiftUI + Metal GPU + CoreAudio/C++20 `SayrDSPKernel` + Tauri Desktop Sync).
 >
-> **Estado Atual (Base v9.5):** Suíte nativa de 5 portais (`Oud Visualizer`, `Sayr FretLab`, `Sayr MicroLab`, `Sayr Melograph`, `Sayr Iqa' Studio`), motor `SayrDSPKernel` C++20 lock-free com 5 modelos físicos (`Oud`, `Violão`, `Qanun`, `Ney`, `Arco`), ressonância simpática de cordas, drone em 3 texturas, difusão allpass + convolução IR vDSP, osciloscópio + EQ de 3 bandas em tempo real, glissando/vibrato com trilha luminosa, histograma de entonação ao vivo no Melograph e roda rítmica 360° com ondas diferenciadas por golpe.
+> **Estado Atual (Ciclo Completo v14.0.0 — Fases 1 a 5 Concluídas):** Suíte nativa macOS multi-janelas com `SayrDSPKernel v2` (pitch-bend contínuo lock-free, MPE ±48st, percussão modal Bessel, 5 IRs curados até 8192 taps, compressor óptico/limiter, espectro 32 bandas), Melograph científico (vibrato Hz, ornamentos, comparador de temperamentos, auto-A4 e histórico local), Iqa' sequenciador A→B→C com Auto-Fill e Stems WAV multi-faixa, CoreMIDI Virtual Out 14-bit, AnaMark `.tun`, suíte de testes C++20/Swift e empacotamento `.dmg`.
 
 ---
 
-## Fase 1 — Expressividade, Física e Micro-Dinâmica de Instrumentos (v10.0)
+## [x] Fase 1 — Expressividade, Física e Micro-Dinâmica de Instrumentos (v10.0) — Concluído
 
 **Objetivo:** Aproximar a resposta tátil e acústica do Oud, do FretLab e do MicroLab à sensação orgânica de instrumentos acústicos reais e controladores expressivos modernos.
 
@@ -26,7 +26,7 @@
 
 ---
 
-## Fase 2 — Motor Sonoro `SayrDSP Core v2` (v11.0)
+## [x] Fase 2 — Motor Sonoro `SayrDSP Core v2` (v11.0) — Concluído
 
 **Objetivo:** Consolidar o `SayrDSPKernel` como um motor de síntese física e espacialização de nível de estúdio, mantendo latência sub-5 ms e zero alocações na thread de áudio.
 
@@ -44,7 +44,7 @@
 
 ---
 
-## Fase 3 — Melograph & Pedagogia Inteligente (v12.0)
+## [x] Fase 3 — Melograph & Pedagogia Inteligente (v12.0) — Concluído
 
 **Objetivo:** Transformar o `Sayr Melograph` e os Dossiês de Estudo em um laboratório completo de afinação, fraseado modal (*Sayr*) e prática deliberada.
 
@@ -60,7 +60,7 @@
 
 ---
 
-## Fase 4 — Ritmo, Composição & Interoperabilidade DAW / AUv3 (v13.0)
+## [x] Fase 4 — Ritmo, Composição & Interoperabilidade DAW / AUv3 (v13.0) — Concluído
 
 **Objetivo:** Integrar o Sayr Studio ao fluxo profissional de produção musical no macOS (Logic Pro, Ableton Live, Reaper, Dorico, MuseScore).
 
@@ -76,7 +76,7 @@
 
 ---
 
-## Fase 5 — Ecossistema Nativo macOS, Performance & Distribuição (v14.0)
+## [x] Fase 5 — Ecossistema Nativo macOS, Performance & Distribuição (v14.0) — Concluído
 
 **Objetivo:** Elevar o acabamento, a confiabilidade e a distribuição do aplicativo macOS ao padrão de software criativo de referência.
 
