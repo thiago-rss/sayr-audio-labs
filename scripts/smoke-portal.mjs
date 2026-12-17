@@ -22,6 +22,7 @@ const MIME = {
 function findChrome() {
   for (const p of [
     process.env.CHROME_PATH,
+    process.env.CHROME_BIN,
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     '/Applications/Chromium.app/Contents/MacOS/Chromium',
     '/usr/bin/google-chrome',
@@ -172,6 +173,8 @@ try {
   console.log('  ✓ Árabe RTL + tema claro (fez_ivory) + arquitetura editorial sincronizados');
 
   const wbCheck = await evalJs(`(() => {
+    document.getElementById('btn-toggle-workbench')?.click();
+    const wbVisible = !document.getElementById('workbench-section')?.hidden;
     const tabs = document.querySelectorAll('#portal-workbench-tabs button').length;
     const recipes = document.querySelectorAll('#portal-workbench-body [data-recipe-id]').length;
     document.querySelector('[data-recipe-id="rec_hijaz_strings_432"]')?.click();
@@ -185,9 +188,10 @@ try {
     const hasSpark = Boolean(document.querySelector('.wb-sparkline-svg'));
     document.querySelector('[data-wb-tab="vault"]')?.click();
     const vaultCount = document.querySelectorAll('#portal-workbench-body .wb-card').length;
-    return { tabs, recipes, afterRecipeHref, evoHas92: evoText.includes('92%'), hasSpark, vaultCount };
+    return { wbVisible, tabs, recipes, afterRecipeHref, evoHas92: evoText.includes('92%'), hasSpark, vaultCount };
   })()`);
-  assert.equal(wbCheck.tabs, 5, 'Workbench deve renderizar 5 abas');
+  assert.equal(wbCheck.wbVisible, true, 'Botão Câmara do Atelier deve expandir #workbench-section');
+  assert.equal(wbCheck.tabs, 6, 'Workbench deve renderizar 6 abas (incl. Studio Hub)');
   assert.equal(wbCheck.recipes, 6, 'Workbench deve renderizar 6 receitas multi-estúdio');
   assert.ok(wbCheck.afterRecipeHref.includes('#s='), 'Receita deve atualizar links #s=...');
   assert.equal(wbCheck.evoHas92 && wbCheck.hasSpark && wbCheck.vaultCount >= 1, true, 'Cofre + Evolução Local falhou: ' + JSON.stringify(wbCheck));

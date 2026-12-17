@@ -727,3 +727,103 @@ body[data-colorblind="1"] .sayr-card {
     transform: none;
   }
 }
+
+/* ==========================================================================
+   11. STUDIO-SPECIFIC INSTRUMENT-FIRST ERGONOMICS (v2.10.0)
+   Enxugamento vertical de cromo e protagonismo do palco nos 5 estúdios
+   ========================================================================== */
+
+/* --- 11A. Oud Visualizer: Braço Protagonista + Cadência Telemetria --- */
+.studio-header {
+  padding-block: 8px;
+}
+
+.command-bar-shell {
+  margin-block: 6px 10px;
+}
+
+.cadence-bar {
+  border-color: color-mix(in srgb, var(--sayr-brass) 28%, var(--sayr-line));
+  box-shadow: inset 0 1px 0 var(--sayr-specular);
+  font-variant-numeric: tabular-nums;
+}
+
+.neck-showcase {
+  padding-block: 14px;
+}
+
+/* --- 11B. Sayr Melograph: Observatório Óptico & HUD Astronômico --- */
+.sayr-topbar {
+  gap: 8px;
+}
+
+.sayr-glass-pod {
+  border-color: color-mix(in srgb, var(--sayr-brass) 24%, var(--sayr-line));
+  box-shadow:
+    inset 0 1px 0 var(--sayr-specular),
+    0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.sayr-stage-pill {
+  border: 1px solid color-mix(in srgb, var(--sayr-brass) 34%, var(--sayr-line));
+  box-shadow: inset 0 1px 0 var(--sayr-specular);
+  letter-spacing: 0.04em;
+}
+
+.sayr-verdict-card {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* --- 11C. Sayr FretLab: Bancada de Luteria Limpa --- */
+.topbar {
+  padding-block: 8px;
+}
+
+.atelier-cmd-wrap {
+  margin-block: 6px 10px;
+}
+
+.stage-scale-trigger,
+.stage-tuning-pill {
+  border-color: color-mix(in srgb, var(--sayr-brass) 34%, var(--sayr-line));
+  box-shadow: inset 0 1px 0 var(--sayr-specular);
+}
+
+/* --- 11D. Sayr MicroLab: Palco Teclado-Primeiro --- */
+.stage-legend-bar {
+  border-bottom: 1px solid color-mix(in srgb, var(--sayr-brass) 18%, var(--sayr-line));
+  padding-bottom: 8px;
+}
+
+.stage-live-readout {
+  letter-spacing: 0.04em;
+  color: var(--sayr-brass);
+}
+
+/* --- 11E. Sayr Iqa' Studio: Roda 360° Astronômica & Deck Limpo --- */
+.atelier-topbar {
+  padding-block: 8px;
+}
+
+.wheel-stage-host {
+  border-radius: var(--sayr-radius-stage);
+  padding: 16px;
+}
+
+.atelier-deck {
+  border-color: color-mix(in srgb, var(--sayr-brass) 24%, var(--sayr-line));
+  box-shadow:
+    inset 0 1px 0 var(--sayr-specular),
+    var(--sayr-card-shadow);
+}
+
+.deck-tabs {
+  gap: 6px;
+}
+
+.deck-tab.is-active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 4px 14px var(--sayr-brass-glow);
+}

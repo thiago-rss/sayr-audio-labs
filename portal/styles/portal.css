@@ -696,3 +696,48 @@ body[data-colorblind="1"] .portal-menu-row.is-active {
 .portal-panel[hidden] {
   display: none;
 }
+
+/* Jornada do Portal + Aura Luminosa dos Arcos (v2.10.0) */
+.portal-journey-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.portal-journey-chip {
+  padding: 6px 13px;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+}
+
+.portal-arch-card.is-journey-match {
+  border-color: color-mix(in srgb, var(--portal-accent) 72%, var(--portal-border));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 18%, transparent),
+    0 18px 42px rgba(0, 0, 0, 0.28),
+    0 0 0 1px color-mix(in srgb, var(--portal-accent) 32%, transparent);
+}
+
+.portal-arch-card.is-journey-dim {
+  opacity: 0.46;
+  transform: scale(0.985);
+}
+
+.portal-arch-card.is-journey-dim:hover {
+  opacity: 0.92;
+  transform: translateY(-2px);
+}
+
+.portal-arch-card:hover .portal-studio-emblem {
+  transform: scale(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 0 22px color-mix(in srgb, var(--portal-accent) 44%, transparent);
+}
+
+.portal-arch-card .portal-studio-emblem {
+  transition: transform 0.26s ease, box-shadow 0.26s ease;
+}

@@ -43,6 +43,7 @@ const state = {
   rootQ: 0,
   a4Hz: 440,
   temperamentId: 'arabic_24tet',
+  journeyId: 'all',
   /** @type {any} */
   inspectedPack: null,
   packError: false,
@@ -445,6 +446,33 @@ function renderAll() {
     themeGrid.replaceChildren(frag);
   }
 
+
+  // Seletor de Jornada do Portal (ilumina estúdios relevantes sem quebrar a simetria 3+2)
+  const journeyBar = document.getElementById('portal-journey-bar');
+  const JOURNEYS = [
+    { id: 'all', pt: 'Todos (5)', en: 'All (5)', studios: ['oud', 'melograph', 'fretlab', 'microlab', 'iqa'] },
+    { id: 'strings', pt: 'Cordas & Maqam', en: 'Strings & Maqam', studios: ['oud', 'fretlab', 'melograph'] },
+    { id: 'voice', pt: 'Voz & Afinação', en: 'Voice & Pitch', studios: ['melograph', 'oud', 'iqa'] },
+    { id: 'keys', pt: 'Teclado & Ritmo', en: 'Keys & Rhythm', studios: ['microlab', 'iqa', 'melograph'] }
+  ];
+  const activeJourney = JOURNEYS.find((j) => j.id === state.journeyId) || JOURNEYS[0];
+  if (journeyBar) {
+    const jFrag = document.createDocumentFragment();
+    for (const j of JOURNEYS) {
+      const lbl = state.lang === 'pt' ? j.pt : j.en;
+      const b = mkEl('button', 'portal-chip portal-journey-chip' + (j.id === activeJourney.id ? ' is-active' : ''), lbl);
+      b.type = 'button';
+      b.dataset.journey = j.id;
+      b.setAttribute('aria-pressed', String(j.id === activeJourney.id));
+      b.addEventListener('click', () => {
+        state.journeyId = j.id;
+        renderAll();
+      });
+      jFrag.append(b);
+    }
+    journeyBar.replaceChildren(jFrag);
+  }
+
   // Os Cinco Portais dos Estúdios (constelação simétrica 3 + 2)
   const studioGrid = document.getElementById('portal-studios-grid');
   if (studioGrid) {
@@ -460,6 +488,11 @@ function renderAll() {
     SAYR_STUDIOS.forEach((st, idx) => {
       const card = mkEl('article', 'portal-studio-card portal-arch-card' + (st.status === 'roadmap' ? ' is-roadmap' : ''));
       card.dataset.studio = st.id;
+      if (activeJourney.id !== 'all') {
+        const matched = activeJourney.studios.includes(st.id);
+        card.classList.toggle('is-journey-match', matched);
+        card.classList.toggle('is-journey-dim', !matched);
+      }
       const crown = mkEl('div', 'portal-arch-crown');
       crown.append(
         mkEl('span', 'portal-arch-numeral', romanNumerals[idx] || String(idx + 1)),
