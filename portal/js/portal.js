@@ -105,6 +105,31 @@ function createSayrMedallionSvg(accent) {
 }
 
 
+
+function createArchGlyphSvg(archId) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('class', 'portal-arch-glyph');
+  svg.setAttribute('aria-hidden', 'true');
+  const add = (tag, attrs) => {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    svg.append(el);
+  };
+  if (archId === 'fluid') {
+    add('rect', { x: 2, y: 3, width: 12, height: 10, rx: 5 });
+  } else if (archId === 'faceted') {
+    add('polygon', { points: '5,2 11,2 14,5 14,11 11,14 5,14 2,11 2,5' });
+  } else if (archId === 'editorial') {
+    add('rect', { x: 2, y: 2.5, width: 12, height: 11, rx: 2 });
+    add('rect', { x: 4.2, y: 4.7, width: 7.6, height: 6.6, rx: 1, 'stroke-opacity': '0.65' });
+  } else {
+    add('rect', { x: 2.5, y: 2.5, width: 11, height: 11, rx: 1 });
+    add('line', { x1: 5, y1: 2.5, x2: 5, y2: 13.5, 'stroke-width': '2.2' });
+  }
+  return svg;
+}
+
 function createStudioEmblemSvg(studioId) {
   const wrap = mkEl('span', 'portal-studio-emblem');
   wrap.setAttribute('aria-hidden', 'true');
@@ -408,10 +433,11 @@ function renderAll() {
     const frag = document.createDocumentFragment();
     ARCHITECTURES.forEach((a) => {
       const lbl = state.lang === 'pt' ? a.labelPt : a.labelEn;
-      const btn = mkEl('button', 'portal-chip' + (a.id === state.archId ? ' is-active' : ''), lbl);
+      const btn = mkEl('button', 'portal-chip portal-arch-chip' + (a.id === state.archId ? ' is-active' : ''));
       btn.type = 'button';
       btn.dataset.arch = a.id;
       btn.setAttribute('aria-pressed', String(a.id === state.archId));
+      btn.append(createArchGlyphSvg(a.id), mkEl('span', '', lbl));
       btn.addEventListener('click', () => {
         state.archId = a.id;
         renderAll();
@@ -431,12 +457,17 @@ function renderAll() {
       btn.dataset.themeId = t.id;
       btn.title = t.name || t.labelPt || t.id;
       btn.setAttribute('aria-pressed', String(t.id === state.themeId));
-      const dot = mkEl('span', 'portal-swatch-dot');
-      const sw = Array.isArray(t.swatch) ? t.swatch : [];
-      if (sw[0]) dot.style.background = sw[0];
-      if (sw[1]) dot.style.borderColor = sw[1];
+      const trio = mkEl('span', 'portal-swatch-trio');
+      const sw = Array.isArray(t.swatches) && t.swatches.length ? t.swatches : (Array.isArray(t.swatch) ? t.swatch : []);
+      const colors = [t.bgPrimary || sw[0] || '#110e0b', t.accentGold || sw[2] || '#dfb86c', t.accentMicro || sw[4] || '#c8a3de'];
+      for (const hex of colors) {
+        const d = mkEl('span', 'portal-swatch-dot');
+        d.style.background = hex;
+        d.style.borderColor = 'transparent';
+        trio.append(d);
+      }
       const lbl = mkEl('span', 'portal-swatch-name', t.labelPt || t.name || t.id);
-      btn.append(dot, lbl);
+      btn.append(trio, lbl);
       btn.addEventListener('click', () => {
         state.themeId = t.id;
         renderAll();

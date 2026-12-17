@@ -827,3 +827,86 @@ body[data-colorblind="1"] .sayr-card {
     inset 0 1px 0 rgba(255, 255, 255, 0.34),
     0 4px 14px var(--sayr-brass-glow);
 }
+
+/* ==========================================================================
+   12. ONDA 2 — PALCOS ESCULTÓRICOS & PRESENÇA RITUALÍSTICA (v2.11.0)
+   Aprofundamento individual de palco, foco acústico e alternância limpa
+   ========================================================================== */
+
+/* Oud Visualizer: Halo de Roseta Acústica atrás do Braço + Abas do Deck */
+.neck-showcase #oud-neck {
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.28));
+}
+
+.studio-deck .tab-btn.active,
+.studio-deck [role="tab"][aria-selected="true"] {
+  box-shadow: inset 0 -2px 0 var(--sayr-brass);
+}
+
+/* Sayr Melograph: Observatório Óptico & Rail Flutuante */
+.sayr-stage-shell {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--sayr-brass) 18%, transparent),
+    inset 0 24px 52px -28px var(--sayr-well-shadow),
+    var(--sayr-stage-shadow);
+}
+
+.sayr-drawer {
+  border-inline-start: 1px solid color-mix(in srgb, var(--sayr-brass) 28%, var(--sayr-line));
+}
+
+/* Sayr FretLab: Bancada de Luteria & Vitrine do Braço */
+.fretboard-header {
+  padding-bottom: 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--sayr-brass) 18%, var(--sayr-line));
+}
+
+.deck-panel {
+  border-color: color-mix(in srgb, var(--sayr-brass) 24%, var(--sayr-line));
+}
+
+/* Sayr MicroLab: Console de Concerto Teclado-Primeiro */
+.keyboard-stage {
+  padding: 14px;
+}
+
+.stage-live-readout {
+  padding: 3px 10px;
+  border-radius: var(--sayr-radius-ctrl);
+  background: color-mix(in srgb, var(--sayr-brass) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sayr-brass) 28%, transparent);
+}
+
+/* Sayr Iqa' Studio: Alternância Roda 360° <-> Matriz DrumLab + Relógio Astronômico */
+.wheel-stage-host {
+  background-image:
+    radial-gradient(
+      circle at 50% 50%,
+      color-mix(in srgb, var(--sayr-brass) 12%, transparent) 0%,
+      color-mix(in srgb, var(--sayr-micro) 6%, transparent) 44%,
+      transparent 72%
+    ),
+    var(--sayr-surface-sheen, none);
+}
+
+.iqa-stage-mode-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px;
+  border-radius: var(--sayr-radius-ctrl);
+  background: color-mix(in srgb, var(--sayr-panel) 84%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sayr-brass) 26%, var(--sayr-line));
+  box-shadow: inset 0 1px 0 var(--sayr-specular);
+}
+
+.drum-pad-btn {
+  transition: transform 0.14s var(--sayr-ease), border-color 0.18s var(--sayr-ease), box-shadow 0.18s var(--sayr-ease);
+}
+
+.drum-pad-btn:hover {
+  border-color: color-mix(in srgb, var(--sayr-brass) 65%, var(--sayr-line));
+  transform: translateY(-1px);
+}

@@ -741,3 +741,34 @@ body[data-colorblind="1"] .portal-menu-row.is-active {
 .portal-arch-card .portal-studio-emblem {
   transition: transform 0.26s ease, box-shadow 0.26s ease;
 }
+
+/* Onda 2 · Glifos Geométricos de Arquitetura & Bandeja de Pigmentos (16 Temas) */
+.portal-arch-chip {
+  gap: 6px;
+}
+
+.portal-arch-glyph {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  flex-shrink: 0;
+}
+
+.portal-swatch-trio {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--portal-bg) 60%, transparent);
+  border: 1px solid var(--portal-border);
+  flex-shrink: 0;
+}
+
+.portal-swatch-trio .portal-swatch-dot {
+  width: 9px;
+  height: 9px;
+  border-width: 0;
+}
