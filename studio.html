@@ -26,6 +26,8 @@
         </div>
 
         <button type="button" id="desk-btn-transport" class="desk-btn" title="Iniciar ou pausar transporte sincronizado (Espaço)">Play Sync</button>
+        <span id="desk-beat-led" class="desk-beat-led" aria-hidden="true"></span>
+        <button type="button" id="desk-btn-click" class="desk-btn" title="Ativar ou silenciar clique audível do pulso mestre (C)">Click</button>
         <button type="button" id="desk-btn-tap" class="desk-btn" title="Marcar andamento no pulso">Tap</button>
         <button type="button" id="desk-btn-drone" class="desk-btn" title="Ativar ou silenciar drone mestre (D)">Drone</button>
         <input id="desk-rng-vol" type="range" min="0" max="100" value="35" class="desk-vol-slider" aria-label="Volume do drone mestre" title="Volume do drone mestre" />
@@ -71,6 +73,7 @@
 
       <div class="desk-tools-group">
         <button type="button" id="desk-btn-midi" class="desk-btn" title="Conectar controlador Web MIDI / MPE">Conectar MIDI</button>
+        <button type="button" id="desk-btn-audio-hw" class="desk-btn" title="Configurar interface de Áudio, MIDI, Buffer e OSC">Áudio/MIDI</button>
         <button type="button" id="desk-btn-open-pack" class="desk-btn" title="Abrir sessão .sayrpack do disco">Abrir</button>
         <button type="button" id="desk-btn-save-pack" class="desk-btn" title="Salvar sessão .sayrpack no disco">Salvar</button>
         <button type="button" id="desk-btn-help" class="desk-btn" title="Atalhos de teclado (?)">?</button>
@@ -89,6 +92,7 @@
         <button type="button" id="desk-btn-del-scene" class="desk-pane-btn" title="Remover cena selecionada">✕</button>
       </div>
       <div class="desk-tools-group">
+        <button type="button" id="desk-btn-timer" class="desk-pane-btn desk-timer-btn" title="Cronômetro de estudo (clique: iniciar/pausar · duplo clique: zerar)">00:00</button>
         <span id="desk-midi-live" class="desk-midi-live">MIDI: aguardando</span>
         <span id="desk-sync-status">Sync: 0 estúdio(s)</span>
       </div>
@@ -152,6 +156,61 @@
         <button type="button" id="desk-btn-help-close" class="desk-pane-btn">Fechar</button>
       </div>
       <ul id="desk-help-list" class="desk-help-list"></ul>
+    </div>
+  </div>
+
+  <div id="desk-hw-modal" class="desk-modal" role="dialog" aria-modal="true" aria-labelledby="desk-hw-title" hidden>
+    <div class="desk-modal-card">
+      <div class="desk-modal-head">
+        <h2 id="desk-hw-title" class="desk-modal-title">Hardware Áudio &amp; MIDI</h2>
+        <button type="button" id="desk-btn-hw-close" class="desk-pane-btn">Fechar</button>
+      </div>
+      <div class="desk-hw-form">
+        <div class="desk-hw-status-row">
+          <span id="desk-hw-backend" class="desk-cap-pill is-ok">Backend: Web Desktop</span>
+          <span id="desk-hw-latency" class="desk-cap-pill is-ok">Latência ida/volta: 5.33 ms</span>
+        </div>
+        <label class="desk-hw-field">
+          <span id="desk-lbl-hw-in">Entrada de Áudio</span>
+          <select id="desk-sel-hw-in" class="desk-select"></select>
+        </label>
+        <label class="desk-hw-field">
+          <span id="desk-lbl-hw-out">Saída de Áudio</span>
+          <select id="desk-sel-hw-out" class="desk-select"></select>
+        </label>
+        <label class="desk-hw-field">
+          <span id="desk-lbl-hw-midi">Entrada MIDI</span>
+          <select id="desk-sel-hw-midi" class="desk-select"></select>
+        </label>
+        <div class="desk-hw-grid">
+          <label class="desk-hw-field">
+            <span id="desk-lbl-hw-buf">Buffer (samples)</span>
+            <select id="desk-sel-hw-buf" class="desk-select">
+              <option value="64">64</option>
+              <option value="128">128</option>
+              <option value="256">256</option>
+              <option value="512">512</option>
+              <option value="1024">1024</option>
+            </select>
+          </label>
+          <label class="desk-hw-field">
+            <span id="desk-lbl-hw-sr">Taxa (Hz)</span>
+            <select id="desk-sel-hw-sr" class="desk-select">
+              <option value="44100">44100</option>
+              <option value="48000">48000</option>
+              <option value="96000">96000</option>
+            </select>
+          </label>
+          <label class="desk-hw-field">
+            <span id="desk-lbl-hw-osc">Porta OSC UDP</span>
+            <input id="desk-inp-hw-osc" type="number" min="1024" max="65535" value="9000" class="desk-input" />
+          </label>
+        </div>
+        <div class="desk-hw-actions">
+          <button type="button" id="desk-btn-hw-refresh" class="desk-btn">Atualizar dispositivos</button>
+          <button type="button" id="desk-btn-hw-apply" class="desk-btn is-active">Aplicar</button>
+        </div>
+      </div>
     </div>
   </div>
 

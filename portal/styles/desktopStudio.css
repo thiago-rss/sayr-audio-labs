@@ -470,6 +470,74 @@ body.is-resizing-row iframe {
   background: var(--sayr-ground, #110e0b);
 }
 
+.desk-beat-led {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sayr-line, rgba(255, 255, 255, 0.22)) 80%, transparent);
+  border: 1px solid var(--sayr-line, rgba(255, 255, 255, 0.22));
+  transition: transform 0.08s ease, background 0.08s ease, box-shadow 0.08s ease;
+  flex-shrink: 0;
+}
+
+.desk-beat-led.is-beat {
+  background: var(--sayr-brass, #dfb86c);
+  border-color: var(--sayr-brass, #dfb86c);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--sayr-brass, #dfb86c) 75%, transparent);
+  transform: scale(1.22);
+}
+
+.desk-beat-led.is-downbeat {
+  background: #fff3d1;
+  border-color: var(--sayr-brass, #dfb86c);
+  box-shadow: 0 0 12px var(--sayr-brass, #dfb86c);
+  transform: scale(1.38);
+}
+
+.desk-timer-btn {
+  font-variant-numeric: tabular-nums;
+  min-width: 58px;
+  text-align: center;
+}
+
+.desk-timer-btn.is-running {
+  border-color: var(--sayr-brass, #dfb86c);
+  color: var(--sayr-brass, #dfb86c);
+  background: color-mix(in srgb, var(--sayr-brass, #dfb86c) 14%, transparent);
+}
+
+.desk-hw-form {
+  display: grid;
+  gap: 10px;
+}
+
+.desk-hw-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.76rem;
+}
+
+.desk-hw-field {
+  display: grid;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--sayr-muted, #bfb3a3);
+}
+
+.desk-hw-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.desk-hw-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+
 @media (max-width: 900px) {
   .desk-workspace {
     flex-direction: column;

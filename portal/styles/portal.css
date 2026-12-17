@@ -843,3 +843,13 @@ body[data-colorblind="1"] .portal-menu-row.is-active {
   text-underline-offset: 3px;
   cursor: help;
 }
+
+/* Desktop Studio direct entry button — visible on desktop viewports only */
+body[data-runtime-profile="mobile-companion"] .portal-desktop-only-btn {
+  display: none;
+}
+@media (max-width: 820px) {
+  .portal-desktop-only-btn {
+    display: none;
+  }
+}

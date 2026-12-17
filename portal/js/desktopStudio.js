@@ -27,6 +27,13 @@ import {
   deleteDesktopScene
 } from '../../core/hub/desktopScenesStore.js';
 import { createDesktopMasterDrone } from '../../core/audio/desktopMasterDrone.js';
+import { createDesktopMasterClock, formatPracticeDuration } from '../../core/audio/desktopMasterClock.js';
+import {
+  estimateRoundtripLatencyMs,
+  loadAudioHardwareConfig,
+  probeDesktopAudioMidiDevices,
+  applyDesktopAudioConfig
+} from '../../core/audio/desktopNativeBridge.js';
 import { getDesktopCopy } from './desktopStudioI18n.js';
 
 const STUDIO_LIST = Object.freeze([
@@ -62,7 +69,63 @@ let applyingRemoteSync = false;
 /** @type {number[]} */
 let tapTimestamps = [];
 let scenes = loadDesktopScenes();
+let hwConfig = loadAudioHardwareConfig();
 const masterDrone = createDesktopMasterDrone();
+/** @type {ReturnType<typeof setTimeout> | null} */
+let beatLedTimer = null;
+let practiceSeconds = 0;
+/** @type {ReturnType<typeof setInterval> | null} */
+let practiceTimerId = null;
+
+const masterClock = createDesktopMasterClock({
+  onBeat: ({ step, bar, isDownbeat, bpm }) => {
+    const led = document.getElementById('desk-beat-led');
+    if (led) {
+      led.classList.remove('is-beat', 'is-downbeat');
+      led.classList.add(isDownbeat ? 'is-downbeat' : 'is-beat');
+      if (beatLedTimer) clearTimeout(beatLedTimer);
+      beatLedTimer = setTimeout(() => {
+        led.classList.remove('is-beat', 'is-downbeat');
+      }, 110);
+    }
+    syncBridge.publishTransportEvent({ action: 'beat', bpm, step, bar });
+  }
+});
+
+function updatePracticeTimerUi() {
+  const btn = document.getElementById('desk-btn-timer');
+  if (!btn) return;
+  btn.textContent = formatPracticeDuration(practiceSeconds);
+  btn.classList.toggle('is-running', practiceTimerId !== null);
+}
+
+function togglePracticeTimer() {
+  if (practiceTimerId !== null) {
+    clearInterval(practiceTimerId);
+    practiceTimerId = null;
+  } else {
+    practiceTimerId = setInterval(() => {
+      practiceSeconds += 1;
+      updatePracticeTimerUi();
+    }, 1000);
+  }
+  updatePracticeTimerUi();
+}
+
+function resetPracticeTimer() {
+  if (practiceTimerId !== null) {
+    clearInterval(practiceTimerId);
+    practiceTimerId = null;
+  }
+  practiceSeconds = 0;
+  updatePracticeTimerUi();
+}
+
+function toggleMasterClick() {
+  const next = !masterClock.isAudible();
+  masterClock.setAudible(next);
+  document.getElementById('desk-btn-click')?.classList.toggle('is-active', next);
+}
 
 function invokeTauriNative(cmd, args = {}) {
   const fn = /** @type {any} */ (window).__TAURI__?.core?.invoke;
@@ -113,7 +176,7 @@ const syncBridge = createSayrSyncBridge({
       if (patch.lang && patch.lang !== state.lang) { state.lang = patch.lang; applyTheme(); changed = true; }
       if (Number.isFinite(patch.rootQ) && patch.rootQ !== state.rootQ) { state.rootQ = patch.rootQ; changed = true; }
       if (Number.isFinite(patch.a4Hz) && patch.a4Hz !== state.a4Hz) { state.a4Hz = patch.a4Hz; changed = true; }
-      if (Number.isFinite(patch.bpm) && patch.bpm !== state.bpm) { state.bpm = patch.bpm; changed = true; }
+      if (Number.isFinite(patch.bpm) && patch.bpm !== state.bpm) { state.bpm = patch.bpm; masterClock.setBpm(state.bpm); changed = true; }
       if (patch.entityId) {
         const cleanEntity = String(patch.entityId).replace(/^maqam_/, '');
         if (MAQAM_OPTIONS.some((m) => m.id === cleanEntity) && cleanEntity !== state.entityId) {
@@ -200,6 +263,17 @@ function applyDesktopI18n() {
   setText('desk-mobile-notice-link', c.openMobilePortal);
   setText('desk-help-title', c.helpTitle);
   setText('desk-btn-help-close', c.helpClose);
+  setText('desk-btn-audio-hw', c.btnAudioHw);
+  setText('desk-hw-title', c.hwTitle);
+  setText('desk-btn-hw-close', c.helpClose);
+  setText('desk-lbl-hw-in', c.hwIn);
+  setText('desk-lbl-hw-out', c.hwOut);
+  setText('desk-lbl-hw-midi', c.hwMidi);
+  setText('desk-lbl-hw-buf', c.hwBuf);
+  setText('desk-lbl-hw-sr', c.hwSr);
+  setText('desk-lbl-hw-osc', c.hwOsc);
+  setText('desk-btn-hw-refresh', c.hwRefresh);
+  setText('desk-btn-hw-apply', c.hwApply);
   document.querySelectorAll('[data-desk-layout]').forEach((b) => {
     const k = b.getAttribute('data-desk-layout');
     if (k === 'focus') b.textContent = c.layoutFocus;
@@ -220,6 +294,7 @@ function applyDesktopI18n() {
     const rows = [
       ['1 / 2 / 3', c.hkLayouts],
       ['Space', c.hkTransport],
+      ['C', 'Click'],
       ['D', c.hkDrone],
       ['Esc', c.hkPanic],
       ['Alt + R', c.hkResetSplit],
@@ -243,6 +318,54 @@ function applyDesktopI18n() {
 function setShortcutsModalOpen(open) {
   const modal = document.getElementById('desk-shortcuts-modal');
   if (modal) modal.hidden = !open;
+}
+
+function updateHwLatencyBadge() {
+  const c = getDesktopCopy(state.lang);
+  const buf = Number(/** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-hw-buf'))?.value || hwConfig.bufferFrames);
+  const sr = Number(/** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-hw-sr'))?.value || hwConfig.sampleRate);
+  const ms = estimateRoundtripLatencyMs(buf, sr);
+  const badge = document.getElementById('desk-hw-latency');
+  if (badge) badge.textContent = `${c.hwLatency}: ${ms.toFixed(2)} ms`;
+}
+
+function fillSelectOptions(el, items, defaultLabel, selectedVal) {
+  if (!el) return;
+  el.textContent = '';
+  const def = document.createElement('option');
+  def.value = defaultLabel === 'all' ? 'all' : 'default';
+  def.textContent = defaultLabel;
+  el.appendChild(def);
+  items.forEach((name) => {
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name;
+    el.appendChild(opt);
+  });
+  if (Array.from(el.options).some((o) => o.value === selectedVal)) el.value = selectedVal;
+}
+
+async function refreshHardwareModal() {
+  const probed = await probeDesktopAudioMidiDevices();
+  const backendEl = document.getElementById('desk-hw-backend');
+  if (backendEl) backendEl.textContent = `Backend: ${probed.backend}`;
+  fillSelectOptions(document.getElementById('desk-sel-hw-in'), probed.audioInputs, 'Default', hwConfig.inputDevice);
+  fillSelectOptions(document.getElementById('desk-sel-hw-out'), probed.audioOutputs, 'Default', hwConfig.outputDevice);
+  fillSelectOptions(document.getElementById('desk-sel-hw-midi'), probed.midiInputs, 'all', hwConfig.midiInput);
+  const bufEl = /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-hw-buf'));
+  const srEl = /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-hw-sr'));
+  const oscEl = /** @type {HTMLInputElement | null} */ (document.getElementById('desk-inp-hw-osc'));
+  if (bufEl) bufEl.value = String(hwConfig.bufferFrames);
+  if (srEl) srEl.value = String(hwConfig.sampleRate);
+  if (oscEl) oscEl.value = String(hwConfig.oscPort);
+  updateHwLatencyBadge();
+}
+
+function setHwModalOpen(open) {
+  const modal = document.getElementById('desk-hw-modal');
+  if (!modal) return;
+  modal.hidden = !open;
+  if (open) refreshHardwareModal();
 }
 
 function applyTheme() {
@@ -354,30 +477,40 @@ function setupResizers() {
 
 function toggleMasterTransport() {
   transportRunning = !transportRunning;
+  const c = getDesktopCopy(state.lang);
   const btn = document.getElementById('desk-btn-transport');
   if (btn) {
     btn.classList.toggle('is-active', transportRunning);
-    btn.textContent = transportRunning ? 'Stop Sync' : 'Play Sync';
+    btn.textContent = transportRunning ? c.stopSync : c.playSync;
+  }
+  if (transportRunning) {
+    masterClock.start(state.bpm);
+  } else {
+    masterClock.stop();
+    document.getElementById('desk-beat-led')?.classList.remove('is-beat', 'is-downbeat');
   }
   const action = transportRunning ? 'start' : 'stop';
   syncBridge.publishTransportEvent({ action, bpm: state.bpm });
-  invokeTauriNative('sayr_send_osc_transport', { action, bpm: state.bpm });
+  invokeTauriNative('sayr_send_osc_transport', { action, bpm: state.bpm, port: hwConfig.oscPort });
 }
 
 function panicStopAll() {
   masterDrone.stop();
+  masterClock.stop();
+  document.getElementById('desk-beat-led')?.classList.remove('is-beat', 'is-downbeat');
   const droneBtn = document.getElementById('desk-btn-drone');
   if (droneBtn) droneBtn.classList.remove('is-active');
   if (transportRunning) {
     transportRunning = false;
+    const c = getDesktopCopy(state.lang);
     const trBtn = document.getElementById('desk-btn-transport');
     if (trBtn) {
       trBtn.classList.remove('is-active');
-      trBtn.textContent = 'Play Sync';
+      trBtn.textContent = c.playSync;
     }
   }
   syncBridge.publishTransportEvent({ action: 'stop', bpm: state.bpm });
-  invokeTauriNative('sayr_send_osc_transport', { action: 'stop', bpm: state.bpm });
+  invokeTauriNative('sayr_send_osc_transport', { action: 'stop', bpm: state.bpm, port: hwConfig.oscPort });
 }
 
 function renderScenesSelect(selectedId = '') {
@@ -410,6 +543,7 @@ function handleTapTempo() {
     const avgMs = sum / (tapTimestamps.length - 1);
     if (avgMs > 250 && avgMs < 1600) {
       state.bpm = Math.max(40, Math.min(220, Math.round(60000 / avgMs)));
+      masterClock.setBpm(state.bpm);
       syncFormValues();
       broadcastMasterState();
       syncBridge.publishTransportEvent({ action: 'bpm', bpm: state.bpm });
@@ -574,6 +708,7 @@ function populateControls() {
     inpBpm.addEventListener('change', () => {
       state.bpm = Math.max(40, Math.min(220, Math.round(Number(inpBpm.value) || 108)));
       inpBpm.value = String(state.bpm);
+      masterClock.setBpm(state.bpm);
       broadcastMasterState();
       syncBridge.publishTransportEvent({ action: 'bpm', bpm: state.bpm });
     });
@@ -636,7 +771,10 @@ function populateControls() {
   });
 
   document.getElementById('desk-btn-transport')?.addEventListener('click', toggleMasterTransport);
+  document.getElementById('desk-btn-click')?.addEventListener('click', toggleMasterClick);
   document.getElementById('desk-btn-tap')?.addEventListener('click', handleTapTempo);
+  document.getElementById('desk-btn-timer')?.addEventListener('click', togglePracticeTimer);
+  document.getElementById('desk-btn-timer')?.addEventListener('dblclick', resetPracticeTimer);
   document.getElementById('desk-btn-drone')?.addEventListener('click', () => {
     const isOn = masterDrone.toggle(state.rootQ, state.a4Hz);
     document.getElementById('desk-btn-drone')?.classList.toggle('is-active', isOn);
@@ -697,11 +835,35 @@ function populateControls() {
     if (ev.target === ev.currentTarget) setShortcutsModalOpen(false);
   });
 
+  document.getElementById('desk-btn-audio-hw')?.addEventListener('click', () => setHwModalOpen(true));
+  document.getElementById('desk-btn-hw-close')?.addEventListener('click', () => setHwModalOpen(false));
+  document.getElementById('desk-hw-modal')?.addEventListener('click', (ev) => {
+    if (ev.target === ev.currentTarget) setHwModalOpen(false);
+  });
+  document.getElementById('desk-btn-hw-refresh')?.addEventListener('click', refreshHardwareModal);
+  document.getElementById('desk-sel-hw-buf')?.addEventListener('change', updateHwLatencyBadge);
+  document.getElementById('desk-sel-hw-sr')?.addEventListener('change', updateHwLatencyBadge);
+  document.getElementById('desk-btn-hw-apply')?.addEventListener('click', async () => {
+    const nextCfg = {
+      inputDevice: /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-hw-in'))?.value || 'default',
+      outputDevice: /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-hw-out'))?.value || 'default',
+      midiInput: /** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-hw-midi'))?.value || 'all',
+      bufferFrames: Number(/** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-hw-buf'))?.value || 128),
+      sampleRate: Number(/** @type {HTMLSelectElement | null} */ (document.getElementById('desk-sel-hw-sr'))?.value || 48000),
+      oscPort: Number(/** @type {HTMLInputElement | null} */ (document.getElementById('desk-inp-hw-osc'))?.value || 9000)
+    };
+    hwConfig = await applyDesktopAudioConfig(nextCfg);
+    updateHwLatencyBadge();
+    setHwModalOpen(false);
+  });
+
   document.addEventListener('keydown', (ev) => {
     const tag = (document.activeElement?.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
     const modal = document.getElementById('desk-shortcuts-modal');
+    const hwModal = document.getElementById('desk-hw-modal');
     if (ev.key === 'Escape') {
+      if (hwModal && !hwModal.hidden) { setHwModalOpen(false); return; }
       if (modal && !modal.hidden) { setShortcutsModalOpen(false); return; }
       panicStopAll();
       return;
@@ -711,6 +873,9 @@ function populateControls() {
     else if (ev.key === '2') { state.layout = 'dual'; syncFormValues(); renderPanes(false); saveWorkbenchState(state); }
     else if (ev.key === '3') { state.layout = 'trio'; syncFormValues(); renderPanes(false); saveWorkbenchState(state); }
     else if (ev.code === 'Space') { ev.preventDefault(); toggleMasterTransport(); }
+    else if (ev.key.toLowerCase() === 'c' && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+      toggleMasterClick();
+    }
     else if (ev.key.toLowerCase() === 'd' && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
       const isOn = masterDrone.toggle(state.rootQ, state.a4Hz);
       document.getElementById('desk-btn-drone')?.classList.toggle('is-active', isOn);

@@ -56,7 +56,18 @@ export const DESKTOP_COPY = Object.freeze({
     hkDrone: 'Ativar ou silenciar drone mestre (Tônica + Quinta)',
     hkPanic: 'Silenciar tudo (drone + transporte) ou fechar modal',
     hkResetSplit: 'Restaurar proporção padrão dos painéis',
-    hkHelp: 'Abrir ou fechar este guia de atalhos'
+    hkHelp: 'Abrir ou fechar este guia de atalhos',
+    btnAudioHw: 'Áudio/MIDI',
+    hwTitle: 'Hardware Áudio & MIDI',
+    hwIn: 'Entrada de Áudio',
+    hwOut: 'Saída de Áudio',
+    hwMidi: 'Entrada MIDI',
+    hwBuf: 'Buffer (samples)',
+    hwSr: 'Taxa (Hz)',
+    hwOsc: 'Porta OSC UDP',
+    hwRefresh: 'Atualizar dispositivos',
+    hwApply: 'Aplicar',
+    hwLatency: 'Latência ida/volta'
   },
   en: {
     backPortal: '← Portal',
@@ -109,7 +120,18 @@ export const DESKTOP_COPY = Object.freeze({
     hkDrone: 'Toggle master reference drone (Tonic + 5th)',
     hkPanic: 'Silence all (drone + transport) or close modal',
     hkResetSplit: 'Reset default split-pane ratios',
-    hkHelp: 'Open or close this shortcuts guide'
+    hkHelp: 'Open or close this shortcuts guide',
+    btnAudioHw: 'Audio/MIDI',
+    hwTitle: 'Audio & MIDI Hardware',
+    hwIn: 'Audio Input',
+    hwOut: 'Audio Output',
+    hwMidi: 'MIDI Input',
+    hwBuf: 'Buffer (samples)',
+    hwSr: 'Sample Rate (Hz)',
+    hwOsc: 'OSC UDP Port',
+    hwRefresh: 'Refresh devices',
+    hwApply: 'Apply',
+    hwLatency: 'Round-trip latency'
   },
   es: {
     backPortal: '← Portal',
@@ -162,7 +184,18 @@ export const DESKTOP_COPY = Object.freeze({
     hkDrone: 'Activar o silenciar bordón maestro (Tónica + 5ª)',
     hkPanic: 'Silenciar todo (bordón + transporte) o cerrar diálogo',
     hkResetSplit: 'Restaurar proporción predeterminada de paneles',
-    hkHelp: 'Abrir o cerrar esta guía de atajos'
+    hkHelp: 'Abrir o cerrar esta guía de atajos',
+    btnAudioHw: 'Audio/MIDI',
+    hwTitle: 'Hardware de Audio y MIDI',
+    hwIn: 'Entrada de Audio',
+    hwOut: 'Salida de Audio',
+    hwMidi: 'Entrada MIDI',
+    hwBuf: 'Búfer (muestras)',
+    hwSr: 'Frecuencia (Hz)',
+    hwOsc: 'Puerto OSC UDP',
+    hwRefresh: 'Actualizar dispositivos',
+    hwApply: 'Aplicar',
+    hwLatency: 'Latencia ida/vuelta'
   },
   fr: {
     backPortal: '← Portail',
@@ -215,7 +248,18 @@ export const DESKTOP_COPY = Object.freeze({
     hkDrone: 'Activer ou couper le bourdon maître (Tonique + Quinte)',
     hkPanic: 'Tout couper (bourdon + transport) ou fermer la fenêtre',
     hkResetSplit: 'Réinitialiser les proportions des panneaux',
-    hkHelp: 'Ouvrir ou fermer ce guide des raccourcis'
+    hkHelp: 'Ouvrir ou fermer ce guide des raccourcis',
+    btnAudioHw: 'Audio/MIDI',
+    hwTitle: 'Matériel Audio & MIDI',
+    hwIn: 'Entrée Audio',
+    hwOut: 'Sortie Audio',
+    hwMidi: 'Entrée MIDI',
+    hwBuf: 'Tampon (échantillons)',
+    hwSr: 'Fréquence (Hz)',
+    hwOsc: 'Port OSC UDP',
+    hwRefresh: 'Actualiser',
+    hwApply: 'Appliquer',
+    hwLatency: 'Latence aller-retour'
   },
   ar: {
     backPortal: '→ البوابة',
@@ -268,7 +312,18 @@ export const DESKTOP_COPY = Object.freeze({
     hkDrone: 'تشغيل أو إيقاف القرار المستمر (الأساس + الخامسة)',
     hkPanic: 'إسكات الكل (القرار + النقل) أو إغلاق النافذة',
     hkResetSplit: 'إعادة ضبط نسب الألواح الافتراضية',
-    hkHelp: 'فتح أو إغلاق دليل الاختصارات'
+    hkHelp: 'فتح أو إغلاق دليل الاختصارات',
+    btnAudioHw: 'الصوت/MIDI',
+    hwTitle: 'أجهزة الصوت وMIDI',
+    hwIn: 'مدخل الصوت',
+    hwOut: 'مخرج الصوت',
+    hwMidi: 'مدخل MIDI',
+    hwBuf: 'المخزن المؤقت (عينات)',
+    hwSr: 'معدل العينة (Hz)',
+    hwOsc: 'منفذ OSC UDP',
+    hwRefresh: 'تحديث الأجهزة',
+    hwApply: 'تطبيق',
+    hwLatency: 'زمن التأخير الكلي'
   },
   tr: {
     backPortal: '← Portal',
@@ -321,7 +376,18 @@ export const DESKTOP_COPY = Object.freeze({
     hkDrone: 'Ana dem sesini aç veya kapat (Karar + 5li)',
     hkPanic: 'Tümünü sustur (dem + aktarım) veya pencereyi kapat',
     hkResetSplit: 'Varsayılan panel oranlarını sıfırla',
-    hkHelp: 'Bu kısayol kılavuzunu aç veya kapat'
+    hkHelp: 'Bu kısayol kılavuzunu aç veya kapat',
+    btnAudioHw: 'Ses/MIDI',
+    hwTitle: 'Ses ve MIDI Donanımı',
+    hwIn: 'Ses Girişi',
+    hwOut: 'Ses Çıkışı',
+    hwMidi: 'MIDI Girişi',
+    hwBuf: 'Tampon (örnek)',
+    hwSr: 'Örnekleme (Hz)',
+    hwOsc: 'OSC UDP Portu',
+    hwRefresh: 'Aygıtları yenile',
+    hwApply: 'Uygula',
+    hwLatency: 'Gidiş-dönüş gecikmesi'
   }
 });
 

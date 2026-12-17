@@ -31,6 +31,9 @@ const jsFiles = [
   'core/theory/modalEngine.js',
   'core/audio/bleMidiBridge.js',
   'core/audio/instrumentAudioRegistry.js',
+  'core/audio/desktopMasterClock.js',
+  'core/audio/desktopNativeBridge.js',
+  'portal/js/desktopStudio.js',
   'sw.js'
 ];
 
@@ -344,3 +347,25 @@ for (const lg of ['en', 'es', 'fr', 'ar', 'tr']) {
   assert.deepEqual(Object.keys(deskI18n.DESKTOP_COPY[lg]).sort(), deskPtKeys, `Chaves divergentes em desktopStudioI18n (${lg})`);
 }
 console.log('  ✓ Desktop Studio v2.3: desktopStudioI18n.js (paridade 100% nos 6 idiomas PT/EN/ES/FR/AR/TR) OK');
+
+const clockMod = await import(new URL('../core/audio/desktopMasterClock.js', import.meta.url).href);
+assert.equal(clockMod.computeBeatIntervalMs(120), 500);
+assert.equal(clockMod.computeBeatIntervalMs(60), 1000);
+assert.equal(clockMod.formatPracticeDuration(0), '00:00');
+assert.equal(clockMod.formatPracticeDuration(125), '02:05');
+assert.equal(clockMod.formatPracticeDuration(3665), '1:01:05');
+console.log('  ✓ Desktop Studio v2.4: desktopMasterClock.js (pulso mestre, clique & cronômetro) OK');
+
+const nativeMod = await import(new URL('../core/audio/desktopNativeBridge.js', import.meta.url).href);
+assert.equal(nativeMod.estimateRoundtripLatencyMs(64, 48000), 2.67);
+assert.equal(nativeMod.estimateRoundtripLatencyMs(128, 48000), 5.33);
+const cleanHw = nativeMod.sanitizeAudioHardwareConfig({ inputDevice: 'USB <Mic>', bufferFrames: 64, sampleRate: 96000, oscPort: 9100 });
+assert.equal(cleanHw.bufferFrames, 64);
+assert.equal(cleanHw.sampleRate, 96000);
+assert.equal(cleanHw.oscPort, 9100);
+assert.ok(!cleanHw.inputDevice.includes('<'));
+const iconPath = path.join(HUB, 'desktop-tauri/src-tauri/icons/icon.png');
+assert.ok(fs.existsSync(iconPath), 'Ícone Tauri icons/icon.png deve existir');
+const iconHdr = fs.readFileSync(iconPath).subarray(0, 8);
+assert.deepEqual([...iconHdr], [137, 80, 78, 71, 13, 10, 26, 10], 'icons/icon.png deve ter assinatura PNG válida');
+console.log('  ✓ Fase N1: desktopNativeBridge.js (latência, sanitização) & ícones Tauri RGBA PNG OK');

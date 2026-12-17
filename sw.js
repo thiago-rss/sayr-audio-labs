@@ -48,6 +48,8 @@ const PRECACHE_ASSETS = [
   './core/hub/desktopScenesStore.js',
   './core/audio/desktopMidiRouter.js',
   './core/audio/desktopMasterDrone.js',
+  './core/audio/desktopMasterClock.js',
+  './core/audio/desktopNativeBridge.js',
   './portal/js/portalStudioHub.js'
 ];
 
