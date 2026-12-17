@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
+import net from 'node:net';
 import os from 'node:os';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -26,11 +27,26 @@ function findChrome() {
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     '/Applications/Chromium.app/Contents/MacOS/Chromium',
     '/usr/bin/google-chrome',
-    '/usr/bin/chromium'
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser'
   ].filter(Boolean)) {
     if (fs.existsSync(p)) return p;
   }
   throw new Error('Chrome/Chromium não encontrado');
+}
+
+function getFreePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.unref();
+    srv.on('error', reject);
+    srv.listen(0, '127.0.0.1', () => {
+      const addr = srv.address();
+      const port = typeof addr === 'object' && addr ? addr.port : 0;
+      srv.close(() => resolve(port));
+    });
+  });
 }
 
 function startServer() {
@@ -54,17 +70,30 @@ function startServer() {
   });
 }
 
-async function waitForDebugger(port) {
-  for (let i = 0; i < 60; i += 1) {
+async function waitForDebugger(port, getExitState, getStderr) {
+  for (let i = 0; i < 150; i += 1) {
+    const exited = getExitState();
+    if (exited) {
+      throw new Error(`Chrome encerrou antes do DevTools (code=${exited.code}, signal=${exited.signal}): ${getStderr().slice(-600)}`);
+    }
     try {
       const r = await fetch(`http://127.0.0.1:${port}/json/list`);
-      const list = await r.json();
-      const page = list.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
-      if (page) return page.webSocketDebuggerUrl;
+      if (r.ok) {
+        const list = await r.json();
+        const page = list.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
+        if (page) return page.webSocketDebuggerUrl;
+        if (Array.isArray(list) && list.length === 0 && i > 5) {
+          const created = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' }).catch(() => null);
+          if (created && created.ok) {
+            const target = await created.json();
+            if (target?.webSocketDebuggerUrl) return target.webSocketDebuggerUrl;
+          }
+        }
+      }
     } catch {}
-    await new Promise((r) => setTimeout(r, 150));
+    await new Promise((r) => setTimeout(r, 200));
   }
-  throw new Error('Timeout esperando Chrome DevTools');
+  throw new Error(`Timeout esperando Chrome DevTools em 127.0.0.1:${port}. stderr=${getStderr().slice(-600)}`);
 }
 
 function connectCdp(wsUrl) {
@@ -98,19 +127,39 @@ function connectCdp(wsUrl) {
 }
 
 const { server, port } = await startServer();
-const dbgPort = 9222 + Math.floor(Math.random() * 500);
+const dbgPort = await getFreePort();
 const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sayr-portal-e2e-'));
+let chromeStderr = '';
+let chromeExited = null;
+
 const chrome = spawn(findChrome(), [
   '--headless=new',
   '--no-sandbox',
+  '--disable-setuid-sandbox',
   '--disable-gpu',
+  '--disable-dev-shm-usage',
+  '--disable-extensions',
+  '--disable-background-networking',
+  '--disable-sync',
+  '--no-first-run',
+  '--no-default-browser-check',
+  '--mute-audio',
+  '--remote-debugging-address=127.0.0.1',
   `--remote-debugging-port=${dbgPort}`,
+  '--remote-allow-origins=*',
   `--user-data-dir=${userDataDir}`,
   'about:blank'
-], { stdio: 'ignore' });
+], { stdio: ['ignore', 'ignore', 'pipe'] });
+
+chrome.stderr?.on('data', (chunk) => {
+  chromeStderr = (chromeStderr + String(chunk)).slice(-2000);
+});
+chrome.on('exit', (code, signal) => {
+  chromeExited = { code, signal };
+});
 
 try {
-  const wsUrl = await waitForDebugger(dbgPort);
+  const wsUrl = await waitForDebugger(dbgPort, () => chromeExited, () => chromeStderr);
   const { ws, send, errors } = await connectCdp(wsUrl);
   await send('Page.enable');
   await send('Runtime.enable');
@@ -129,25 +178,28 @@ try {
     const archs = document.querySelectorAll('#portal-arch-row .portal-chip').length;
     const langs = document.querySelectorAll('#portal-lang-row .portal-chip').length;
     const studios = document.querySelectorAll('#portal-studios-grid .portal-studio-card').length;
+    const journeys = document.querySelectorAll('#portal-journey-bar [data-journey]').length;
+    const hasHeroResonance = Boolean(document.getElementById('btn-hero-resonance'));
     const oudHref = document.getElementById('studio-link-oud')?.href || '';
     const meloHref = document.getElementById('studio-link-melograph')?.href || '';
     const fretHref = document.getElementById('studio-link-fretlab')?.href || '';
     const microHref = document.getElementById('studio-link-microlab')?.href || '';
-  const iqaHref = document.getElementById('studio-link-iqa')?.href || '';
+    const iqaHref = document.getElementById('studio-link-iqa')?.href || '';
     const gridText = document.getElementById('portal-studios-grid')?.textContent || '';
-    return { themes, archs, langs, studios, oudHref, meloHref, fretHref, microHref, iqaHref, gridText };
+    return { themes, archs, langs, studios, journeys, hasHeroResonance, oudHref, meloHref, fretHref, microHref, iqaHref, gridText };
   })()`);
 
   assert.equal(snap.themes, 16, 'Deve renderizar 16 temas');
   assert.equal(snap.archs, 4, 'Deve renderizar 4 arquiteturas');
   assert.equal(snap.langs, 6, 'Deve renderizar 6 idiomas');
   assert.equal(snap.studios, 5, 'Deve renderizar 5 cards de estúdios ativos');
+  assert.equal(snap.journeys, 4, 'Deve renderizar 4 filtros de jornada');
+  assert.equal(snap.hasHeroResonance, true, 'Deve renderizar pílula de ressonância no Santuário');
   assert.ok(snap.oudHref.includes('#s=') && snap.meloHref.includes('#s=') && snap.fretHref.includes('#s=') && snap.microHref.includes('#s='));
   assert.ok(snap.gridText.includes("Iqa' Studio") && snap.iqaHref.includes('#s='), 'Portal deve exibir o 5º estúdio com #s=... ativo');
   assert.ok(snap.gridText.includes('v5.2.0') && snap.gridText.includes('v5.13.0') && snap.gridText.includes('v4.0.0') && snap.gridText.includes('v11.2.0'), 'Cards devem exibir as versões oficiais dos 4 estúdios');
-  console.log('  ✓ Desktop 1366×840: 16 temas × 4 arquiteturas × 6 idiomas × 4 estúdios ativos (v5.13 / v4.0 / v11.2 / v5.2)');
+  console.log('  ✓ Desktop 1366×840: 16 temas × 4 arquiteturas × 6 idiomas × 5 estúdios + Santuário OK');
 
-  // Trocar para Árabe RTL + Tema claro fez_ivory + Arquitetura editorial
   const rtlCheck = await evalJs(`(() => {
     const bgBefore = getComputedStyle(document.body).backgroundColor;
     document.querySelector('[data-lang="ar"]')?.click();
@@ -206,9 +258,8 @@ try {
   })()`);
   assert.ok(audioHubCheck.profCount >= 11, 'Central de Áudio deve listar >=11 perfis: ' + JSON.stringify(audioHubCheck));
   assert.equal(audioHubCheck.hasCalib && audioHubCheck.hasMidiBtn && audioHubCheck.hasVu, true, 'Central Áudio & MIDI incompleta: ' + JSON.stringify(audioHubCheck));
-  console.log('  ✓ Workbench v2.3.0: 5 abas, 6 Receitas, Cofre, Evolução & Central Áudio/MIDI (11 perfis + EQ + MIDI) OK');
+  console.log('  ✓ Workbench v2.3.0: 6 abas, 6 Receitas, Cofre, Evolução & Central Áudio/MIDI OK');
 
-  // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));
   const overflow = await evalJs(`document.documentElement.scrollWidth - window.innerWidth`);
