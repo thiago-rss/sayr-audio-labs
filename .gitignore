@@ -4,3 +4,5 @@ node_modules/
 desktop-tauri/dist/
 desktop-tauri/src-tauri/target/
 desktop-tauri/src-tauri/gen/
+desktop-macos/.build/
+desktop-macos/build/
