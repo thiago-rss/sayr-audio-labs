@@ -161,6 +161,11 @@ function createStudioEmblemSvg(studioId) {
     add('circle', { cx: 12, cy: 20.5, r: 1.7, fill: 'currentColor', stroke: 'none' });
     add('circle', { cx: 3.5, cy: 12, r: 1.3, fill: 'currentColor', stroke: 'none' });
     add('line', { x1: 12, y1: 12, x2: 12, y2: 5.5 });
+  } else if (studioId === 'basslab') {
+    add('circle', { cx: 8, cy: 8.5, r: 2.2, fill: 'currentColor', stroke: 'none' });
+    add('path', { d: 'M8 6.5 C15 4, 18.5 9.5, 14.5 16 C12.5 19, 9.5 20.5, 6 21.5' });
+    add('circle', { cx: 19, cy: 7.5, r: 1.3, fill: 'currentColor', stroke: 'none' });
+    add('circle', { cx: 19, cy: 12.5, r: 1.3, fill: 'currentColor', stroke: 'none' });
   } else {
     add('rect', { x: 3, y: 6, width: 18, height: 12, rx: 2 });
     add('line', { x1: 8, y1: 6, x2: 8, y2: 18 });
@@ -489,10 +494,10 @@ function renderAll() {
   // Seletor de Jornada do Portal (ilumina estúdios relevantes sem quebrar a simetria 3+2)
   const journeyBar = document.getElementById('portal-journey-bar');
   const JOURNEYS = [
-    { id: 'all', pt: 'Todos (5)', en: 'All (5)', studios: ['oud', 'melograph', 'fretlab', 'microlab', 'iqa'] },
-    { id: 'strings', pt: 'Cordas & Maqam', en: 'Strings & Maqam', studios: ['oud', 'fretlab', 'melograph'] },
+    { id: 'all', pt: 'Todos (6)', en: 'All (6)', studios: ['oud', 'melograph', 'fretlab', 'microlab', 'iqa', 'basslab'] },
+    { id: 'strings', pt: 'Cordas & Maqam', en: 'Strings & Maqam', studios: ['oud', 'fretlab', 'basslab', 'melograph'] },
     { id: 'voice', pt: 'Voz & Afinação', en: 'Voice & Pitch', studios: ['melograph', 'oud', 'iqa'] },
-    { id: 'keys', pt: 'Teclado & Ritmo', en: 'Keys & Rhythm', studios: ['microlab', 'iqa', 'melograph'] }
+    { id: 'keys', pt: 'Teclado & Ritmo', en: 'Keys & Rhythm', studios: ['microlab', 'iqa', 'basslab'] }
   ];
   const activeJourney = JOURNEYS.find((j) => j.id === state.journeyId) || JOURNEYS[0];
   if (journeyBar) {
@@ -520,9 +525,10 @@ function renderAll() {
       melograph: c.meloDesc,
       fretlab: c.fretDesc,
       microlab: c.microDesc,
-      iqa: c.iqaDesc
+      iqa: c.iqaDesc,
+      basslab: c.bassDesc
     };
-    const romanNumerals = ['I', 'II', 'III', 'IV', 'V'];
+    const romanNumerals = ['I', 'II', 'III', 'IV', 'V', 'VI'];
     const frag = document.createDocumentFragment();
     SAYR_STUDIOS.forEach((st, idx) => {
       const card = mkEl('article', 'portal-studio-card portal-arch-card' + (st.status === 'roadmap' ? ' is-roadmap' : ''));

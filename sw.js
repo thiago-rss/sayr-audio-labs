@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-portal-v2.4.0';
+const CACHE_NAME = 'sayr-portal-v2.5.0';
 
 const PRECACHE_ASSETS = [
   './',
@@ -53,7 +53,12 @@ const PRECACHE_ASSETS = [
   './core/audio/desktopOscBridge.js',
   './core/audio/desktopSessionRecorder.js',
   './core/hub/desktopClassroomEngine.js',
-  './portal/js/portalStudioHub.js'
+  './portal/js/portalStudioHub.js',
+  './basslab/index.html',
+  './basslab/styles/basslab.css',
+  './basslab/js/bassModels.js',
+  './basslab/js/bassAudio.js',
+  './basslab/js/basslab.js'
 ];
 
 self.addEventListener('install', (event) => {

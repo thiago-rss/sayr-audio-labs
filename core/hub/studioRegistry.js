@@ -93,6 +93,15 @@ export const SAYR_STUDIOS = Object.freeze([
     url: 'https://thiago-rss.github.io/app-sayr-iqa/',
     status: 'live',
     capabilities: ['Roda 360° (60fps)', 'Bateria 8 Pistas', '19 Ritmos Culturais', 'Polirritmia LCM', 'Drone & Improviso', 'Onset AudioWorklet']
+  },
+  {
+    id: 'basslab',
+    name: 'Sayr BassLab',
+    version: '1.0.0',
+    repo: 'sayr-audio-labs',
+    url: SAYR_PORTAL_URL + 'basslab/',
+    status: 'live',
+    capabilities: ['6 Modelos (4/5/6c · 3/4 · 4/4)', 'Fretless 24-TET', 'Clave de Fá', 'Simandl 1-2-4', 'Grooves & Drone 3:2', 'SayrSync']
   }
 ]);
 
@@ -124,12 +133,17 @@ export function buildPortalStudioUrls(opts = {}) {
     v: 1, app: 'iqa', e: entityId, th, arch, l: lang, lang
   }));
 
+  const bassHash = '#s=' + toBase64Url(JSON.stringify({
+    v: 1, m: 'MAQAM', e: entityId, r: rootQ, a: a4Hz, l: lang, lang, th, arch
+  }));
+
   return {
     oud: SAYR_STUDIOS[0].url + oudHash,
     melograph: SAYR_STUDIOS[1].url + meloHash,
     fretlab: SAYR_STUDIOS[2].url + fretHash,
     microlab: SAYR_STUDIOS[3].url + microHash,
-    iqa: SAYR_STUDIOS[4].url + iqaHash
+    iqa: SAYR_STUDIOS[4].url + iqaHash,
+    basslab: SAYR_STUDIOS[5].url + bassHash
   };
 }
 

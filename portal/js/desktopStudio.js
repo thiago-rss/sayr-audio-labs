@@ -50,14 +50,16 @@ const STUDIO_LIST = Object.freeze([
   { id: 'fretlab', numeral: 'II', shortLabel: 'FretLab', label: 'Sayr FretLab', descKey: 'descFretlab', localPath: '../app-sayr-fretlab/', glyph: 'fretlab' },
   { id: 'microlab', numeral: 'III', shortLabel: 'MicroLab', label: 'Sayr MicroLab', descKey: 'descMicrolab', localPath: '../app-sayr-microlab/', glyph: 'microlab' },
   { id: 'melograph', numeral: 'IV', shortLabel: 'Melograph', label: 'Sayr Melograph', descKey: 'descMelograph', localPath: '../App-Sayr-Melograph/', glyph: 'melograph' },
-  { id: 'iqa', numeral: 'V', shortLabel: "Iqa'", label: "Sayr Iqa' Studio", descKey: 'descIqa', localPath: '../app-sayr-iqa/', glyph: 'iqa' }
+  { id: 'iqa', numeral: 'V', shortLabel: "Iqa'", label: "Sayr Iqa' Studio", descKey: 'descIqa', localPath: '../app-sayr-iqa/', glyph: 'iqa' },
+  { id: 'basslab', numeral: 'VI', shortLabel: 'BassLab', label: 'Sayr BassLab', descKey: 'descBasslab', localPath: './basslab/index.html', glyph: 'basslab' }
 ]);
 
 const RITUAL_PRESETS = Object.freeze([
   { id: 'intonation', code: 'I+IV', labelKey: 'ritualIntonation', primary: 'oud', mirror: 'melograph' },
   { id: 'rhythm', code: 'I+V', labelKey: 'ritualRhythm', primary: 'oud', mirror: 'iqa' },
   { id: 'luthier', code: 'II+I', labelKey: 'ritualLuthier', primary: 'fretlab', mirror: 'oud' },
-  { id: 'micro', code: 'III+IV', labelKey: 'ritualMicro', primary: 'microlab', mirror: 'melograph' }
+  { id: 'micro', code: 'III+IV', labelKey: 'ritualMicro', primary: 'microlab', mirror: 'melograph' },
+  { id: 'bass', code: 'VI+V', labelKey: 'ritualBass', primary: 'basslab', mirror: 'iqa' }
 ]);
 
 const ARCH_OPTIONS = Object.freeze([
@@ -164,6 +166,9 @@ function hidePortalVeil() {
 }
 
 function resolveStudioBaseUrl(studioId) {
+  if (studioId === 'basslab') {
+    return './basslab/index.html';
+  }
   if (bundledOfflineStudios.has(studioId)) {
     return `./studios/${studioId}/index.html`;
   }
@@ -214,6 +219,11 @@ function createStudioGlyphSvg(kind) {
   } else if (kind === 'melograph') {
     add('path', { d: 'M3 15c2.5-6 5-6 7.5 0s5 6 7.5-3 2.5-3 3-3' });
     add('line', { x1: 3, y1: 19, x2: 21, y2: 19 });
+  } else if (kind === 'basslab') {
+    add('circle', { cx: 8, cy: 8.5, r: 2.2 });
+    add('path', { d: 'M8 6.5 C15 4, 18.5 9.5, 14.5 16 C12.5 19, 9.5 20.5, 6 21.5' });
+    add('circle', { cx: 19, cy: 7.5, r: 1.2 });
+    add('circle', { cx: 19, cy: 12.5, r: 1.2 });
   } else {
     add('circle', { cx: 12, cy: 12, r: 8.5 });
     add('circle', { cx: 12, cy: 12, r: 3.5 });
@@ -1017,7 +1027,7 @@ function applyDesktopI18n() {
     const rows = [
       ['⌘K / Ctrl+K', c.hkCommandMirror],
       ['⌘0 / 0', c.hkSanctuary],
-      ['⌘1 – ⌘5', c.hkPortals],
+      ['⌘1 – ⌘6', c.hkPortals],
       ['⌘\\', c.hkVeil],
       ['⌘⇧M', `${c.mirror} (Toggle)`],
       ['⌘⇧D / D', c.hkDrone],
@@ -1950,7 +1960,7 @@ function wireControls() {
       showSanctuary();
       return;
     }
-    if (mod && keyLower >= '1' && keyLower <= '5') {
+    if (mod && keyLower >= '1' && keyLower <= '6') {
       ev.preventDefault();
       const st = STUDIO_LIST[Number(keyLower) - 1];
       if (st) enterPortal(st.id);
@@ -1978,7 +1988,7 @@ function wireControls() {
     }
     if (ev.key === '?') { setShortcutsModalOpen(Boolean(modal?.hidden)); return; }
     if (ev.key === '0') { showSanctuary(); return; }
-    if (ev.key >= '1' && ev.key <= '5') {
+    if (ev.key >= '1' && ev.key <= '6') {
       const st = STUDIO_LIST[Number(ev.key) - 1];
       if (st) enterPortal(st.id);
       return;

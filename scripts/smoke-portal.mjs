@@ -208,20 +208,22 @@ try {
     const fretHref = document.getElementById('studio-link-fretlab')?.href || '';
     const microHref = document.getElementById('studio-link-microlab')?.href || '';
     const iqaHref = document.getElementById('studio-link-iqa')?.href || '';
+    const bassHref = document.getElementById('studio-link-basslab')?.href || '';
     const gridText = document.getElementById('portal-studios-grid')?.textContent || '';
-    return { themes, archs, langs, studios, journeys, hasHeroResonance, oudHref, meloHref, fretHref, microHref, iqaHref, gridText };
+    return { themes, archs, langs, studios, journeys, hasHeroResonance, oudHref, meloHref, fretHref, microHref, iqaHref, bassHref, gridText };
   })()`);
 
   assert.equal(snap.themes, 16, 'Deve renderizar 16 temas');
   assert.equal(snap.archs, 4, 'Deve renderizar 4 arquiteturas');
   assert.equal(snap.langs, 6, 'Deve renderizar 6 idiomas');
-  assert.equal(snap.studios, 5, 'Deve renderizar 5 cards de estúdios ativos');
+  assert.equal(snap.studios, 6, 'Deve renderizar 6 cards de estúdios ativos');
   assert.equal(snap.journeys, 4, 'Deve renderizar 4 filtros de jornada');
   assert.equal(snap.hasHeroResonance, true, 'Deve renderizar pílula de ressonância no Santuário');
   assert.ok(snap.oudHref.includes('#s=') && snap.meloHref.includes('#s=') && snap.fretHref.includes('#s=') && snap.microHref.includes('#s='));
   assert.ok(snap.gridText.includes("Iqa' Studio") && snap.iqaHref.includes('#s='), 'Portal deve exibir o 5º estúdio com #s=... ativo');
+  assert.ok(snap.gridText.includes('BassLab') && snap.bassHref.includes('#s='), 'Portal deve exibir o 6º estúdio (BassLab) com #s=... ativo');
   assert.ok(snap.gridText.includes('v5.2.0') && snap.gridText.includes('v5.13.0') && snap.gridText.includes('v4.0.0') && snap.gridText.includes('v11.2.0'), 'Cards devem exibir as versões oficiais dos 4 estúdios');
-  console.log('  ✓ Desktop 1366×840: 16 temas × 4 arquiteturas × 6 idiomas × 5 estúdios + Santuário OK');
+  console.log('  ✓ Desktop 1366×840: 16 temas × 4 arquiteturas × 6 idiomas × 6 estúdios + Santuário OK');
 
   const rtlCheck = await evalJs(`(() => {
     const bgBefore = getComputedStyle(document.body).backgroundColor;

@@ -4,13 +4,16 @@
  * Zero dependências externas, zero JSON.parse direto, zero innerHTML, zero emojis, CSP-safe.
  */
 
+const SAYR_PORTAL_BASE = 'https://thiago-rss.github.io/sayr-audio-labs/';
+
 export const SAYR_STUDIO_URLS = Object.freeze({
-  portal: 'https://thiago-rss.github.io/sayr-audio-labs/',
+  portal: SAYR_PORTAL_BASE,
   oud: 'https://thiago-rss.github.io/app-oud-visualizer/',
   melograph: 'https://thiago-rss.github.io/app-sayr-melograph/',
   fretlab: 'https://thiago-rss.github.io/app-sayr-fretlab/',
   microlab: 'https://thiago-rss.github.io/app-sayr-microlab/',
-  iqa: 'https://thiago-rss.github.io/app-sayr-iqa/'
+  iqa: 'https://thiago-rss.github.io/app-sayr-iqa/',
+  basslab: SAYR_PORTAL_BASE + 'basslab/'
 });
 
 export const VALID_SAYR_LANGS = Object.freeze(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
