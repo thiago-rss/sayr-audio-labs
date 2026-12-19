@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const HUB = path.resolve(__dirname, '..');
@@ -78,7 +78,7 @@ for (const asset of [
 assert.ok(swSrc.indexOf('fetch(req)') < swSrc.indexOf('caches.match(req)'), 'sw.js do Portal deve operar em Network-First');
 console.log('  ✓ sw.js (Network-First) cobre 100% dos assets do Portal no disco');
 
-const reg = await import('file://' + path.join(HUB, 'core/hub/studioRegistry.js'));
+const reg = await import(pathToFileURL(path.join(HUB, 'core/hub/studioRegistry.js')).href);
 assert.equal(reg.SAYR_STUDIOS.length, 6);
 assert.ok(reg.SAYR_STUDIOS.every((s) => s.status === 'live'), 'Todos os 6 estúdios registrados devem estar live');
 assert.ok(reg.SAYR_STUDIOS.some((s) => s.id === 'microlab'));
@@ -102,7 +102,7 @@ assert.equal(parsedHash?.temperamentId, 'werckmeister_iii');
 assert.equal(reg.parsePortalSessionHash('#s=invalid!!!'), null);
 console.log('  ✓ buildPortalStudioUrls & parsePortalSessionHash (#s=... nos 5 estúdios com versões oficiais)');
 
-const router = await import('file://' + path.join(HUB, 'portal/js/packRouter.js'));
+const router = await import(pathToFileURL(path.join(HUB, 'portal/js/packRouter.js')).href);
 const good = router.inspectSayrpackForPortal(JSON.stringify({
   schema: 'sayrpack/v1',
   app: 'sayr-microlab',
@@ -119,20 +119,20 @@ assert.equal(bad.ok, false);
 assert.equal(({}).polluted, undefined);
 console.log('  ✓ packRouter (roteamento Sayr MicroLab + anti-Prototype Pollution via core/securityGuard)');
 
-const i18n = await import('file://' + path.join(HUB, 'portal/js/portalI18n.js'));
+const i18n = await import(pathToFileURL(path.join(HUB, 'portal/js/portalI18n.js')).href);
 const ptKeys = Object.keys(i18n.PORTAL_COPY.pt).sort();
 for (const lg of ['en', 'es', 'fr', 'ar', 'tr']) {
   assert.deepEqual(Object.keys(i18n.PORTAL_COPY[lg]).sort(), ptKeys, `Chaves divergentes no idioma ${lg}`);
 }
 console.log('  ✓ Paridade 100% nos 6 idiomas (PT/EN/ES/FR/AR/TR)');
 
-const audioReg = await import('file://' + path.join(HUB, 'core/audio/instrumentAudioRegistry.js'));
+const audioReg = await import(pathToFileURL(path.join(HUB, 'core/audio/instrumentAudioRegistry.js')).href);
 const pianoProf = audioReg.getInstrumentAudioProfile('piano');
 assert.ok(pianoProf && pianoProf.id === 'piano' && pianoProf.minHz <= 28 && pianoProf.maxHz >= 4186);
 assert.ok(audioReg.listInstrumentAudioProfiles().length >= 11);
 console.log('  ✓ instrumentAudioRegistry v1.1 (11 perfis nativos incluindo piano A0–C8)');
 
-const scala = await import('file://' + path.join(HUB, 'core/theory/scalaKbm.js'));
+const scala = await import(pathToFileURL(path.join(HUB, 'core/theory/scalaKbm.js')).href);
 assert.equal(scala.HISTORICAL_TEMPERAMENTS.length, 12);
 const meantoneTable = scala.buildMidiTuningTable({ temperamentId: 'meantone_quarter', a4Hz: 440, rootPc: 0 });
 assert.equal(meantoneTable.length, 128);
@@ -154,7 +154,7 @@ assert.equal(beatPure.pairs.length, 3);
 assert.ok(beatPure.maxBeatHz < 0.1, 'Tríade 4:5:6 justa deve ter batimento ~0 Hz');
 console.log('  ✓ scalaKbm v1.1 (12 temperamentos históricos, Meantone 5/4=386.31¢, 19-EDO .scl+.kbm e batimentos Hz)');
 
-const ble = await import('file://' + path.join(HUB, 'core/audio/bleMidiBridge.js'));
+const ble = await import(pathToFileURL(path.join(HUB, 'core/audio/bleMidiBridge.js')).href);
 const decoded = ble.decodeBleMidiPacket(Uint8Array.from([0x80, 0x80, 0x90, 60, 100, 0x81, 64, 96]));
 assert.equal(decoded.length, 2);
 assert.deepEqual([...decoded[0]], [0x90, 60, 100]);
@@ -170,7 +170,7 @@ console.log('  ✓ bleMidiBridge v1.1 (parser BLE MIDI GATT + Running Status + M
 assert.ok(reg.PORTAL_TEMPERAMENTS.some((t) => t.id === 'equal_32tet'), '32-TET deve estar registrado em PORTAL_TEMPERAMENTS');
 assert.equal(reg.SAYR_STUDIOS.find((s) => s.id === 'microlab')?.version, '5.2.0', 'Sayr MicroLab deve estar em v5.2.0 no Portal');
 
-const syncMod = await import('file://' + path.join(HUB, 'core/hub/sayrSyncBridge.js'));
+const syncMod = await import(pathToFileURL(path.join(HUB, 'core/hub/sayrSyncBridge.js')).href);
 let gotPatch = null;
 const br = syncMod.createSayrSyncBridge({ appId: 'portal_test', onContextPatch: (p) => { gotPatch = p; } });
 assert.equal(br.handleIncomingSyncMessage({ type: 'SAYR_CONTEXT_SYNC', senderId: br.senderId, payload: { a4Hz: 432 } }), false, 'Anti-eco deve bloquear mensagens proprias');
