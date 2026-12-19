@@ -37,9 +37,6 @@ const jsFiles = [
   'core/audio/desktopSessionRecorder.js',
   'core/hub/desktopClassroomEngine.js',
   'portal/js/desktopStudio.js',
-  'basslab/js/bassModels.js',
-  'basslab/js/bassAudio.js',
-  'basslab/js/basslab.js',
   'sw.js'
 ];
 
@@ -54,7 +51,7 @@ assert.ok(html.includes("script-src 'self'") && html.includes("object-src 'none'
 console.log('  ✓ CSP estrita em index.html');
 
 const emojiRe = /\p{Extended_Pictographic}/u;
-for (const rel of ['portal/js/portal.js', 'portal/js/portalI18n.js', 'portal/js/packRouter.js', 'portal/js/portalAudioMidiHub.js', 'core/hub/sayrpackCodec.js', 'core/theory/bibliographyRegistry.js', 'core/theory/scalaKbm.js', 'core/audio/bleMidiBridge.js', 'basslab/js/bassModels.js', 'basslab/js/bassAudio.js', 'basslab/js/basslab.js']) {
+for (const rel of ['portal/js/portal.js', 'portal/js/portalI18n.js', 'portal/js/packRouter.js', 'portal/js/portalAudioMidiHub.js', 'core/hub/sayrpackCodec.js', 'core/theory/bibliographyRegistry.js', 'core/theory/scalaKbm.js', 'core/audio/bleMidiBridge.js']) {
   const src = fs.readFileSync(path.join(HUB, rel), 'utf8');
   assert.ok(!/\b(innerHTML|outerHTML)\s*=/.test(src), `Sink innerHTML/outerHTML detectado em ${rel}`);
   assert.ok(!/\beval\s*\(|new\s+Function\s*\(/.test(src), `eval/Function detectado em ${rel}`);
@@ -95,12 +92,7 @@ assert.ok(urls.melograph.startsWith('https://thiago-rss.github.io/app-sayr-melog
 assert.ok(urls.fretlab.startsWith('https://thiago-rss.github.io/app-sayr-fretlab/#s='));
 assert.ok(urls.microlab.startsWith('https://thiago-rss.github.io/app-sayr-microlab/#s='));
 assert.ok(urls.iqa.startsWith('https://thiago-rss.github.io/app-sayr-iqa/#s='));
-assert.ok(urls.basslab.startsWith(reg.SAYR_PORTAL_URL + 'basslab/#s='));
-const bassHtml = fs.readFileSync(path.join(HUB, 'basslab/index.html'), 'utf8');
-assert.ok(bassHtml.includes("script-src 'self'") && bassHtml.includes('basslab.js'), 'CSP estrita ausente em basslab/index.html');
-const bassMod = await import('file://' + path.join(HUB, 'basslab/js/bassModels.js'));
-assert.equal(bassMod.BASS_MODELS.length, 6, 'BassLab Web deve expor 6 modelos');
-assert.ok(bassMod.BASS_MODELS.some((m) => m.id === 'upright_4_4'), 'BassLab Web deve incluir Contrabaixo Acústico 4/4');
+assert.ok(urls.basslab.startsWith('https://thiago-rss.github.io/app-sayr-basslab/#s='));
 assert.ok(reg.SAYR_STUDIOS.every((s) => typeof s.version === 'string' && s.version.length >= 5), 'Todos os 5 estúdios devem declarar version');
 const parsedHash = reg.parsePortalSessionHash(urls.microlab.slice(urls.microlab.indexOf('#s=')));
 assert.equal(parsedHash?.entityId, 'bayati');

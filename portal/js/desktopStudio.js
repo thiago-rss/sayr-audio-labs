@@ -51,7 +51,7 @@ const STUDIO_LIST = Object.freeze([
   { id: 'microlab', numeral: 'III', shortLabel: 'MicroLab', label: 'Sayr MicroLab', descKey: 'descMicrolab', localPath: '../app-sayr-microlab/', glyph: 'microlab' },
   { id: 'melograph', numeral: 'IV', shortLabel: 'Melograph', label: 'Sayr Melograph', descKey: 'descMelograph', localPath: '../App-Sayr-Melograph/', glyph: 'melograph' },
   { id: 'iqa', numeral: 'V', shortLabel: "Iqa'", label: "Sayr Iqa' Studio", descKey: 'descIqa', localPath: '../app-sayr-iqa/', glyph: 'iqa' },
-  { id: 'basslab', numeral: 'VI', shortLabel: 'BassLab', label: 'Sayr BassLab', descKey: 'descBasslab', localPath: './basslab/index.html', glyph: 'basslab' }
+  { id: 'basslab', numeral: 'VI', shortLabel: 'BassLab', label: 'Sayr BassLab', descKey: 'descBasslab', localPath: '../app-sayr-basslab/', glyph: 'basslab' }
 ]);
 
 const RITUAL_PRESETS = Object.freeze([
@@ -166,9 +166,6 @@ function hidePortalVeil() {
 }
 
 function resolveStudioBaseUrl(studioId) {
-  if (studioId === 'basslab') {
-    return './basslab/index.html';
-  }
   if (bundledOfflineStudios.has(studioId)) {
     return `./studios/${studioId}/index.html`;
   }

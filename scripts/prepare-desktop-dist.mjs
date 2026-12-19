@@ -15,8 +15,7 @@ const STATIC_ENTRIES = [
   'sw.js',
   'assets',
   'core',
-  'portal',
-  'basslab'
+  'portal'
 ];
 
 const SIBLING_STUDIOS = [
@@ -24,7 +23,8 @@ const SIBLING_STUDIOS = [
   { id: 'fretlab', dir: 'app-sayr-fretlab' },
   { id: 'microlab', dir: 'app-sayr-microlab' },
   { id: 'melograph', dir: 'App-Sayr-Melograph' },
-  { id: 'iqa', dir: 'app-sayr-iqa' }
+  { id: 'iqa', dir: 'app-sayr-iqa' },
+  { id: 'basslab', dir: 'app-sayr-basslab' }
 ];
 
 const EXCLUDED_DIRS = new Set([
@@ -116,11 +116,11 @@ fs.writeFileSync(
   path.join(studiosDstRoot, 'manifest.json'),
   JSON.stringify({
     version: '4.2.0',
-    bundled: ['basslab', ...bundledStudios],
+    bundled: bundledStudios,
     offlineReady: bundledStudios.length === SIBLING_STUDIOS.length
   }, null, 2)
 );
 
 console.log(
-  `✓ Sayr Desktop dist v4.2 preparado em desktop-tauri/dist (${copiedCount} arquivos estáticos limpos · ${bundledStudios.length + 1}/6 estúdios offline com BassLab integrado: ${['basslab', ...bundledStudios].join(', ')}).`
+  `✓ Sayr Desktop dist v4.2 preparado em desktop-tauri/dist (${copiedCount} arquivos estáticos limpos · ${bundledStudios.length}/6 estúdios offline: ${bundledStudios.join(', ') || 'nenhum'}).`
 );

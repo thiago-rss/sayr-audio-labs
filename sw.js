@@ -53,12 +53,7 @@ const PRECACHE_ASSETS = [
   './core/audio/desktopOscBridge.js',
   './core/audio/desktopSessionRecorder.js',
   './core/hub/desktopClassroomEngine.js',
-  './portal/js/portalStudioHub.js',
-  './basslab/index.html',
-  './basslab/styles/basslab.css',
-  './basslab/js/bassModels.js',
-  './basslab/js/bassAudio.js',
-  './basslab/js/basslab.js'
+  './portal/js/portalStudioHub.js'
 ];
 
 self.addEventListener('install', (event) => {

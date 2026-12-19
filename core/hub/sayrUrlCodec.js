@@ -13,7 +13,7 @@ export const SAYR_STUDIO_URLS = Object.freeze({
   fretlab: 'https://thiago-rss.github.io/app-sayr-fretlab/',
   microlab: 'https://thiago-rss.github.io/app-sayr-microlab/',
   iqa: 'https://thiago-rss.github.io/app-sayr-iqa/',
-  basslab: SAYR_PORTAL_BASE + 'basslab/'
+  basslab: 'https://thiago-rss.github.io/app-sayr-basslab/'
 });
 
 export const VALID_SAYR_LANGS = Object.freeze(['pt', 'en', 'es', 'fr', 'ar', 'tr']);

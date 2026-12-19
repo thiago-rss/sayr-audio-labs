@@ -67,7 +67,7 @@ jobs:
           rm -rf _site
           mkdir -p _site
           cp index.html studio.html manifest.json sw.js .nojekyll _site/
-          cp -R assets core portal basslab _site/
+          cp -R assets core portal _site/
           chmod -R u=rwX,go=rX _site
           EMPTY=$(find _site -type f -empty ! -name '.nojekyll')
           if [ -n "$EMPTY" ]; then
