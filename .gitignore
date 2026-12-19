@@ -1,8 +1,4 @@
 node_modules/
 .DS_Store
 *.log
-desktop-tauri/dist/
-desktop-tauri/src-tauri/target/
-desktop-tauri/src-tauri/gen/
-desktop-macos/.build/
-desktop-macos/build/
+_site/

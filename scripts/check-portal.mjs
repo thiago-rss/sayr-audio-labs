@@ -369,11 +369,7 @@ assert.equal(cleanHw.bufferFrames, 64);
 assert.equal(cleanHw.sampleRate, 96000);
 assert.equal(cleanHw.oscPort, 9100);
 assert.ok(!cleanHw.inputDevice.includes('<'));
-const iconPath = path.join(HUB, 'desktop-tauri/src-tauri/icons/icon.png');
-assert.ok(fs.existsSync(iconPath), 'Ícone Tauri icons/icon.png deve existir');
-const iconHdr = fs.readFileSync(iconPath).subarray(0, 8);
-assert.deepEqual([...iconHdr], [137, 80, 78, 71, 13, 10, 26, 10], 'icons/icon.png deve ter assinatura PNG válida');
-console.log('  ✓ Fase N1: desktopNativeBridge.js (latência, sanitização) & ícones Tauri RGBA PNG OK');
+console.log('  ✓ Fase N1: desktopNativeBridge.js (latência, sanitização) OK');
 
 const oscMod = await import(new URL('../core/audio/desktopOscBridge.js', import.meta.url).href);
 const oscNorm = oscMod.normalizeIncomingOscPayload({ address: '/sayr/maqam', entity_id: 'maqam_hijaz', root_q: 4, bpm: 132, a4_hz: 432 });
