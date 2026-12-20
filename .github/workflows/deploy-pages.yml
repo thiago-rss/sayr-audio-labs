@@ -35,6 +35,9 @@ jobs:
       - name: Run Portal Static & Unit Checks
         run: npm run check:portal
 
+      - name: Run SSOT & 5-Schema .sayrpack Parity Gate
+        run: node scripts/release-check.mjs --ci
+
       - name: Run Portal Chrome Headless E2E Smoke
         run: |
           CHROME_PATH="$(command -v google-chrome || command -v chromium-browser || command -v chromium || true)"

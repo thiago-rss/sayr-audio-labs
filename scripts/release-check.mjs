@@ -19,6 +19,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORTAL_ROOT = path.resolve(__dirname, '..');
 const WORKSPACE_ROOT = path.resolve(PORTAL_ROOT, '..');
 const fullMode = process.argv.includes('--full');
+const ciMode = process.argv.includes('--ci');
 
 const REPOS = [
   'sayr-audio-labs',
@@ -48,14 +49,16 @@ function runStep(label, cmd, args, cwd = PORTAL_ROOT) {
 }
 
 console.log('===============================================================');
-console.log(`  Sayr Audio Labs — Unified Release Check (${fullMode ? 'FULL' : 'STANDARD'})`);
+console.log(`  Sayr Audio Labs — Unified Release Check (${fullMode ? 'FULL' : (ciMode ? 'CI-STANDALONE' : 'STANDARD')})`);
 console.log('===============================================================');
 
 // Gate 1: SSOT
 runStep('1/5 Verificação SSOT (Web · Tauri · macOS)', process.execPath, [path.join(__dirname, 'check-ssot.mjs')]);
 
-// Gate 2: Web QA Suite (Syntax, Strict CSP 7/7, Offline Hygiene)
-runStep('2/5 Suíte QA Web (Sintaxe, CSP Estrita, Higiene Offline)', process.execPath, [path.join(__dirname, 'qa-suite.mjs')]);
+// Gate 2: Web QA Suite (Syntax, Strict CSP 7/7, Offline Hygiene — local multi-repo)
+if (!ciMode) {
+  runStep('2/5 Suíte QA Web (Sintaxe, CSP Estrita, Higiene Offline)', process.execPath, [path.join(__dirname, 'qa-suite.mjs')]);
+}
 
 // Gate 3: Universal .sayrpack 5-Schema Cross-Platform Parity
 process.stdout.write('\n▸ [Release Gate] 3/5 Paridade Universal .sayrpack (Web v1/v2/v3/oudpack <-> macOS 1.0)...\n');
@@ -150,27 +153,29 @@ try {
   failed += 1;
 }
 
-// Gate 4: Sayr Core Sync Check
-runStep('4/5 Paridade sayr-core (sync-core --check)', process.execPath, [path.join(__dirname, 'sync-core.mjs'), '--check']);
+// Gate 4: Sayr Core Sync Check (local multi-repo)
+if (!ciMode) {
+  runStep('4/5 Paridade sayr-core (sync-core --check)', process.execPath, [path.join(__dirname, 'sync-core.mjs'), '--check']);
 
-// Gate 5: 9-Repo Ecosystem Release Inventory
-process.stdout.write('\n▸ [Release Gate] 5/5 Inventário Git dos 9 repositórios...\n');
-for (const name of REPOS) {
-  const dir = path.join(WORKSPACE_ROOT, name);
-  if (!fs.existsSync(dir)) {
-    console.log(`  [SKIP] ${name.padEnd(22)} (ausente localmente)`);
-    continue;
+  // Gate 5: 9-Repo Ecosystem Release Inventory
+  process.stdout.write('\n▸ [Release Gate] 5/5 Inventário Git dos 9 repositórios...\n');
+  for (const name of REPOS) {
+    const dir = path.join(WORKSPACE_ROOT, name);
+    if (!fs.existsSync(dir)) {
+      console.log(`  [SKIP] ${name.padEnd(22)} (ausente localmente)`);
+      continue;
+    }
+    const branch = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
+    const shortSha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
+    const dirty = execFileSync('git', ['status', '--porcelain'], { cwd: dir, encoding: 'utf8' }).trim().split('\n').filter(Boolean).length;
+    let ahead = '0';
+    try {
+      ahead = execFileSync('git', ['rev-list', '--count', '@{u}..HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
+    } catch {
+      ahead = '?';
+    }
+    console.log(`  • ${name.padEnd(22)} ${branch}@${shortSha}  dirty=${dirty}  ahead=${ahead}`);
   }
-  const branch = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
-  const shortSha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
-  const dirty = execFileSync('git', ['status', '--porcelain'], { cwd: dir, encoding: 'utf8' }).trim().split('\n').filter(Boolean).length;
-  let ahead = '0';
-  try {
-    ahead = execFileSync('git', ['rev-list', '--count', '@{u}..HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
-  } catch {
-    ahead = '?';
-  }
-  console.log(`  • ${name.padEnd(22)} ${branch}@${shortSha}  dirty=${dirty}  ahead=${ahead}`);
 }
 
 // Optional Gate 6 (--full): macOS C++20 DSP + Swift Test Suite

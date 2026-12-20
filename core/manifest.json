@@ -267,7 +267,8 @@
         "melo": "js/core/sayrpackCodec.js",
         "fret": "js/core/sayrpackCodec.js",
         "micro": "js/core/sayrpackCodec.js",
-        "iqa": "js/core/sayrpackCodec.js"
+        "iqa": "js/core/sayrpackCodec.js",
+        "bass": "js/sayrpackCodec.js"
       }
     },
     {
