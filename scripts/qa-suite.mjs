@@ -20,9 +20,9 @@ const WORKSPACE_ROOT = path.resolve(PORTAL_ROOT, '..');
 const WEB_STUDIOS = [
   { name: 'App-Oud-Visualizer', scripts: ['test:integrity'] },
   { name: 'app-sayr-fretlab', scripts: ['test:integrity'] },
-  { name: 'app-sayr-basslab', scripts: ['test:integrity', 'test'] },
+  { name: 'app-sayr-basslab', scripts: ['test:integrity', 'check', 'test'] },
   { name: 'App-Sayr-Melograph', scripts: ['test:integrity', 'test'] },
-  { name: 'app-sayr-iqa', scripts: ['test:integrity', 'test'] },
+  { name: 'app-sayr-iqa', scripts: ['test:integrity', 'check', 'test'] },
   { name: 'app-sayr-microlab', scripts: ['test:integrity', 'test'] }
 ];
 
@@ -112,6 +112,47 @@ if (cdnHits.length > 0) {
   failures += 1;
 } else {
   console.log('✓ OK: Zero External CDN confirmado em todos os repositórios.');
+}
+
+
+// 4. Zero DOM XSS Sinks Gate across all 7 web repos
+process.stdout.write('\n▸ [QA] Gate Zero DOM XSS Sinks (innerHTML/document.write/eval em 7 repos web)...\n');
+const DOM_SINK_PATTERNS = [
+  { name: 'innerHTML', rx: /\.innerHTML\b/ },
+  { name: 'outerHTML', rx: /\.outerHTML\b/ },
+  { name: 'insertAdjacentHTML', rx: /\.insertAdjacentHTML\b/ },
+  { name: 'document.write', rx: /document\.write\b/ },
+  { name: 'eval(', rx: /\beval\s*\(/ },
+  { name: 'new Function(', rx: /\bnew\s+Function\s*\(/ }
+];
+const sinkHits = [];
+function scanForDomSinks(dirPath, repoName) {
+  if (!fs.existsSync(dirPath)) return;
+  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    if (IGNORE_DIRS.has(entry.name)) continue;
+    const full = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      scanForDomSinks(full, repoName);
+    } else if (entry.isFile() && (entry.name.endsWith('.js') || entry.name.endsWith('.mjs'))) {
+      if (entry.name === 'qa-suite.mjs') continue;
+      const content = fs.readFileSync(full, 'utf8');
+      for (const { name, rx } of DOM_SINK_PATTERNS) {
+        if (rx.test(content)) {
+          sinkHits.push(`${repoName}/${path.relative(path.join(WORKSPACE_ROOT, repoName), full)} -> ${name}`);
+        }
+      }
+    }
+  }
+}
+for (const repo of ['sayr-audio-labs', ...WEB_STUDIOS.map((s) => s.name)]) {
+  scanForDomSinks(path.join(WORKSPACE_ROOT, repo), repo);
+}
+if (sinkHits.length > 0) {
+  console.error('✖ FALHOU: Sinks DOM/XSS proibidos detectados:');
+  for (const h of sinkHits) console.error('  -', h);
+  failures += 1;
+} else {
+  console.log('✓ OK: Zero DOM XSS Sinks confirmado em todos os 7 repositórios web.');
 }
 
 if (failures > 0) {

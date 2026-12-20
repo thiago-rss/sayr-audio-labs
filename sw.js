@@ -53,7 +53,16 @@ const PRECACHE_ASSETS = [
   './core/audio/desktopOscBridge.js',
   './core/audio/desktopSessionRecorder.js',
   './core/hub/desktopClassroomEngine.js',
-  './portal/js/portalStudioHub.js'
+  './portal/js/portalStudioHub.js',
+  './portal/js/desktopEmbeddedBridge.js',
+  './portal/styles/desktopEmbeddedBridge.css',
+  './core/audio/midiMpeBridge.js',
+  './core/audio/pitchEngine.js',
+  './core/audio/workletPitchBridge.js',
+  './core/audio/worklets/yinPitchWorklet.js',
+  './core/theory/modalEngine.js',
+  './core/theory/scalaKbm.js',
+  './core/theory/soundPhysicsEngine.js'
 ];
 
 self.addEventListener('install', (event) => {
