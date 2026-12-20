@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sayr-audio-labs.local/schemas/sayrpack.schema.json",
+  "title": "Sayr Audio Labs Portable Session & Trail Envelope (.sayrpack)",
+  "type": "object",
+  "required": ["schema"],
+  "additionalProperties": true,
+  "x-sayr-limits": {
+    "maxBytes": 524288,
+    "forbiddenKeys": ["__proto__", "constructor", "prototype"],
+    "validStudios": ["oud", "melograph", "fretlab", "basslab", "microlab", "iqa"],
+    "supportedSchemas": ["sayrpack/v1", "sayrpack/v2", "oudpack/v1"]
+  },
+  "properties": {
+    "schema": {
+      "type": "string",
+      "enum": ["sayrpack/v1", "sayrpack/v2", "oudpack/v1"]
+    },
+    "app": {
+      "type": "string",
+      "maxLength": 48
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["session", "teacher-assignment", "student-report", "multi-studio-trail"]
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "session": {
+      "type": "object",
+      "properties": {
+        "entityId": { "type": "string", "maxLength": 48 },
+        "rootQ": { "type": "integer", "minimum": 0, "maximum": 23 },
+        "a4Hz": { "type": "integer", "minimum": 415, "maximum": 446 },
+        "temperamentId": { "type": "string", "maxLength": 32 },
+        "rhythmId": { "type": "string", "maxLength": 32 },
+        "bpm": { "type": "integer", "minimum": 30, "maximum": 260 }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 80 },
+        "author": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 240 }
+      }
+    },
+    "trail": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 80 },
+        "teacher": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 240 },
+        "steps": {
+          "type": "array",
+          "maxItems": 24
+        }
+      }
+    }
+  }
+}

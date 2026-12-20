@@ -71,8 +71,9 @@ function scanForExternalCDNs(dirPath, repoName, hits) {
   }
 }
 
-// 1. Core & Portal checks
+// 1. Core, SSOT & Portal checks
 runStep('sayr-audio-labs · check:core', 'npm', ['run', 'check:core'], PORTAL_ROOT);
+runStep('sayr-audio-labs · check:ssot', 'npm', ['run', 'check:ssot'], PORTAL_ROOT);
 runStep('sayr-audio-labs · check:portal', 'npm', ['run', 'check:portal'], PORTAL_ROOT);
 
 // 2. Integrity tests across all 6 web studios
@@ -153,6 +154,35 @@ if (sinkHits.length > 0) {
   failures += 1;
 } else {
   console.log('✓ OK: Zero DOM XSS Sinks confirmado em todos os 7 repositórios web.');
+}
+
+// 5. Strict CSP Gate (Zero 'unsafe-inline', zero inline <style>, zero style="..." in HTML across 7 web repos)
+process.stdout.write("\n▸ [QA] Gate Strict CSP 7/7 (zero 'unsafe-inline' e zero inline styles em HTML)...\n");
+const cspHits = [];
+for (const repo of ['sayr-audio-labs', ...WEB_STUDIOS.map((s) => s.name)]) {
+  const repoDir = path.join(WORKSPACE_ROOT, repo);
+  if (!fs.existsSync(repoDir)) continue;
+  for (const entry of fs.readdirSync(repoDir, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
+    const full = path.join(repoDir, entry.name);
+    const html = fs.readFileSync(full, 'utf8');
+    if (/'unsafe-inline'/i.test(html)) {
+      cspHits.push(`${repo}/${entry.name} -> contém 'unsafe-inline'`);
+    }
+    if (/<style[\s>]/i.test(html)) {
+      cspHits.push(`${repo}/${entry.name} -> contém tag <style> inline`);
+    }
+    if (/\sstyle\s*=\s*["']/i.test(html)) {
+      cspHits.push(`${repo}/${entry.name} -> contém atributo style="..." inline`);
+    }
+  }
+}
+if (cspHits.length > 0) {
+  console.error('✖ FALHOU: Violações de Strict CSP detectadas:');
+  for (const h of cspHits) console.error('  -', h);
+  failures += 1;
+} else {
+  console.log("✓ OK: Strict CSP 7/7 confirmado (zero 'unsafe-inline', zero <style>, zero style=).");
 }
 
 if (failures > 0) {

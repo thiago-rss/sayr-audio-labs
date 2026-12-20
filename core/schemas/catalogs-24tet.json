@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": "sayr-ssot-catalogs/v1",
+  "description": "Canonical 24-TET Maqamat, Ajnas, Iqa'at and Studio IDs shared across Sayr Audio Labs (Web, Tauri Desktop, macOS Native).",
+  "studios": [
+    "oud",
+    "fretlab",
+    "basslab",
+    "melograph",
+    "iqa",
+    "microlab"
+  ],
+  "maqamat": [
+    "rast",
+    "bayati",
+    "hijaz",
+    "nahawand",
+    "kurd",
+    "saba",
+    "sikah",
+    "huzam",
+    "nikriz",
+    "nawa_athar",
+    "ajam",
+    "hijaz_kar",
+    "bayati_shuri",
+    "suznak",
+    "jiharkah",
+    "athar_kurd",
+    "nahawand_murassah",
+    "saba_zamzam"
+  ],
+  "ajnas": [
+    "jins_rast",
+    "jins_bayati",
+    "jins_hijaz",
+    "jins_nahawand",
+    "jins_kurd",
+    "jins_ajam",
+    "jins_sikah",
+    "jins_saba",
+    "jins_nikriz"
+  ],
+  "iqaat": [
+    "maqsum",
+    "baladi",
+    "saidi",
+    "wahda",
+    "malfuf",
+    "ayyub",
+    "masmudi_kabir",
+    "jurjina",
+    "samai_thaqil",
+    "aqsaq",
+    "chaabi_68",
+    "bembe_12_8",
+    "son_clave_32",
+    "rumba_clave",
+    "baiao",
+    "bossa",
+    "maracatu",
+    "tintal_16",
+    "rupak_7"
+  ],
+  "aliases": {
+    "iqaat": {
+      "samai_thaqil": ["samai"],
+      "bossa": ["bossa_nova"]
+    }
+  }
+}

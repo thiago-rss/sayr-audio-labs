@@ -6,6 +6,7 @@
   "description": "Sayr Audio Labs — Núcleo compartilhado (sayr-core), sincronizador SSOT e Portal Vitrine da suíte",
   "scripts": {
     "check:core": "node scripts/sync-core.mjs --check",
+    "check:ssot": "node scripts/check-ssot.mjs",
     "sync:core": "node scripts/sync-core.mjs --apply",
     "test:fast": "node scripts/test-suite.mjs --fast",
     "test:suite": "node scripts/test-suite.mjs",
