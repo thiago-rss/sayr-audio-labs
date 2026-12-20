@@ -19,6 +19,10 @@
     "smoke:studios": "node scripts/smoke-studios.mjs",
     "qa:suite": "node scripts/qa-suite.mjs",
     "release:check": "node scripts/release-check.mjs",
-    "release:check:full": "node scripts/release-check.mjs --full"
+    "release:check:full": "node scripts/release-check.mjs --full",
+    "security:audit": "node scripts/security-audit.mjs",
+    "hooks:install": "node scripts/install-hooks.mjs --install",
+    "hooks:status": "node scripts/install-hooks.mjs --status",
+    "hooks:uninstall": "node scripts/install-hooks.mjs --uninstall"
   }
 }

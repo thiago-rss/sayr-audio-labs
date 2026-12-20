@@ -1,0 +1,72 @@
+name: Weekly Security & Integrity Audit
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Ecosystem Security, CSP, SSOT & Core Parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout sayr-audio-labs
+        uses: actions/checkout@v6
+        with:
+          path: sayr-audio-labs
+
+      - name: Checkout App-Oud-Visualizer
+        uses: actions/checkout@v6
+        with:
+          repository: thiago-rss/app-oud-visualizer
+          path: App-Oud-Visualizer
+
+      - name: Checkout App-Sayr-Melograph
+        uses: actions/checkout@v6
+        with:
+          repository: thiago-rss/app-sayr-melograph
+          path: App-Sayr-Melograph
+
+      - name: Checkout app-sayr-fretlab
+        uses: actions/checkout@v6
+        with:
+          repository: thiago-rss/app-sayr-fretlab
+          path: app-sayr-fretlab
+
+      - name: Checkout app-sayr-basslab
+        uses: actions/checkout@v6
+        with:
+          repository: thiago-rss/app-sayr-basslab
+          path: app-sayr-basslab
+
+      - name: Checkout app-sayr-microlab
+        uses: actions/checkout@v6
+        with:
+          repository: thiago-rss/app-sayr-microlab
+          path: app-sayr-microlab
+
+      - name: Checkout app-sayr-iqa
+        uses: actions/checkout@v6
+        with:
+          repository: thiago-rss/app-sayr-iqa
+          path: app-sayr-iqa
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Run Security, CSP, SSOT & Core Parity Audit
+        working-directory: sayr-audio-labs
+        run: node scripts/security-audit.mjs --ci
+
+      - name: Run Full Web QA Suite
+        working-directory: sayr-audio-labs
+        run: npm run qa:suite
