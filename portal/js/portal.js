@@ -82,27 +82,20 @@ function createSayrMedallionSvg(accent) {
   svg.classList.add('portal-medallion');
 
   const outer = document.createElementNS(SVG_NS, 'polygon');
-  outer.setAttribute('points', '24,3 38.8,9.2 45,24 38.8,38.8 24,45 9.2,38.8 3,24 9.2,9.2');
+  outer.setAttribute('points', '16.5,5 31.5,5 43,16.5 43,31.5 31.5,43 16.5,43 5,31.5 5,16.5');
   outer.setAttribute('fill', 'none');
-  outer.setAttribute('stroke', accent || 'currentColor');
-  outer.setAttribute('stroke-width', '2.2');
-
-  const inner = document.createElementNS(SVG_NS, 'circle');
-  inner.setAttribute('cx', '24');
-  inner.setAttribute('cy', '24');
-  inner.setAttribute('r', '10');
-  inner.setAttribute('fill', 'none');
-  inner.setAttribute('stroke', accent || 'currentColor');
-  inner.setAttribute('stroke-width', '1.8');
+  outer.setAttribute('stroke', accent || 'var(--portal-accent, #d9a657)');
+  outer.setAttribute('stroke-width', '3.2');
+  outer.setAttribute('stroke-linejoin', 'round');
 
   const wave = document.createElementNS(SVG_NS, 'path');
-  wave.setAttribute('d', 'M14 24 Q19 16 24 24 T34 24');
+  wave.setAttribute('d', 'M13.5 25 C16.8 14.5, 22.2 14.5, 24 24 C25.8 33.5, 31.2 33.5, 34.5 23');
   wave.setAttribute('fill', 'none');
-  wave.setAttribute('stroke', accent || 'currentColor');
-  wave.setAttribute('stroke-width', '2.2');
+  wave.setAttribute('stroke', 'var(--portal-text, currentColor)');
+  wave.setAttribute('stroke-width', '3.4');
   wave.setAttribute('stroke-linecap', 'round');
 
-  svg.append(outer, inner, wave);
+  svg.append(outer, wave);
   return svg;
 }
 

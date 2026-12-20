@@ -251,9 +251,23 @@ body[data-rail="compact"] .rail-section-label {
 }
 
 .rail-astrolabe {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
+}
+
+.rail-brand-oct {
+  fill: none;
+  stroke: var(--sayr-brass, #d9a657);
+  stroke-width: 3.2;
+  stroke-linejoin: round;
+}
+
+.rail-brand-wave {
+  fill: none;
+  stroke: var(--sayr-ink, #f4f0e8);
+  stroke-width: 3.4;
+  stroke-linecap: round;
 }
 
 .rail-collapse-btn {
@@ -550,39 +564,124 @@ body[data-rail="compact"] .rail-section-label {
 }
 
 .sanctuary-astrolabe {
-  width: 72px;
-  height: 72px;
-  filter: drop-shadow(0 0 20px color-mix(in srgb, var(--sayr-brass, #dfb86c) 38%, transparent));
-  animation: astroSlowSpin 48s linear infinite;
+  width: 96px;
+  height: 96px;
 }
 
-.astro-ring-outer {
+.rosette-outer-poly {
   fill: none;
-  stroke: color-mix(in srgb, var(--sayr-brass, #dfb86c) 55%, transparent);
-  stroke-width: 1.2;
-  stroke-dasharray: 4 4;
+  stroke: var(--sayr-ink, #f4f0e8);
+  stroke-opacity: 0.28;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
 }
 
-.astro-ring-mid {
+.rosette-spoke {
+  stroke: var(--sayr-ink, #f4f0e8);
+  stroke-opacity: 0.16;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.rosette-mid-poly {
   fill: none;
-  stroke: color-mix(in srgb, var(--sayr-micro, #c8a3de) 46%, transparent);
-  stroke-width: 1;
+  stroke: var(--sayr-brass, #d9a657);
+  stroke-opacity: 0.52;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
 }
 
-.astro-ring-inner {
+.rosette-inner-poly {
+  fill: var(--sayr-ground, #141413);
+  stroke: var(--sayr-brass, #d9a657);
+  stroke-width: 2.8;
+  stroke-linejoin: round;
+}
+
+.rosette-wave-path {
   fill: none;
-  stroke: color-mix(in srgb, var(--sayr-brass, #dfb86c) 75%, transparent);
-  stroke-width: 1.2;
+  stroke: var(--sayr-ink, #f4f0e8);
+  stroke-width: 4.4;
+  stroke-linecap: round;
 }
 
-.astro-poly {
-  fill: color-mix(in srgb, var(--sayr-brass, #dfb86c) 6%, transparent);
-  stroke: color-mix(in srgb, var(--sayr-brass, #dfb86c) 60%, transparent);
-  stroke-width: 1;
+.rosette-node-solid {
+  fill: var(--sayr-brass, #d9a657);
 }
 
-.astro-core {
-  fill: var(--sayr-brass, #dfb86c);
+.rosette-node-ring {
+  fill: var(--sayr-ground, #141413);
+  stroke: var(--sayr-brass, #d9a657);
+  stroke-width: 2;
+}
+
+.sayr-rosette-layer {
+  transform-origin: 120px 120px;
+  will-change: transform, opacity;
+}
+
+.sayr-rosette-outer { animation: sayrRosetteOuter 29s ease-in-out -4s infinite; }
+.sayr-rosette-spokes { animation: sayrRosetteSpokes 19s ease-in-out -7s infinite; }
+.sayr-rosette-mid { animation: sayrRosetteMid 23s ease-in-out -11s infinite; }
+.sayr-rosette-inner { animation: sayrRosetteInner 31s ease-in-out -13s infinite; }
+.sayr-rosette-wave { animation: sayrRosetteWave 17s ease-in-out -3s infinite; }
+
+.sayr-rosette-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.sayr-rosette-node-0 { animation: sayrRosetteNodeA 11s ease-in-out -2s infinite; }
+.sayr-rosette-node-1 { animation: sayrRosetteNodeB 13s ease-in-out -5s infinite; }
+.sayr-rosette-node-2 { animation: sayrRosetteNodeA 17s ease-in-out -9s infinite; }
+.sayr-rosette-node-3 { animation: sayrRosetteNodeB 19s ease-in-out -4s infinite; }
+.sayr-rosette-node-4 { animation: sayrRosetteNodeA 23s ease-in-out -14s infinite; }
+.sayr-rosette-node-5 { animation: sayrRosetteNodeB 29s ease-in-out -8s infinite; }
+
+@keyframes sayrRosetteOuter {
+  0%, 100% { transform: rotate(0deg) scale(1); opacity: 1; }
+  23% { transform: rotate(2.6deg) scale(1.018); opacity: 0.86; }
+  51% { transform: rotate(-1.9deg) scale(0.99); opacity: 1; }
+  79% { transform: rotate(1.2deg) scale(1.012); opacity: 0.92; }
+}
+
+@keyframes sayrRosetteMid {
+  0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.96; }
+  29% { transform: rotate(-4.2deg) scale(0.978); opacity: 0.78; }
+  61% { transform: rotate(2.8deg) scale(1.022); opacity: 1; }
+  83% { transform: rotate(-1.5deg) scale(0.992); opacity: 0.88; }
+}
+
+@keyframes sayrRosetteSpokes {
+  0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.85; }
+  37% { transform: rotate(1.8deg) scale(1.02); opacity: 0.55; }
+  71% { transform: rotate(-1.4deg) scale(0.98); opacity: 1; }
+}
+
+@keyframes sayrRosetteInner {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  31% { transform: rotate(-1.8deg) scale(1.015); }
+  67% { transform: rotate(1.5deg) scale(0.986); }
+}
+
+@keyframes sayrRosetteWave {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  27% { transform: translateY(-1.4px) scaleY(1.045); }
+  59% { transform: translateY(1.2px) scaleY(0.96); }
+  84% { transform: translateY(-0.6px) scaleY(1.02); }
+}
+
+@keyframes sayrRosetteNodeA {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  33% { transform: scale(1.24); opacity: 1; }
+  67% { transform: scale(0.84); opacity: 0.52; }
+}
+
+@keyframes sayrRosetteNodeB {
+  0%, 100% { transform: scale(1); opacity: 0.82; }
+  28% { transform: scale(0.82); opacity: 0.48; }
+  64% { transform: scale(1.26); opacity: 1; }
 }
 
 .sanctuary-kicker {
@@ -1561,6 +1660,8 @@ body[data-viewport-tier="narrow"] .sanctuary-astrolabe {
 @media (prefers-reduced-motion: reduce) {
   .mist-plume,
   .sanctuary-astrolabe,
+  .sayr-rosette-layer,
+  .sayr-rosette-node,
   .portal-loading-sigil {
     animation: none;
   }
