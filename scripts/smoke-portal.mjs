@@ -269,7 +269,7 @@ try {
   })()`);
   assert.equal(wbCheck.wbVisible, true, 'Botão Câmara do Atelier deve expandir #workbench-section');
   assert.equal(wbCheck.tabs, 6, 'Workbench deve renderizar 6 abas (incl. Studio Hub)');
-  assert.equal(wbCheck.recipes, 6, 'Workbench deve renderizar 6 receitas multi-estúdio');
+  assert.equal(wbCheck.recipes, 7, 'Workbench deve renderizar 7 receitas multi-estúdio');
   assert.ok(wbCheck.afterRecipeHref.includes('#s='), 'Receita deve atualizar links #s=...');
   assert.equal(wbCheck.evoHas92 && wbCheck.hasSpark && wbCheck.vaultCount >= 1, true, 'Cofre + Evolução Local falhou: ' + JSON.stringify(wbCheck));
   const audioHubCheck = await evalJs(`(() => {
@@ -283,7 +283,7 @@ try {
   })()`);
   assert.ok(audioHubCheck.profCount >= 11, 'Central de Áudio deve listar >=11 perfis: ' + JSON.stringify(audioHubCheck));
   assert.equal(audioHubCheck.hasCalib && audioHubCheck.hasMidiBtn && audioHubCheck.hasVu, true, 'Central Áudio & MIDI incompleta: ' + JSON.stringify(audioHubCheck));
-  console.log('  ✓ Workbench v2.3.0: 6 abas, 6 Receitas, Cofre, Evolução & Central Áudio/MIDI OK');
+  console.log('  ✓ Workbench v2.3.0: 6 abas, 7 Receitas, Cofre, Evolução & Central Áudio/MIDI OK');
 
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));
@@ -298,10 +298,10 @@ try {
     const hasFieldMd = Boolean(document.querySelector('[data-sayr-role="field-report-md"]'));
     return { demoCards, demoLinks, hasFieldJson, hasFieldMd };
   })()`);
-  assert.equal(e1Check.demoCards, 10, 'Deve renderizar 10 Micro-Demos rápidas #s=...');
+  assert.equal(e1Check.demoCards, 12, 'Deve renderizar 12 Micro-Demos rápidas #s=...');
   assert.equal(e1Check.demoLinks, true, 'Todas as Micro-Demos devem gerar links #s=...');
   assert.equal(e1Check.hasFieldJson && e1Check.hasFieldMd, true, 'Painel Áudio & MIDI deve expor botões JSON/MD do Relatório de Campo');
-  console.log('  ✓ Portal v2.4: 10 Micro-Demos (#s=...) + Exportador de Relatório de Campo (JSON/MD) OK');
+  console.log('  ✓ Portal v2.4: 12 Micro-Demos (#s=...) + Exportador de Relatório de Campo (JSON/MD) OK');
 
   assert.equal(errors.length, 0, `Exceções de runtime no Portal: ${errors.join('; ')}`);
   console.log('  ✓ Mobile 390×844 sem overflow horizontal e 0 exceções de runtime');
