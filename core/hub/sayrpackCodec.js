@@ -10,7 +10,7 @@ export const LEGACY_OUDPACK_SCHEMA = 'oudpack/v1';
 export const SAYRPACK_MAX_BYTES = 512 * 1024;
 
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
-const VALID_STUDIOS = new Set(['oud', 'melograph', 'fretlab', 'microlab', 'iqa']);
+const VALID_STUDIOS = new Set(['oud', 'melograph', 'fretlab', 'basslab', 'microlab', 'iqa']);
 
 export function sanitizePackText(raw, maxLen = 160) {
   return String(raw ?? '')
@@ -36,6 +36,7 @@ export function inferSayrpackStudio(appField) {
   if (appRaw.includes('iqa') || appRaw.includes('drum') || appRaw.includes('rhythm')) return 'iqa';
   if (appRaw.includes('micro') || appRaw.includes('piano') || appRaw.includes('clavier')) return 'microlab';
   if (appRaw.includes('melo')) return 'melograph';
+  if (appRaw.includes('bass') || appRaw.includes('contrabaixo') || appRaw.includes('upright')) return 'basslab';
   if (appRaw.includes('fret') || appRaw.includes('string-atlas') || appRaw.includes('guitar')) return 'fretlab';
   return 'oud';
 }

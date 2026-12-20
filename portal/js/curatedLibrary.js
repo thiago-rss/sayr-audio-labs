@@ -57,6 +57,15 @@ export const STUDY_RECIPES = Object.freeze([
     descEn: 'Pair pure 19-EDO thirds in MicroLab and FretLab with polyrhythmic cycles on the 360° Wheel.',
     context: Object.freeze({ entityId: 'kurd', rootQ: 0, a4Hz: 440, temperamentId: 'edo19' }),
     studios: Object.freeze(['microlab', 'fretlab', 'iqa'])
+  }),
+  Object.freeze({
+    id: 'rec_basslab_fretless_rast',
+    titlePt: 'Baixo Fretless 24-TET & Groove Modal (BassLab)',
+    titleEn: '24-TET Fretless Bass & Modal Groove (BassLab)',
+    descPt: 'Construa linhas modais com quartos de tom no BassLab, verifique a afinação no Melograph e grave sobre Maqsum no Iqa Studio.',
+    descEn: 'Build quarter-tone modal basslines in BassLab, verify intonation in Melograph, and lock into Maqsum in Iqa Studio.',
+    context: Object.freeze({ entityId: 'rast', rootQ: 0, a4Hz: 440, temperamentId: 'arabic_24tet' }),
+    studios: Object.freeze(['basslab', 'melograph', 'iqa'])
   })
 ]);
 
@@ -215,6 +224,25 @@ export const CURATED_PACKS = Object.freeze([
       },
       session: { entityId: 'rast', rootQ: 0, a4Hz: 440, temperamentId: 'arabic_24tet' }
     })
+  }),
+  Object.freeze({
+    id: 'ref_basslab_bayati_session',
+    filename: 'sayr-ref-bayati-basslab.sayrpack',
+    title: 'Sessão: Baixo Fretless Bayati em Ré (BassLab)',
+    studio: 'basslab',
+    kind: 'session',
+    payload: Object.freeze({
+      schema: 'sayrpack/v1',
+      app: 'sayr-basslab',
+      kind: 'session',
+      exportedAt: '2026-12-19T12:00:00.000Z',
+      meta: {
+        title: 'Baixo Fretless 24-TET · Maqam Bayati em Ré',
+        author: 'Sayr Atelier',
+        description: 'Estudo de linhas modais graves e dedilhado Simandl sobre Bayati em Ré.'
+      },
+      session: { entityId: 'bayati', rootQ: 4, a4Hz: 440, temperamentId: 'arabic_24tet' }
+    })
   })
 ]);
 
@@ -318,5 +346,25 @@ export const QUICK_DEMOS = Object.freeze([
     descPt: 'Combine Drone em Si♭ com matriz percussiva de 8 pistas e treino de tempo.',
     descEn: 'Combine a B♭ Drone with the 8-track drum matrix and timing trainer.',
     context: Object.freeze({ entityId: 'ajam', rootQ: 20, a4Hz: 440, temperamentId: 'arabic_24tet' })
+  }),
+  Object.freeze({
+    id: 'demo_basslab_fretless_rast',
+    studio: 'basslab',
+    tag: 'Fretless · 24-TET',
+    titlePt: 'Baixo Fretless em Maqam Rast no BassLab',
+    titleEn: 'Fretless Bass in Maqam Rast in BassLab',
+    descPt: 'Explore quartos de tom E½♭ e B½♭ com timbre mwah e síntese grave dedicada.',
+    descEn: 'Explore E½♭ and B½♭ quarter-tones with mwah fretless tone and dedicated bass synthesis.',
+    context: Object.freeze({ entityId: 'rast', rootQ: 0, a4Hz: 440, temperamentId: 'arabic_24tet' })
+  }),
+  Object.freeze({
+    id: 'demo_basslab_upright_simandl',
+    studio: 'basslab',
+    tag: 'Contrabaixo 3/4 · Simandl',
+    titlePt: 'Contrabaixo Acústico & Dedilhado Simandl em Bayati',
+    titleEn: 'Upright Bass & Simandl Fingering in Bayati',
+    descPt: 'Pratique pizzicato e arco com posições Simandl 1–2–4 sobre Maqam Bayati em Ré.',
+    descEn: 'Practice pizzicato and arco with Simandl 1–2–4 positions over Maqam Bayati on D.',
+    context: Object.freeze({ entityId: 'bayati', rootQ: 4, a4Hz: 440, temperamentId: 'arabic_24tet' })
   })
 ]);

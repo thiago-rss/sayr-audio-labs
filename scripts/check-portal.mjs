@@ -183,9 +183,9 @@ console.log('  ✓ sayrSyncBridge v2.0 (BroadcastChannel anti-eco + sanitizaçã
 console.log('\n✅ Check do Portal v2.4 e sayr-core v2.4 passou 100%!');
 
 const lib = await import(new URL('../portal/js/curatedLibrary.js', import.meta.url).href);
-assert.equal(lib.STUDY_RECIPES.length, 6);
+assert.equal(lib.STUDY_RECIPES.length, 7);
 assert.equal(lib.CURATED_SCL_FILES.length, 6);
-assert.equal(lib.CURATED_PACKS.length, 4);
+assert.equal(lib.CURATED_PACKS.length, 5);
 
 const vaultMod = await import(new URL('../portal/js/packVaultStore.js', import.meta.url).href);
 const mem = new Map();
@@ -201,7 +201,7 @@ assert.equal(evo.reportCount, 1);
 assert.equal(evo.avgScorePct, 92);
 assert.equal(evo.completedSteps, 11);
 assert.equal(vaultMod.deleteVaultPack(saved.entry.id, mockStore).length, 0);
-console.log('  ✓ Portal v2.2.0: 6 Receitas Multi-Estúdio, 6 .scl, 4 .sayrpack, Cofre Local & Evolução OK');
+console.log('  ✓ Portal v2.5.0: 7 Receitas Multi-Estúdio (incl. BassLab), 6 .scl, 5 .sayrpack, Cofre Local & Evolução OK');
 
 const packCodec = await import(new URL('../core/hub/sayrpackCodec.js', import.meta.url).href);
 const envBuilt = packCodec.buildCanonicalSayrpackEnvelope({
@@ -218,6 +218,9 @@ assert.equal(envInspected.context.rhythmId, 'iqa_maqsum');
 const legacyOud = packCodec.inspectSayrpackEnvelope({ schema: 'oudpack/v1', app: 'oud-visualizer', session: { entityId: 'bayati', rootQ: 4, a4Hz: 440 } });
 assert.equal(legacyOud.ok, true);
 assert.equal(legacyOud.recommendedStudio, 'oud');
+const bassPack = packCodec.inspectSayrpackEnvelope({ schema: 'sayrpack/v1', app: 'sayr-basslab', session: { entityId: 'rast', rootQ: 0, a4Hz: 440 } });
+assert.equal(bassPack.ok, true);
+assert.equal(bassPack.recommendedStudio, 'basslab');
 
 const audioHubMod = await import(new URL('../portal/js/portalAudioMidiHub.js', import.meta.url).href);
 const capsCheck = audioHubMod.detectPortalAudioMidiCapabilities(null, null);
@@ -235,8 +238,8 @@ const bibSample = bibMod.resolveBibliographyForLesson({ studioId: 'oud', lessonI
 assert.ok(bibSample.length >= 2 && bibSample.some((r) => r.domain === 'makam_ottoman'));
 console.log('  ✓ sayr-core v2.3: bibliographyRegistry.js (' + bibMod.BIBLIOGRAPHY_ENTRIES.length + ' obras · 7 domínios · 6 idiomas) OK');
 
-assert.equal(lib.QUICK_DEMOS.length, 10, 'Portal deve oferecer 10 Micro-Demos rápidas #s=...');
-for (const sid of ['oud', 'melograph', 'fretlab', 'microlab', 'iqa']) {
+assert.equal(lib.QUICK_DEMOS.length, 12, 'Portal deve oferecer 12 Micro-Demos rápidas #s=... (6 estúdios incluindo BassLab)');
+for (const sid of ['oud', 'melograph', 'fretlab', 'microlab', 'iqa', 'basslab']) {
   assert.ok(lib.QUICK_DEMOS.some((d) => d.studio === sid), 'QUICK_DEMOS deve cobrir o estúdio ' + sid);
 }
 const fieldMod = await import(new URL('../core/audio/fieldReportEngine.js', import.meta.url).href);
