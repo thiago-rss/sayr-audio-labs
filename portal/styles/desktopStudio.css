@@ -620,11 +620,11 @@ body[data-rail="compact"] .rail-section-label {
   will-change: transform, opacity;
 }
 
-.sayr-rosette-outer { animation: sayrRosetteOuter 29s ease-in-out -4s infinite; }
-.sayr-rosette-spokes { animation: sayrRosetteSpokes 19s ease-in-out -7s infinite; }
-.sayr-rosette-mid { animation: sayrRosetteMid 23s ease-in-out -11s infinite; }
-.sayr-rosette-inner { animation: sayrRosetteInner 31s ease-in-out -13s infinite; }
-.sayr-rosette-wave { animation: sayrRosetteWave 17s ease-in-out -3s infinite; }
+.sayr-rosette-outer { animation: sayrRosetteOuter 11s ease-in-out -2s infinite; }
+.sayr-rosette-spokes { animation: sayrRosetteSpokes 7s ease-in-out -3s infinite; }
+.sayr-rosette-mid { animation: sayrRosetteMid 9s ease-in-out -4s infinite; }
+.sayr-rosette-inner { animation: sayrRosetteInner 13s ease-in-out -5s infinite; }
+.sayr-rosette-wave { animation: sayrRosetteWave 5s ease-in-out -1.5s infinite; }
 
 .sayr-rosette-node {
   transform-box: fill-box;
@@ -632,56 +632,56 @@ body[data-rail="compact"] .rail-section-label {
   will-change: transform, opacity;
 }
 
-.sayr-rosette-node-0 { animation: sayrRosetteNodeA 11s ease-in-out -2s infinite; }
-.sayr-rosette-node-1 { animation: sayrRosetteNodeB 13s ease-in-out -5s infinite; }
-.sayr-rosette-node-2 { animation: sayrRosetteNodeA 17s ease-in-out -9s infinite; }
-.sayr-rosette-node-3 { animation: sayrRosetteNodeB 19s ease-in-out -4s infinite; }
-.sayr-rosette-node-4 { animation: sayrRosetteNodeA 23s ease-in-out -14s infinite; }
-.sayr-rosette-node-5 { animation: sayrRosetteNodeB 29s ease-in-out -8s infinite; }
+.sayr-rosette-node-0 { animation: sayrRosetteNodeA 3.1s ease-in-out -0.8s infinite; }
+.sayr-rosette-node-1 { animation: sayrRosetteNodeB 4.1s ease-in-out -1.7s infinite; }
+.sayr-rosette-node-2 { animation: sayrRosetteNodeA 5.3s ease-in-out -2.9s infinite; }
+.sayr-rosette-node-3 { animation: sayrRosetteNodeB 6.1s ease-in-out -1.3s infinite; }
+.sayr-rosette-node-4 { animation: sayrRosetteNodeA 7.3s ease-in-out -4.2s infinite; }
+.sayr-rosette-node-5 { animation: sayrRosetteNodeB 8.9s ease-in-out -2.6s infinite; }
 
 @keyframes sayrRosetteOuter {
   0%, 100% { transform: rotate(0deg) scale(1); opacity: 1; }
-  23% { transform: rotate(2.6deg) scale(1.018); opacity: 0.86; }
-  51% { transform: rotate(-1.9deg) scale(0.99); opacity: 1; }
-  79% { transform: rotate(1.2deg) scale(1.012); opacity: 0.92; }
+  23% { transform: rotate(6.8deg) scale(1.035); opacity: 0.80; }
+  51% { transform: rotate(-5.2deg) scale(0.968); opacity: 1; }
+  79% { transform: rotate(3.6deg) scale(1.022); opacity: 0.88; }
 }
 
 @keyframes sayrRosetteMid {
-  0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.96; }
-  29% { transform: rotate(-4.2deg) scale(0.978); opacity: 0.78; }
-  61% { transform: rotate(2.8deg) scale(1.022); opacity: 1; }
-  83% { transform: rotate(-1.5deg) scale(0.992); opacity: 0.88; }
+  0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.94; }
+  29% { transform: rotate(-11.5deg) scale(0.94); opacity: 0.52; }
+  61% { transform: rotate(8.4deg) scale(1.058); opacity: 1; }
+  83% { transform: rotate(-4.5deg) scale(0.975); opacity: 0.78; }
 }
 
 @keyframes sayrRosetteSpokes {
   0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.85; }
-  37% { transform: rotate(1.8deg) scale(1.02); opacity: 0.55; }
-  71% { transform: rotate(-1.4deg) scale(0.98); opacity: 1; }
+  37% { transform: rotate(4.8deg) scale(1.05); opacity: 0.35; }
+  71% { transform: rotate(-3.9deg) scale(0.95); opacity: 1; }
 }
 
 @keyframes sayrRosetteInner {
   0%, 100% { transform: rotate(0deg) scale(1); }
-  31% { transform: rotate(-1.8deg) scale(1.015); }
-  67% { transform: rotate(1.5deg) scale(0.986); }
+  31% { transform: rotate(-7.5deg) scale(1.048); }
+  67% { transform: rotate(6.2deg) scale(0.955); }
 }
 
 @keyframes sayrRosetteWave {
   0%, 100% { transform: translateY(0px) scaleY(1); }
-  27% { transform: translateY(-1.4px) scaleY(1.045); }
-  59% { transform: translateY(1.2px) scaleY(0.96); }
-  84% { transform: translateY(-0.6px) scaleY(1.02); }
+  27% { transform: translateY(-3.2px) scaleY(1.14); }
+  59% { transform: translateY(2.8px) scaleY(0.88); }
+  84% { transform: translateY(-1.4px) scaleY(1.06); }
 }
 
 @keyframes sayrRosetteNodeA {
-  0%, 100% { transform: scale(1); opacity: 0.92; }
-  33% { transform: scale(1.24); opacity: 1; }
-  67% { transform: scale(0.84); opacity: 0.52; }
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  33% { transform: scale(1.48); opacity: 1; }
+  67% { transform: scale(0.64); opacity: 0.36; }
 }
 
 @keyframes sayrRosetteNodeB {
-  0%, 100% { transform: scale(1); opacity: 0.82; }
-  28% { transform: scale(0.82); opacity: 0.48; }
-  64% { transform: scale(1.26); opacity: 1; }
+  0%, 100% { transform: scale(1); opacity: 0.76; }
+  28% { transform: scale(0.62); opacity: 0.34; }
+  64% { transform: scale(1.5); opacity: 1; }
 }
 
 .sanctuary-kicker {
