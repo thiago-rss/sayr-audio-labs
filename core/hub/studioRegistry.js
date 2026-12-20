@@ -97,11 +97,11 @@ export const SAYR_STUDIOS = Object.freeze([
   {
     id: 'basslab',
     name: 'Sayr BassLab',
-    version: '1.0.0',
+    version: '1.1.0',
     repo: 'app-sayr-basslab',
     url: 'https://thiago-rss.github.io/app-sayr-basslab/',
     status: 'live',
-    capabilities: ['6 Modelos (4/5/6c · 3/4 · 4/4)', 'Fretless 24-TET', 'Clave de Fá', 'Simandl 1-2-4', 'Grooves & Drone 3:2', 'SayrSync']
+    capabilities: ['6 Modelos (4/5/6c · 3/4 · 4/4)', 'Fretless 24-TET', 'Clave de Fá', 'Web MIDI/MPE', '.sayrpack', 'SayrSync']
   }
 ]);
 
