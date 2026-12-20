@@ -3,18 +3,30 @@
   "$id": "https://sayr-audio-labs.local/schemas/sayrpack.schema.json",
   "title": "Sayr Audio Labs Portable Session & Trail Envelope (.sayrpack)",
   "type": "object",
-  "required": ["schema"],
+  "anyOf": [
+    { "required": ["schema"] },
+    { "required": ["schemaVersion"] }
+  ],
   "additionalProperties": true,
   "x-sayr-limits": {
     "maxBytes": 524288,
+    "maxNativeBundleBytes": 10485760,
     "forbiddenKeys": ["__proto__", "constructor", "prototype"],
     "validStudios": ["oud", "melograph", "fretlab", "basslab", "microlab", "iqa"],
-    "supportedSchemas": ["sayrpack/v1", "sayrpack/v2", "oudpack/v1"]
+    "supportedSchemas": ["sayrpack/v1", "sayrpack/v2", "sayrpack/v3", "sayrpack/1.0", "oudpack/v1"]
   },
   "properties": {
     "schema": {
       "type": "string",
-      "enum": ["sayrpack/v1", "sayrpack/v2", "oudpack/v1"]
+      "enum": ["sayrpack/v1", "sayrpack/v2", "sayrpack/v3", "oudpack/v1"]
+    },
+    "schemaVersion": {
+      "type": "string",
+      "enum": ["sayrpack/1.0", "sayrpack/2.0"]
+    },
+    "originPlatform": {
+      "type": "string",
+      "maxLength": 48
     },
     "app": {
       "type": "string",
@@ -25,18 +37,32 @@
       "enum": ["session", "teacher-assignment", "student-report", "multi-studio-trail"]
     },
     "exportedAt": {
-      "type": "string",
-      "format": "date-time"
+      "oneOf": [
+        { "type": "string", "format": "date-time" },
+        { "type": "number" }
+      ]
     },
     "session": {
       "type": "object",
       "properties": {
         "entityId": { "type": "string", "maxLength": 48 },
         "rootQ": { "type": "integer", "minimum": 0, "maximum": 23 },
-        "a4Hz": { "type": "integer", "minimum": 415, "maximum": 446 },
+        "a4Hz": { "type": "number", "minimum": 415, "maximum": 446 },
         "temperamentId": { "type": "string", "maxLength": 32 },
         "rhythmId": { "type": "string", "maxLength": 32 },
         "bpm": { "type": "integer", "minimum": 30, "maximum": 260 }
+      }
+    },
+    "project": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "maqamId": { "type": "string", "maxLength": 48 },
+        "rootQuarterTone": { "type": "integer", "minimum": 0, "maximum": 23 },
+        "a4Hz": { "type": "number", "minimum": 415, "maximum": 446 },
+        "temperament": { "type": "string", "maxLength": 48 },
+        "iqaId": { "type": "string", "maxLength": 48 },
+        "bpm": { "type": "number", "minimum": 30, "maximum": 260 }
       }
     },
     "meta": {

@@ -6,11 +6,20 @@
 
 export const SAYRPACK_SCHEMA = 'sayrpack/v1';
 export const SAYRPACK_V2_SCHEMA = 'sayrpack/v2';
+export const SAYRPACK_V3_SCHEMA = 'sayrpack/v3';
+export const SAYRPACK_MACOS_SCHEMA = 'sayrpack/1.0';
 export const LEGACY_OUDPACK_SCHEMA = 'oudpack/v1';
 export const SAYRPACK_MAX_BYTES = 512 * 1024;
 
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const VALID_STUDIOS = new Set(['oud', 'melograph', 'fretlab', 'basslab', 'microlab', 'iqa']);
+const SUPPORTED_SCHEMAS = new Set([
+  SAYRPACK_SCHEMA,
+  SAYRPACK_V2_SCHEMA,
+  SAYRPACK_V3_SCHEMA,
+  SAYRPACK_MACOS_SCHEMA,
+  LEGACY_OUDPACK_SCHEMA
+]);
 
 export function sanitizePackText(raw, maxLen = 160) {
   return String(raw ?? '')
@@ -43,13 +52,13 @@ export function inferSayrpackStudio(appField) {
 
 export function normalizeSayrpackContext(raw = {}) {
   const src = raw && typeof raw === 'object' ? raw : {};
-  const entityId = sanitizePackText(String(src.entityId || src.scaleId || 'rast').replace(/^maqam_/, ''), 48) || 'rast';
-  const rootNum = Number(src.rootQ);
+  const entityId = sanitizePackText(String(src.entityId || src.scaleId || src.maqamId || 'rast').replace(/^maqam_/, ''), 48) || 'rast';
+  const rootNum = Number(src.rootQ ?? src.rootQuarterTone);
   const rootQ = Number.isFinite(rootNum) ? (((Math.trunc(rootNum) % 24) + 24) % 24) : 0;
   const a4Num = Number(src.a4Hz);
   const a4Hz = Number.isFinite(a4Num) ? Math.max(415, Math.min(446, Math.round(a4Num))) : 440;
-  const temperamentId = sanitizePackText(src.temperamentId || '', 32);
-  const rhythmId = sanitizePackText(src.rhythmId || '', 32);
+  const temperamentId = sanitizePackText(src.temperamentId || src.temperament || '', 32);
+  const rhythmId = sanitizePackText(src.rhythmId || src.iqaId || '', 32);
   const bpmNum = Number(src.bpm);
   const bpm = Number.isFinite(bpmNum) ? Math.max(30, Math.min(260, Math.round(bpmNum))) : null;
   return { entityId, rootQ, a4Hz, temperamentId, ...(rhythmId ? { rhythmId } : {}), ...(bpm !== null ? { bpm } : {}) };
@@ -65,15 +74,16 @@ export function inspectSayrpackEnvelope(parsedOrRaw, opts = {}) {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { ok: false, error: 'INVALID_JSON' };
 
   const safe = stripUnsafeKeys(parsed);
-  const schema = sanitizePackText(safe.schema || '', 32);
-  if (schema !== SAYRPACK_SCHEMA && schema !== SAYRPACK_V2_SCHEMA && schema !== LEGACY_OUDPACK_SCHEMA) {
+  const schema = sanitizePackText(safe.schema || safe.schemaVersion || '', 32);
+  if (!SUPPORTED_SCHEMAS.has(schema)) {
     return { ok: false, error: 'INVALID_SCHEMA' };
   }
 
   const trailSteps = Array.isArray(safe.trail?.steps) ? safe.trail.steps.slice(0, 24) : [];
+  const proj = safe.project && typeof safe.project === 'object' ? safe.project : {};
   const recommendedStudio = trailSteps.length && VALID_STUDIOS.has(String(trailSteps[0]?.studio || ''))
     ? String(trailSteps[0].studio)
-    : inferSayrpackStudio(safe.app || safe.meta?.app || '');
+    : inferSayrpackStudio(safe.app || safe.meta?.app || safe.source || safe.originPlatform || proj.timbre || '');
 
   const kindRaw = sanitizePackText(safe.kind || '', 32);
   const kind = trailSteps.length
@@ -82,20 +92,20 @@ export function inspectSayrpackEnvelope(parsedOrRaw, opts = {}) {
 
   const sess = safe.session && typeof safe.session === 'object' ? safe.session : {};
   const context = normalizeSayrpackContext({
-    entityId: safe.assignment?.entityId || safe.assignment?.scaleId || sess.entityId || sess.scaleId,
-    rootQ: safe.assignment?.rootQ ?? sess.rootQ,
-    a4Hz: safe.assignment?.a4Hz ?? sess.a4Hz,
-    temperamentId: safe.assignment?.temperamentId || sess.temperamentId,
-    rhythmId: safe.assignment?.rhythmId || sess.rhythmId,
-    bpm: safe.assignment?.bpm ?? sess.bpm
+    entityId: safe.assignment?.entityId || safe.assignment?.scaleId || sess.entityId || sess.scaleId || proj.maqamId || safe.entityId,
+    rootQ: safe.assignment?.rootQ ?? sess.rootQ ?? proj.rootQuarterTone ?? safe.rootQ,
+    a4Hz: safe.assignment?.a4Hz ?? sess.a4Hz ?? proj.a4Hz ?? safe.a4Hz,
+    temperamentId: safe.assignment?.temperamentId || sess.temperamentId || proj.temperament || safe.temperamentId,
+    rhythmId: safe.assignment?.rhythmId || sess.rhythmId || proj.iqaId || safe.iqaId || safe.rhythmId,
+    bpm: safe.assignment?.bpm ?? sess.bpm ?? proj.bpm ?? safe.bpm
   });
 
   const title = sanitizePackText(
-    safe.trail?.title || safe.studentReport?.assignmentTitle || safe.assignment?.title || safe.meta?.title || safe.title || context.entityId,
+    safe.trail?.title || safe.studentReport?.assignmentTitle || safe.assignment?.title || safe.meta?.title || safe.title || proj.title || context.entityId,
     80
   );
   const author = sanitizePackText(
-    safe.trail?.teacher || safe.studentReport?.studentName || safe.assignment?.teacher || safe.meta?.author || '',
+    safe.trail?.teacher || safe.studentReport?.studentName || safe.assignment?.teacher || safe.meta?.author || safe.originPlatform || safe.source || '',
     60
   );
   const scorePct = safe.studentReport && Number.isFinite(Number(safe.studentReport.scorePct))

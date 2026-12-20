@@ -17,6 +17,8 @@
     "check:dsp": "node scripts/check-dsp-stress.mjs",
     "probe:live": "node scripts/probe-live.mjs",
     "smoke:studios": "node scripts/smoke-studios.mjs",
-    "qa:suite": "node scripts/qa-suite.mjs"
+    "qa:suite": "node scripts/qa-suite.mjs",
+    "release:check": "node scripts/release-check.mjs",
+    "release:check:full": "node scripts/release-check.mjs --full"
   }
 }
