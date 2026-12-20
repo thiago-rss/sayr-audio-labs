@@ -6,7 +6,8 @@
     "melo": "../App-Sayr-Melograph",
     "fret": "../app-sayr-fretlab",
     "micro": "../app-sayr-microlab",
-    "iqa": "../app-sayr-iqa"
+    "iqa": "../app-sayr-iqa",
+    "bass": "../app-sayr-basslab"
   },
   "modules": [
     {
@@ -188,7 +189,8 @@
         "melo": "js/core/themes.js",
         "fret": "js/core/themes.js",
         "micro": "js/core/themes.js",
-        "iqa": "js/core/themes.js"
+        "iqa": "js/core/themes.js",
+        "bass": "js/themes.js"
       }
     },
     {
@@ -221,7 +223,8 @@
         "melo": "js/core/sayrSyncBridge.js",
         "fret": "js/core/sayrSyncBridge.js",
         "micro": "js/core/sayrSyncBridge.js",
-        "iqa": "js/core/sayrSyncBridge.js"
+        "iqa": "js/core/sayrSyncBridge.js",
+        "bass": "js/sayrSyncBridge.js"
       }
     },
     {
@@ -305,7 +308,8 @@
         "melo": "js/core/sayrUrlCodec.js",
         "fret": "js/core/sayrUrlCodec.js",
         "micro": "js/core/sayrUrlCodec.js",
-        "iqa": "js/core/sayrUrlCodec.js"
+        "iqa": "js/core/sayrUrlCodec.js",
+        "bass": "js/sayrUrlCodec.js"
       }
     },
     {
