@@ -1,29 +1,29 @@
-# Sayr Audio Labs — Portal & `sayr-core` (v2.3.0)
+# Sayr Audio Labs — Portal & `sayr-core` (v2.6.0)
 
-Hub unificado, vitrine e biblioteca compartilhada (`sayr-core`) da suíte **Sayr Audio Labs** — 100% *Zero-Build*, offline-first (PWA), CSP estrita e sem backend.
+Hub unificado, vitrine, contratos SSOT e biblioteca compartilhada (`sayr-core`) da suíte **Sayr Audio Labs** — 100% *Zero-Build*, offline-first (PWA), CSP estrita (7/7), zero CDN externa e sem backend.
 
-## Os 5 Estúdios da Suíte (Malha Cruzada `5×5` via `#s=...`)
-1. **Oud Visualizer** (`App-Oud-Visualizer`) — Braço 24-TET/53-TET, motor acústico de 4 escolas, repertório clássico & jazz e 78 lições.
-2. **Sayr Melograph** (`App-Sayr-Melograph`) — Análise de afinação em tempo real via `AudioWorklet`, Astrolábio 360° e curvas melódicas.
-3. **Sayr FretLab** (`app-sayr-fretlab`) — Laboratório de cordas (4–8 cordas), física de tensões, Scala `.scl` e 52 lições.
-4. **Sayr MicroLab** (`app-sayr-microlab`) — Teclado microtonal (12/19/24/31/32/53-TET), temperamentos históricos, Tonnetz e BLE MIDI.
-5. **Sayr Iqa' Studio & DrumLab** (`app-sayr-iqa`) — Roda Rítmica 360° a 60 fps, bateria eletrônica de 8 pistas, 19 ritmos culturais, polirritmia `LCM`, Drone para improviso e *Onset* via `AudioWorklet`.
+## Arquitetura da Suíte (3 Repositórios-Tronco)
+1. **`sayr-audio-labs` (Web Portal + `sayr-core` + `studio.html`)** — Integra 6 estúdios Web standalone em malha cruzada via `#s=...`, `BroadcastChannel` (`SayrSync`) e `.sayrpack` (5 schemas unificados):
+   - **Oud Visualizer** (`App-Oud-Visualizer`, v5.13.0) — Braço 24-TET/53-TET, motor acústico, repertório clássico & jazz e 78 lições.
+   - **Sayr Melograph** (`App-Sayr-Melograph`, v4.0.0) — Análise de afinação em tempo real via `AudioWorklet`, Astrolábio 360° e curvas melódicas.
+   - **Sayr FretLab** (`app-sayr-fretlab`, v11.2.0) — Laboratório de cordas (4–8 cordas), física de tensões, Scala `.scl` e 52 lições.
+   - **Sayr BassLab** (`app-sayr-basslab`, v1.2.0) — Baixo 4–6 cordas com modo fretless microtonal, Web MIDI/MPE 14-bit, trilhas modais guiadas e `.sayrpack`.
+   - **Sayr MicroLab** (`app-sayr-microlab`, v5.2.0) — Teclado microtonal (12/19/24/31/32/53-TET), temperamentos históricos, Tonnetz e BLE MIDI.
+   - **Sayr Iqa' Studio & DrumLab** (`app-sayr-iqa`, v2.2.0) — Roda Rítmica 360° a 60 fps, bateria eletrônica de 8 pistas, 19 ritmos culturais, polirritmia `LCM`, Drone, *Onset* via `AudioWorklet` e exportação WAV/MIDI SMF-1.
+2. **`sayr-desktop-tauri` (v4.1.0)** — Shell desktop multiplataforma Tauri v2 (macOS, Linux, Windows) com áudio/MIDI nativos (`cpal` + `midir`), OSC UDP, pacote offline dos 6 estúdios e instaladores `.dmg`/`.msi`/`.AppImage`/`.deb`.
+3. **`sayr-studio-macos` (v40.0.0)** — Aplicativo nativo SwiftUI (Swift 6) + motor C++20 `SayrDSPKernel` (22 modelos físicos + 28 vozes percussivas), plug-ins AUv3 (`aumu/s24t/Sayr` e `aumi/sret/Sayr`), DrumLab 16 pistas, Ensemble de câmara aberta, ponte `MTS-ESP` / `Ableton Link` e rubricas `.sayrpack/v3`.
 
-## Recursos do Portal (v2.3.0)
+## Recursos do Portal & `sayr-core`
 - **Identidade Atelier Unificada:** 16 temas WCAG AA/AAA × 4 arquiteturas × 6 idiomas (`PT/EN/ES/FR/AR-RTL/TR`) com sincronização `BroadcastChannel`.
-- **Receitas de Estudo Multi-Estúdio:** 6 fluxos prontos que configuram contexto modal, A4 e temperamento em 1 clique para todos os estúdios.
-- **Cofre Local de `.sayrpack`:** salve, filtre, renomeie, baixe e reabra sessões, tarefas e relatórios 100% offline no navegador.
-- **Biblioteca Curada Offline:** 6 escalas Scala (`.scl`) e 4 pacotes `.sayrpack` de referência prontos para uso imediato.
-- **Painel Local de Evolução:** métricas e curva SVG consolidadas a partir dos relatórios salvos no Cofre (privacidade total, sem servidor).
+- **Contratos SSOT (`core/schemas/`):** definições canônicas de 24-TET (18 Maqamat, 9 Ajnas, 19 Iqa'at) e paridade universal de 5 schemas `.sayrpack` (`sayrpack/v1`, `v2`, `v3`, `1.0`, `oudpack/v1`) com proteção anti-prototype-pollution.
+- **AudioWorklets Offline (`core/audio/worklets/`):** `yinPitchWorklet`, `onsetDetectorWorklet`, `masterClockWorklet` e `sayrSynthWorklet` (síntese física Karplus-Strong microtonal zero-GC).
+- **Segurança & Integridade Contínua:** `npm run security:audit`, workflow semanal `security-integrity-audit.yml` com E2E headless, Dependabot e hooks locais `pre-push` nos 9 repositórios.
 
-## Validação Completa da Suíte
+## Comandos de Validação
 ```bash
-node scripts/test-suite.mjs
+npm run qa:suite          # QA completo dos 7 apps Web (0 CDN, 0 DOM XSS, CSP 7/7, i18n 6x)
+npm run release:check     # Paridade SSOT + 5 schemas .sayrpack + sayr-core
+npm run security:audit    # Auditoria de segurança (CSP, segredos, workflows, SSOT, core)
+npm run smoke:studios     # Smoke E2E headless (Portal + studio.html + 6 estúdios)
+npm run hooks:status      # Status dos hooks pre-push nos 9 repositórios
 ```
-
-### Novidades v2.3.0 & sayr-core v2.3.0
-- **`core/hub/sayrpackCodec.js` (SSOT):** codec canônico `sayrpack/v1` (retrocompatível `oudpack/v1`) sincronizado nos 5 estúdios + Portal.
-- **`core/audio/pitchEngine.js` (SSOT):** motor YIN/DI unificado em paridade SHA-256 entre *Oud Visualizer* e *Sayr Melograph*.
-- **Central de Calibração Áudio & MIDI:** 5ª aba da Bancada do Portal com diagnóstico de navegador, 11 perfis de instrumento, teste de microfone VU + auto-calibração de ruído, painel de EQ/pré-ganho com broadcast ao vivo (`BroadcastChannel`) e scanner USB/BLE MIDI.
-
-- **`core/theory/bibliographyRegistry.js` (SSOT · sayr-core v2.3.0):** 38 referências bibliográficas verificadas em 7 domínios (6 idiomas) acopladas às 185 lições dos 5 estúdios e à Biblioteca do Portal.

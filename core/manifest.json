@@ -1,6 +1,6 @@
 {
   "schema": "sayr-core/v2",
-  "version": "2.17.0",
+  "version": "2.18.0",
   "repos": {
     "oud": "../App-Oud-Visualizer",
     "melo": "../App-Sayr-Melograph",
@@ -10,6 +10,30 @@
     "bass": "../app-sayr-basslab"
   },
   "modules": [
+    {
+      "id": "sayrSynthWorklet",
+      "source": "core/audio/worklets/sayrSynthWorklet.js",
+      "targets": {
+        "oud": "js/audio/worklets/sayrSynthWorklet.js",
+        "melo": "js/audio/worklets/sayrSynthWorklet.js",
+        "fret": "js/audio/worklets/sayrSynthWorklet.js",
+        "micro": "js/audio/worklets/sayrSynthWorklet.js",
+        "iqa": "js/audio/worklets/sayrSynthWorklet.js",
+        "bass": "js/worklets/sayrSynthWorklet.js"
+      }
+    },
+    {
+      "id": "workletSynthBridge",
+      "source": "core/audio/workletSynthBridge.js",
+      "targets": {
+        "oud": "js/audio/workletSynthBridge.js",
+        "melo": "js/audio/workletSynthBridge.js",
+        "fret": "js/audio/workletSynthBridge.js",
+        "micro": "js/audio/workletSynthBridge.js",
+        "iqa": "js/audio/workletSynthBridge.js",
+        "bass": "js/workletSynthBridge.js"
+      }
+    },
     {
       "id": "yinPitchWorklet",
       "source": "core/audio/worklets/yinPitchWorklet.js",

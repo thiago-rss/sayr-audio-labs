@@ -33,6 +33,7 @@ import {
   exportEventsToMusicXml24Tet,
   exportEventsToMidi24Tet
 } from '../core/audio/microtonalTranscriber.js';
+import { SayrSynthKernel } from '../core/audio/worklets/sayrSynthWorklet.js';
 
 function makeSine(freqHz, sampleRate = 48000, len = 4096, amp = 0.45) {
   const buf = new Float32Array(len);
@@ -331,4 +332,25 @@ assert.equal(String.fromCharCode(...mid24.subarray(14, 18)), 'MTrk');
 assert.ok(mid24.includes(0xe0), 'MIDI 24-TET deve conter eventos Pitch Bend 0xE0');
 console.log('  ✓ microtonalTranscriber (D4→E½♭4→F4, MusicXML 4.0 <alter>-0.5</alter> & MIDI SMF0 Pitch Bend) OK');
 
-console.log('\n✅ Stress QA de Audio, DSP Engine, MIDI/MTS, Fase 5 (v2.7.0) & Fase 6A (v2.8.0) 100% aprovado!');
+// 13. AudioWorklet de Sintese Fisica Karplus-Strong Microtonal (sayrSynthWorklet.js)
+const synthKernel = new SayrSynthKernel(48000);
+synthKernel.noteOn({ freqHz: 110, velocity: 0.85, damping: 0.994, brightness: 0.55 });
+synthKernel.noteOn({ freqHz: 320.24, velocity: 0.75, damping: 0.992, brightness: 0.6 });
+synthKernel.setDrone({ active: true, freqHz: 130.81, gain: 0.14 });
+const outL = new Float32Array(256);
+const outR = new Float32Array(256);
+let peak = 0;
+for (let b = 0; b < 40; b += 1) {
+  synthKernel.renderBlock(outL, outR);
+  for (let i = 0; i < 256; i += 1) {
+    assert.ok(Number.isFinite(outL[i]) && Number.isFinite(outR[i]), 'SayrSynthKernel produziu NaN/Infinity');
+    peak = Math.max(peak, Math.abs(outL[i]), Math.abs(outR[i]));
+  }
+}
+assert.ok(peak > 0.05 && peak <= 1.0, `SayrSynthKernel pico fora da faixa segura: ${peak}`);
+synthKernel.panic();
+synthKernel.renderBlock(outL, outR);
+assert.equal(outL.reduce((a, b) => a + Math.abs(b), 0), 0, 'SayrSynthKernel panic() deve silenciar imediatamente');
+console.log(`  ✓ sayrSynthWorklet (Karplus-Strong 24-TET + Drone 3:2, peak=${peak.toFixed(3)}, 0 NaN/Inf & panic) OK`);
+
+console.log('\n✅ Stress QA de Audio, DSP Engine, MIDI/MTS, Worklet Synth & Fase 6A 100% aprovado!');

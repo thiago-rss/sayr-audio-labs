@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /**
- * smoke-studios.mjs — Smoke Test Multi-Estudio Deterministico (sayr-core v2.16.0)
- * Reutiliza uma unica instancia Chrome Headless CDP com retry/backoff para validar
- * todos os 5 estudios com links curtos (#s=...), 0 excecoes de runtime e 0 overflow mobile.
+ * smoke-studios.mjs — Smoke Test E2E Multi-Estudio Deterministico (sayr-core v2.18.0)
+ * Reutiliza uma unica instancia Chrome Headless CDP com retry/backoff para validar:
+ *   - Portal Vitrine (index.html) e Multi-Estudio (studio.html)
+ *   - Todos os 6 estudios standalone (Oud, Melograph, FretLab, MicroLab, Iqa', BassLab)
+ *   - Deep-links (#s=...), 0 excecoes de runtime, 0 overflow mobile (390x844)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,7 +27,8 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
-  '.png': 'image/png'
+  '.png': 'image/png',
+  '.wasm': 'application/wasm'
 };
 
 function findChrome() {
@@ -185,6 +188,33 @@ try {
     return r.result.value;
   };
 
+  // 1. Validate Portal (index.html) and Multi-Studio (studio.html)
+  const portalSrv = await startStaticServer(HUB);
+  servers.push(portalSrv.server);
+
+  for (const pagePath of ['index.html', 'studio.html']) {
+    const errBefore = errors.length;
+    await send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 840, deviceScaleFactor: 1, mobile: false });
+    await send('Page.navigate', { url: `http://127.0.0.1:${portalSrv.port}/${pagePath}` });
+    await new Promise((r) => setTimeout(r, 700));
+    const snap = await evalJs(`({
+      title: document.title,
+      bodyLen: (document.body?.textContent || '').trim().length
+    })`);
+    assert.ok(snap.bodyLen > 40, `[portal/${pagePath}] Pagina nao renderizou conteudo`);
+
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    await new Promise((r) => setTimeout(r, 250));
+    const overflow = await evalJs(`document.documentElement.scrollWidth - window.innerWidth`);
+    assert.ok(overflow <= 4, `[portal/${pagePath}] Overflow horizontal mobile: ${overflow}px`);
+
+    const pageErrs = errors.slice(errBefore);
+    assert.equal(pageErrs.length, 0, `[portal/${pagePath}] Excecoes de runtime: ${pageErrs.join('; ')}`);
+    console.log(`  OK [portal/${pagePath}] carregado · 0 erros · mobile overflow=${overflow}px`);
+  }
+
+  // 2. Validate all 6 standalone studios
+  let testedStudios = 0;
   for (const [repoKey, relDir] of Object.entries(MANIFEST.repos)) {
     const dir = path.resolve(HUB, relDir);
     if (!fs.existsSync(dir)) continue;
@@ -214,9 +244,9 @@ try {
       };
     })()`);
 
-    assert.ok(desktopSnap.bodyLen > 40, `[${repoKey}] Página não renderizou conteúdo`);
+    assert.ok(desktopSnap.bodyLen > 40, `[${repoKey}] Pagina nao renderizou conteudo`);
     if (desktopSnap.hasTerm) {
-      assert.equal(desktopSnap.popOpened, true, `[${repoKey}] Popover .sayr-term não abriu ao clicar`);
+      assert.equal(desktopSnap.popOpened, true, `[${repoKey}] Popover .sayr-term nao abriu ao clicar`);
     }
 
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
@@ -225,12 +255,13 @@ try {
     assert.ok(overflow <= 4, `[${repoKey}] Overflow horizontal mobile: ${overflow}px`);
 
     const studioErrs = errors.slice(errBefore);
-    assert.equal(studioErrs.length, 0, `[${repoKey}] Exceções de runtime: ${studioErrs.join('; ')}`);
-    console.log(`  ✓ [${repoKey}] #s=... carregado · 0 erros · mobile overflow=${overflow}px${desktopSnap.hasTerm ? ' · .sayr-term OK' : ''}`);
+    assert.equal(studioErrs.length, 0, `[${repoKey}] Excecoes de runtime: ${studioErrs.join('; ')}`);
+    testedStudios += 1;
+    console.log(`  OK [${repoKey}] #s=... carregado · 0 erros · mobile overflow=${overflow}px${desktopSnap.hasTerm ? ' · .sayr-term OK' : ''}`);
   }
 
   ws.close();
-  console.log('\n✅ Smoke Multi-Estúdio (5 apps + #s=... + Mobile) aprovado 100%!');
+  console.log(`\nSmoke E2E Multi-Estudio (Portal + studio.html + ${testedStudios} apps + #s=... + Mobile) aprovado 100%.`);
 } finally {
   servers.forEach((s) => { try { s.close(); } catch {} });
   chrome.kill('SIGKILL');

@@ -70,3 +70,7 @@ jobs:
       - name: Run Full Web QA Suite
         working-directory: sayr-audio-labs
         run: npm run qa:suite
+
+      - name: Run Headless E2E Multi-Studio Smoke (Portal + 6 Studios)
+        working-directory: sayr-audio-labs
+        run: npm run smoke:studios
