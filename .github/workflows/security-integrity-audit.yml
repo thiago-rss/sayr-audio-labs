@@ -18,48 +18,48 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout sayr-audio-labs
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           path: sayr-audio-labs
 
       - name: Checkout App-Oud-Visualizer
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: thiago-rss/app-oud-visualizer
           path: App-Oud-Visualizer
 
       - name: Checkout App-Sayr-Melograph
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: thiago-rss/app-sayr-melograph
           path: App-Sayr-Melograph
 
       - name: Checkout app-sayr-fretlab
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: thiago-rss/app-sayr-fretlab
           path: app-sayr-fretlab
 
       - name: Checkout app-sayr-basslab
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: thiago-rss/app-sayr-basslab
           path: app-sayr-basslab
 
       - name: Checkout app-sayr-microlab
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: thiago-rss/app-sayr-microlab
           path: app-sayr-microlab
 
       - name: Checkout app-sayr-iqa
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: thiago-rss/app-sayr-iqa
           path: app-sayr-iqa
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24
 
