@@ -1,16 +1,63 @@
 // @ts-check
 /**
- * workletSynthBridge.js — Ponte AudioWorklet de Sintese Fisica (sayr-core v2.18.0)
- * Carrega sayrSynthWorklet.js com fallback automatico para Web Audio nativo.
+ * workletSynthBridge.js — Ponte AudioWorklet + C++20 WASM de Síntese Física (sayr-core v2.19.0 / Fase 10C)
+ *
+ * Mantém compatibilidade total com `createWorkletSynthBridge(audioCtx, workletUrl)` e
+ * adiciona upgrade transparente para o núcleo C++20 WebAssembly (`sayrWasmWorkletBridge.js`)
+ * quando `options.preferWasm === true` ou `globalThis.SAYR_PREFER_WASM === true` (ou via
+ * `bridge.tryUpgradeToWasm(wasmUrl)`), com fallback automático para AudioWorklet v3.0 / Web Audio.
  */
 
-export async function createWorkletSynthBridge(audioCtx, workletUrl = './js/audio/worklets/sayrSynthWorklet.js') {
+export async function createWorkletSynthBridge(
+  audioCtx,
+  workletUrl = './js/audio/worklets/sayrSynthWorklet.js',
+  options = {}
+) {
   if (!audioCtx) throw new Error('AudioContext obrigatorio');
 
   let node = null;
   let mode = 'fallback';
+  /** @type {any} */
+  let wasmBridge = null;
 
-  if (audioCtx.audioWorklet && typeof AudioWorkletNode !== 'undefined') {
+  const preferWasm = Boolean(options.preferWasm || (typeof globalThis !== 'undefined' && globalThis.SAYR_PREFER_WASM));
+  const defaultWasmUrl = options.wasmUrl || './js/audio/wasm/sayr_dsp_kernel.wasm';
+
+  async function tryUpgradeToWasm(wasmUrl = defaultWasmUrl) {
+    if (wasmBridge && wasmBridge.isWasmActive && wasmBridge.isWasmActive()) {
+      return true;
+    }
+    try {
+      const mod = await import('./sayrWasmWorkletBridge.js');
+      if (mod && typeof mod.createSayrWasmWorkletBridge === 'function') {
+        const candidate = await mod.createSayrWasmWorkletBridge(audioCtx, {
+          wasmUrl,
+          workletUrl,
+          blockFrames: options.blockFrames || 256
+        });
+        if (candidate && candidate.isWasmActive && candidate.isWasmActive()) {
+          if (node) {
+            try { node.port.postMessage({ type: 'panic' }); } catch {}
+            try { node.disconnect(); } catch {}
+            node = null;
+          }
+          wasmBridge = candidate;
+          mode = 'wasm-cpp20';
+          return true;
+        }
+        candidate?.dispose?.();
+      }
+    } catch {
+      // Fallback silencioso para AudioWorklet JS v3.0
+    }
+    return false;
+  }
+
+  if (preferWasm) {
+    await tryUpgradeToWasm(defaultWasmUrl);
+  }
+
+  if (!wasmBridge && audioCtx.audioWorklet && typeof AudioWorkletNode !== 'undefined') {
     try {
       await audioCtx.audioWorklet.addModule(workletUrl);
       node = new AudioWorkletNode(audioCtx, 'sayr-synth-processor', {
@@ -48,24 +95,68 @@ export async function createWorkletSynthBridge(audioCtx, workletUrl = './js/audi
 
   return {
     getMode: () => mode,
+    isWasmActive: () => mode === 'wasm-cpp20',
+    tryUpgradeToWasm,
     noteOn(params) {
-      if (node) {
+      if (wasmBridge) {
+        wasmBridge.noteOn(params);
+      } else if (node) {
         node.port.postMessage({ type: 'noteOn', ...params });
       } else {
         playFallback(params);
       }
     },
+    noteOff(params) {
+      if (wasmBridge) {
+        wasmBridge.noteOff(params);
+      } else if (node) {
+        node.port.postMessage({ type: 'noteOff', ...params });
+      }
+    },
+    setModel(params) {
+      wasmBridge?.setModel?.(params);
+    },
+    setFXRackV2(params) {
+      wasmBridge?.setFXRackV2?.(params);
+    },
+    setHarmonizer(params) {
+      wasmBridge?.setHarmonizer?.(params);
+    },
+    setGranular(params) {
+      wasmBridge?.setGranular?.(params);
+    },
+    setTapeEcho(params) {
+      wasmBridge?.setTapeEcho?.(params);
+    },
+    setMidSide(params) {
+      wasmBridge?.setMidSide?.(params);
+    },
+    setMicroRealism(params) {
+      wasmBridge?.setMicroRealism?.(params);
+    },
+    setMicPreamp(params) {
+      wasmBridge?.setMicPreamp?.(params);
+    },
     setDrone(params) {
-      if (node) {
+      if (wasmBridge) {
+        wasmBridge.setDrone(params);
+      } else if (node) {
         node.port.postMessage({ type: 'drone', ...params });
       }
     },
     panic() {
+      if (wasmBridge) {
+        wasmBridge.panic();
+      }
       if (node) {
         node.port.postMessage({ type: 'panic' });
       }
     },
     dispose() {
+      if (wasmBridge) {
+        try { wasmBridge.dispose(); } catch {}
+        wasmBridge = null;
+      }
       if (node) {
         try { node.port.postMessage({ type: 'panic' }); } catch {}
         try { node.disconnect(); } catch {}
