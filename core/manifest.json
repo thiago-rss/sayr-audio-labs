@@ -1,6 +1,6 @@
 {
   "schema": "sayr-core/v2",
-  "version": "2.18.0",
+  "version": "3.0.0",
   "repos": {
     "oud": "../App-Oud-Visualizer",
     "melo": "../App-Sayr-Melograph",
@@ -32,6 +32,18 @@
         "micro": "js/audio/workletSynthBridge.js",
         "iqa": "js/audio/workletSynthBridge.js",
         "bass": "js/workletSynthBridge.js"
+      }
+    },
+    {
+      "id": "sayrWasmWorkletBridge",
+      "source": "core/audio/sayrWasmWorkletBridge.js",
+      "targets": {
+        "oud": "js/audio/sayrWasmWorkletBridge.js",
+        "melo": "js/audio/sayrWasmWorkletBridge.js",
+        "fret": "js/audio/sayrWasmWorkletBridge.js",
+        "micro": "js/audio/sayrWasmWorkletBridge.js",
+        "iqa": "js/audio/sayrWasmWorkletBridge.js",
+        "bass": "js/sayrWasmWorkletBridge.js"
       }
     },
     {
