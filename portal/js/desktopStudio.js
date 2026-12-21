@@ -1571,12 +1571,37 @@ function renderCapabilities() {
       rtEl.textContent = `Tauri ${info.platform}/${info.arch} · OSC`;
     }
   });
+  invokeTauriNative('sayr_dsp_status').then((dsp) => {
+    if (!dsp || !list) return;
+    const pill = document.createElement('span');
+    pill.className = `desk-cap-pill${dsp.kernel_feature_enabled ? ' is-ok' : ''}`;
+    pill.textContent = dsp.kernel_feature_enabled
+      ? `C++20 DSP v${dsp.abi_version} (${dsp.initialized ? 'Ativo' : 'Pronto'})`
+      : `C++20 DSP v${dsp.abi_version} (Web Fallback)`;
+    list.appendChild(pill);
+  });
   invokeTauriNative('sayr_list_native_devices').then((devs) => {
     if (!devs || !devs.native_audio_compiled || !list) return;
     const pill = document.createElement('span');
     pill.className = 'desk-cap-pill is-ok';
     pill.textContent = `Nativo: ${devs.audio_outputs.length} Áudio · ${devs.midi_inputs.length} MIDI`;
     list.appendChild(pill);
+  });
+}
+
+// Ponte JS oficial para os 8 comandos nativos C++20 DSP do Tauri (Fase 10C)
+if (typeof window !== 'undefined') {
+  /** @type {any} */ (window).sayrNativeDsp = Object.freeze({
+    status: () => invokeTauriNative('sayr_dsp_status'),
+    init: (sampleRate = 48000) => invokeTauriNative('sayr_dsp_init', { sampleRate }),
+    setModel: (timbreId = 0, rishaPosition = 0.42, roomAmbience = 0.24, irMix = 0.58) =>
+      invokeTauriNative('sayr_dsp_set_model', { timbreId, rishaPosition, roomAmbience, irMix }),
+    pluck: (frequencyHz = 220, velocity = 0.85) =>
+      invokeTauriNative('sayr_dsp_pluck', { frequencyHz, velocity }),
+    setFxV2: (params) => invokeTauriNative('sayr_dsp_set_fx_v2', { params }),
+    setFxV3: (params) => invokeTauriNative('sayr_dsp_set_fx_v3', { params }),
+    setPhase9: (params) => invokeTauriNative('sayr_dsp_set_phase9', { params }),
+    renderPreview: (frames = 512) => invokeTauriNative('sayr_dsp_render_preview', { frames })
   });
 }
 
