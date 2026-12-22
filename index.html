@@ -195,6 +195,10 @@
         <svg class="portal-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5 12 21l9-4.5"/></svg>
         <span id="btn-toggle-pack-label">Inspetor .sayrpack</span>
       </button>
+      <button type="button" id="btn-toggle-builder" class="portal-btn portal-chamber-btn" aria-expanded="false" aria-controls="pack-builder-section">
+        <svg class="portal-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        <span id="btn-toggle-builder-label">Criador .sayrpack/v3</span>
+      </button>
     </nav>
 
     <section id="pack-section" class="portal-panel portal-pack-panel" aria-labelledby="pack-heading" hidden>
@@ -211,6 +215,14 @@
         </div>
       </div>
       <div id="pack-result"></div>
+    </section>
+
+    <section id="pack-builder-section" class="portal-panel portal-pack-panel" aria-labelledby="pack-builder-heading" hidden>
+      <div class="portal-pack-copy">
+        <h2 id="pack-builder-heading">Criador Visual de Trilhas .sayrpack/v3 (Modo Professor)</h2>
+        <p class="portal-muted">Monte trilhas multi-estúdio compatíveis com os 6 PWAs Web e com o Sayr Studio macOS.</p>
+      </div>
+      <div id="pack-builder-body"></div>
     </section>
 
     <section id="workbench-section" class="portal-panel portal-workbench-panel" aria-labelledby="workbench-heading" hidden>

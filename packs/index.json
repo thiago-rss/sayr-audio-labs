@@ -1,6 +1,6 @@
 {
   "schema": "sayrpack-catalog/v1",
-  "updatedAt": "2026-12-21T21:30:00Z",
+  "updatedAt": "2026-12-22T01:30:00Z",
   "packs": [
     {
       "id": "rast-cairo-six-courses",
@@ -37,6 +37,42 @@
       "rhythmId": "samai_thaqil",
       "level": "Avançado / Estúdio DAW",
       "studios": ["oud", "iqa", "fretlab"]
+    },
+    {
+      "id": "kurd-basslab-fretless-groove",
+      "file": "packs/kurd-basslab-fretless-groove.sayrpack.json",
+      "title": "Kurd Fretless Groove · BassLab & Baladi 4/4",
+      "maqamId": "kurd",
+      "rhythmId": "baladi",
+      "level": "Intermediário",
+      "studios": ["basslab", "iqa", "melograph"]
+    },
+    {
+      "id": "saba-fretlab-microtonal-guitar",
+      "file": "packs/saba-fretlab-microtonal-guitar.sayrpack.json",
+      "title": "Saba em Cordas Trasteadas · FretLab & Tonnetz",
+      "maqamId": "saba",
+      "rhythmId": "wahda",
+      "level": "Intermediário / Avançado",
+      "studios": ["fretlab", "microlab", "melograph"]
+    },
+    {
+      "id": "sikah-microlab-53tet-ear",
+      "file": "packs/sikah-microlab-53tet-ear.sayrpack.json",
+      "title": "Sikah 53-TET vs 24-TET · Treino Auditivo MicroLab",
+      "maqamId": "sikah",
+      "rhythmId": "masmudi_kabir",
+      "level": "Avançado",
+      "studios": ["microlab", "melograph", "oud"]
+    },
+    {
+      "id": "nahawand-dream-polyrhythm-lab",
+      "file": "packs/nahawand-dream-polyrhythm-lab.sayrpack.json",
+      "title": "Nahawand & Aksak 9/8 · Laboratório Dream Suite & DAW",
+      "maqamId": "nahawand",
+      "rhythmId": "aksak",
+      "level": "Avançado / Estúdio DAW",
+      "studios": ["iqa", "oud", "microlab"]
     }
   ]
 }

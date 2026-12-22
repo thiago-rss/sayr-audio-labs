@@ -245,7 +245,12 @@ export function createPackLibraryView(opts) {
           title: entry.title
         };
         opts.onApplyContext?.(ctx);
-        const targetUrl = opts.getStudioUrl(primaryStudio, ctx);
+        const rawUrl = opts.getStudioUrl(primaryStudio, ctx);
+        const hashPos = rawUrl.indexOf('#');
+        const basePart = hashPos >= 0 ? rawUrl.slice(0, hashPos) : rawUrl;
+        const hashPart = hashPos >= 0 ? rawUrl.slice(hashPos) : '';
+        const sep = basePart.includes('?') ? '&' : '?';
+        const targetUrl = entry.id ? `${basePart}${sep}trail=${encodeURIComponent(entry.id)}&step=0${hashPart}` : rawUrl;
         if (targetUrl) {
           window.open(targetUrl, '_blank', 'noopener,noreferrer');
         }

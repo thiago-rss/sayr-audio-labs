@@ -25,6 +25,7 @@ import { getPortalCopy } from './portalI18n.js';
 import { createPortalHeroGraphicSvg } from './portalMotifs.js';
 import { inspectSayrpackForPortal } from './packRouter.js';
 import { createPackLibraryView } from './packLibraryView.js';
+import { createPackBuilderView } from './packBuilderView.js';
 import { createPortalWorkbench } from './portalWorkbench.js';
 import { initSayrTermPopover } from '../../core/ui/termPopover.js';
 
@@ -39,6 +40,8 @@ let portalSyncBridge = null;
 let workbench = null;
 /** @type {ReturnType<typeof createPackLibraryView> | null} */
 let packLibraryView = null;
+/** @type {ReturnType<typeof createPackBuilderView> | null} */
+let packBuilderView = null;
 
 const state = {
   lang: 'pt',
@@ -825,8 +828,10 @@ function initPortal() {
   document.getElementById('btn-hero-legends')?.addEventListener('click', () => openHelpModal('legends'));
   const wbSection = document.getElementById('workbench-section');
   const packSection = document.getElementById('pack-section');
+  const builderSection = document.getElementById('pack-builder-section');
   const btnToggleWb = document.getElementById('btn-toggle-workbench');
   const btnTogglePack = document.getElementById('btn-toggle-pack');
+  const btnToggleBuilder = document.getElementById('btn-toggle-builder');
 
   const setChamberOpen = (section, btn, open) => {
     if (!section || !btn) return;
@@ -841,6 +846,11 @@ function initPortal() {
   });
   btnTogglePack?.addEventListener('click', () => {
     setChamberOpen(packSection, btnTogglePack, Boolean(packSection?.hidden));
+  });
+  btnToggleBuilder?.addEventListener('click', () => {
+    const open = Boolean(builderSection?.hidden);
+    if (open) packBuilderView?.render();
+    setChamberOpen(builderSection, btnToggleBuilder, open);
   });
 
   document.getElementById('btn-menu-pack')?.addEventListener('click', () => {
@@ -939,6 +949,13 @@ packLibraryView = createPackLibraryView({
   onToast: showPortalToast
 });
 packLibraryView.loadCatalog();
+
+packBuilderView = createPackBuilderView({
+  onApplyContext: applyContextFromExternal,
+  onInspectRawPack: inspectRawPackInPortal,
+  onToast: showPortalToast
+});
+packBuilderView.render();
 
 workbench = createPortalWorkbench({
   getState: () => state,

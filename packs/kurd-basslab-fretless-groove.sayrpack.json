@@ -1,0 +1,59 @@
+{
+  "schema": "sayrpack/v3",
+  "originPlatform": "sayr-audio-labs",
+  "app": "sayr-audio-labs",
+  "kind": "multi-studio-trail",
+  "exportedAt": "2026-12-22T01:30:00Z",
+  "meta": {
+    "title": "Kurd Fretless Groove · BassLab & Baladi 4/4",
+    "author": "Sayr Audio Labs",
+    "description": "Trilha de baixo fretless microtonal em Maqam Kurd (Ré) combinando mapeamento de cordas no BassLab, acentos de Baladi no Iqa' Studio e estabilidade de graves no Melograph."
+  },
+  "session": {
+    "entityId": "kurd",
+    "rootQ": 4,
+    "a4Hz": 440,
+    "temperamentId": "tet24",
+    "rhythmId": "baladi",
+    "bpm": 92
+  },
+  "project": {
+    "title": "Kurd Fretless Groove · BassLab",
+    "maqamId": "kurd",
+    "rootQuarterTone": 4,
+    "a4Hz": 440,
+    "temperament": "tet24",
+    "iqaId": "baladi",
+    "bpm": 92
+  },
+  "trail": {
+    "title": "Kurd Fretless Groove · BassLab & Baladi 4/4",
+    "teacher": "Sayr Audio Labs",
+    "description": "Sequência de 3 etapas para baixistas fretless: desenho do Jins Kurd no braço sem trastes, groove sobre Baladi 4/4 e checagem de afinação nos registros graves.",
+    "steps": [
+      {
+        "studio": "basslab",
+        "title": "Mapeamento de Jins Kurd no Braço Fretless (Ré)",
+        "entityId": "kurd",
+        "rootQ": 4,
+        "bpm": 84,
+        "goal": "Articular D-Eb-F-G-A na 2ª e 3ª cordas com glissando controlado entre Eb e D."
+      },
+      {
+        "studio": "iqa",
+        "title": "Groove de Baixo sobre Baladi (Masmudi Saghir 4/4)",
+        "rhythmId": "baladi",
+        "bpm": 92,
+        "goal": "Ancorar os ataques nos dois Dums iniciais (1 e 2) e responder com preenchimento modal no tempo 4."
+      },
+      {
+        "studio": "melograph",
+        "title": "Precisão de Afinação nos Graves (YIN)",
+        "entityId": "kurd",
+        "rootQ": 4,
+        "toleranceCents": 12,
+        "goal": "Sustentar D2, Eb2 e G2 com desvio inferior a 12 cents na leitura óptica."
+      }
+    ]
+  }
+}

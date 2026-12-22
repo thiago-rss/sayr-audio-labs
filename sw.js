@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-portal-v2.7.0';
+const CACHE_NAME = 'sayr-portal-v2.8.0';
 
 const PRECACHE_ASSETS = [
   './',
@@ -13,6 +13,7 @@ const PRECACHE_ASSETS = [
   './portal/js/portalI18n.js',
   './portal/js/packRouter.js',
   './portal/js/packLibraryView.js',
+  './portal/js/packBuilderView.js',
   './portal/js/curatedLibrary.js',
   './portal/js/packVaultStore.js',
   './portal/js/portalWorkbench.js',
@@ -21,6 +22,10 @@ const PRECACHE_ASSETS = [
   './packs/bayati-dulab-risha.sayrpack.json',
   './packs/nawa-athar-taqsim-4acts.sayrpack.json',
   './packs/hijaz-samai-10-8.sayrpack.json',
+  './packs/kurd-basslab-fretless-groove.sayrpack.json',
+  './packs/saba-fretlab-microtonal-guitar.sayrpack.json',
+  './packs/sikah-microlab-53tet-ear.sayrpack.json',
+  './packs/nahawand-dream-polyrhythm-lab.sayrpack.json',
   './core/themes/themes.js',
   './core/hub/studioRegistry.js',
   './core/hub/sayrSyncBridge.js',
@@ -46,6 +51,7 @@ const PRECACHE_ASSETS = [
   './core/ui/workbookExporter.js',
   './core/ui/termPopover.js',
   './core/ui/runtimeProfile.js',
+  './core/ui/sayrTrailBanner.js',
   './studio.html',
   './portal/js/desktopStudio.js',
   './portal/js/desktopStudioI18n.js',

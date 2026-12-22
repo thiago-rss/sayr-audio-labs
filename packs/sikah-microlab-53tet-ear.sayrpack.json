@@ -1,0 +1,61 @@
+{
+  "schema": "sayrpack/v3",
+  "originPlatform": "sayr-audio-labs",
+  "app": "sayr-audio-labs",
+  "kind": "multi-studio-trail",
+  "exportedAt": "2026-12-22T01:30:00Z",
+  "meta": {
+    "title": "Sikah 53-TET vs 24-TET · Treino Auditivo MicroLab",
+    "author": "Sayr Audio Labs",
+    "description": "Laboratório comparativo de temperamentos em Maqam Sikah (Mi meio-bemol), contrastando 24-TET árabe, 53-TET de Istambul e afinação justa Zalzal no MicroLab, Melograph e Oud."
+  },
+  "session": {
+    "entityId": "sikah",
+    "rootQ": 7,
+    "a4Hz": 440,
+    "temperamentId": "istanbul53",
+    "rhythmId": "masmudi_kabir",
+    "bpm": 82
+  },
+  "project": {
+    "title": "Sikah 53-TET vs 24-TET · MicroLab",
+    "maqamId": "sikah",
+    "rootQuarterTone": 7,
+    "a4Hz": 440,
+    "temperament": "istanbul53",
+    "iqaId": "masmudi_kabir",
+    "bpm": 82
+  },
+  "trail": {
+    "title": "Sikah 53-TET vs 24-TET · Treino Auditivo MicroLab",
+    "teacher": "Sayr Audio Labs",
+    "description": "Sequência de 3 etapas para refinar a percepção da 3ª neutra de Sikah entre escolas árabe e turca.",
+    "steps": [
+      {
+        "studio": "microlab",
+        "title": "Comparativo 24-TET vs 53-TET (Istambul) em Sikah",
+        "entityId": "sikah",
+        "rootQ": 7,
+        "temperamentId": "istanbul53",
+        "goal": "Alternar entre 24-TET e 53-TET no Tonnetz ouvindo o deslocamento de 1–2 kommas na tônica Sikah."
+      },
+      {
+        "studio": "melograph",
+        "title": "Afinação Óptica da Tônica Mi Meio-Bemol",
+        "entityId": "sikah",
+        "rootQ": 7,
+        "temperamentId": "istanbul53",
+        "toleranceCents": 12,
+        "goal": "Entoar ou tocar Ehb-F-G-Ab-Bhb mantendo a gravidade modal na tônica neutra."
+      },
+      {
+        "studio": "oud",
+        "title": "Cadência de Jins Sikah no Oud",
+        "entityId": "sikah",
+        "rootQ": 7,
+        "bpm": 82,
+        "goal": "Aplicar o Jins Sikah sobre o pulso lento mantendo o caráter lírico da resolução na tônica."
+      }
+    ]
+  }
+}

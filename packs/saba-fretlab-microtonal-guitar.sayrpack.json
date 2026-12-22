@@ -1,0 +1,60 @@
+{
+  "schema": "sayrpack/v3",
+  "originPlatform": "sayr-audio-labs",
+  "app": "sayr-audio-labs",
+  "kind": "multi-studio-trail",
+  "exportedAt": "2026-12-22T01:30:00Z",
+  "meta": {
+    "title": "Saba em Cordas Trasteadas · FretLab & Tonnetz",
+    "author": "Sayr Audio Labs",
+    "description": "Exploração do Maqam Saba (Ré) em guitarra e instrumentos de braço via FretLab, análise do tetracorde diminuto no MicroLab e checagem de micro-bends no Melograph."
+  },
+  "session": {
+    "entityId": "saba",
+    "rootQ": 4,
+    "a4Hz": 440,
+    "temperamentId": "tet24",
+    "rhythmId": "wahda",
+    "bpm": 76
+  },
+  "project": {
+    "title": "Saba em Cordas Trasteadas · FretLab",
+    "maqamId": "saba",
+    "rootQuarterTone": 4,
+    "a4Hz": 440,
+    "temperament": "tet24",
+    "iqaId": "wahda",
+    "bpm": 76
+  },
+  "trail": {
+    "title": "Saba em Cordas Trasteadas · FretLab & Tonnetz",
+    "teacher": "Sayr Audio Labs",
+    "description": "Sequência de 3 etapas: geometria de casas e micro-bends do Saba no FretLab, inspeção de intervalos no MicroLab e validação acústica no Melograph.",
+    "steps": [
+      {
+        "studio": "fretlab",
+        "title": "Posições de Maqam Saba (D-Ehb-F-Gb) no FretLab",
+        "entityId": "saba",
+        "rootQ": 4,
+        "bpm": 72,
+        "goal": "Localizar o grau Ehb (quarto de tom) e a tensão característica entre F e Gb em duas oitavas."
+      },
+      {
+        "studio": "microlab",
+        "title": "Análise do Jins Saba & Jins Hijaz Superior",
+        "entityId": "saba",
+        "rootQ": 4,
+        "temperamentId": "tet24",
+        "goal": "Comparar a 4ª diminuta (Gb) do Saba com o grau equivalente em Bayati e exportar tabela Scala (.scl)."
+      },
+      {
+        "studio": "melograph",
+        "title": "Controle de Micro-Bend no Ehb",
+        "entityId": "saba",
+        "rootQ": 4,
+        "toleranceCents": 15,
+        "goal": "Executar micro-bend de 50 cents a partir de Eb alcançando Ehb estável dentro de +-15 cents."
+      }
+    ]
+  }
+}
