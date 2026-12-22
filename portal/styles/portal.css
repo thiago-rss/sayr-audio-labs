@@ -1151,3 +1151,39 @@ body[data-runtime-profile="mobile-companion"] .portal-desktop-only-btn {
   gap: 10px;
   margin-top: 16px;
 }
+
+.portal-dual-hubs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin: 0 auto 28px;
+}
+
+.portal-hub-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--portal-border);
+  background: var(--portal-surface);
+}
+
+.portal-hub-card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.portal-hub-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.portal-hub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}

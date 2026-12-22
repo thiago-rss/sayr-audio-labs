@@ -244,10 +244,10 @@ try {
     };
   })()`);
   assert.equal(layoutAndPacks.studioRows, 2, '6 estúdios devem formar exatamente 2 fileiras (3×2) no desktop sem card órfão');
-  assert.equal(layoutAndPacks.packCount, 4, 'Seletor visual deve renderizar os 4 pacotes .sayrpack/v3');
-  assert.equal(layoutAndPacks.packRows, 2, '4 pacotes devem formar exatamente 2 fileiras (2×2) no desktop');
+  assert.equal(layoutAndPacks.packCount, 8, 'Seletor visual deve renderizar os 8 pacotes .sayrpack/v3');
+  assert.equal(layoutAndPacks.packRows, 4, '8 pacotes devem formar exatamente 4 fileiras (4×2) no desktop');
   assert.equal(layoutAndPacks.packSectionVisible && layoutAndPacks.packInspectedOk, true, 'Botão Inspecionar do seletor visual deve abrir #pack-section com dados do pacote');
-  console.log('  ✓ Grade 3×2 de estúdios (zero órfão) + Seletor visual .sayrpack/v3 (4 pacotes 2×2 + Inspetor) OK');
+  console.log('  ✓ Grade 3×2 de estúdios (zero órfão) + Seletor visual .sayrpack/v3 (8 pacotes 4×2 + Inspetor) OK');
 
   const rtlCheck = await evalJs(`(() => {
     const bgBefore = getComputedStyle(document.body).backgroundColor;
