@@ -1,7 +1,7 @@
-# Sayr Audio Labs — Roadmap Estratégico Unificado (v2026.12 · ADR-003 · Ciclos 1–4)
+# Sayr Audio Labs — Roadmap Estratégico Unificado (v2026.12 · ADR-003 · Ciclos 1–7)
 
 > Fotografia viva e plano de evolução do ecossistema **Sayr Audio Labs** sob a diretriz **ADR-003**:
-> **`sayr-audio-labs` (Casa Oficial da Pedagogia na Web + `sayr-core` + 6 PWAs)**, **`sayr-studio-macos` (`v48.0.0` · Hub Desktop de Produção Microtonal & 8 Plugins AUv3)** e **`app-sayr-dream-suite` (`v4.1.0` · Laboratório Experimental & 4 AUv3s)**.
+> **`sayr-audio-labs` (Casa Oficial da Pedagogia na Web + `sayr-core` + Biblioteca `.sayrpack/v3` + 6 PWAs)**, **`sayr-studio-macos` (`v49.0.0` · Hub Desktop de Produção Microtonal & 8 Plugins AUv3)** e **`app-sayr-dream-suite` (`v4.1.0` · Laboratório Experimental & 4 AUv3s)**.
 
 ## Diretriz Arquitetural Vigente — ADR-003 (Pedagogia na Web vs. Produção Microtonal & DAW no Desktop)
 Substitui o congelamento estrito da Web (ADR-001) e consolida os 3 pilares do ADR-002:
@@ -37,9 +37,14 @@ Substitui o congelamento estrito da Web (ADR-001) e consolida os 3 pilares do AD
 - **Sayr MicroLab (v5.2.0):** 12/19/24/31/32/53-TET, temperamentos históricos, Tonnetz e BLE MIDI.
 - **Sayr Iqa' Studio & DrumLab (v2.2.0):** roda 360°, 19 ritmos, polirritmia LCM, onset worklet e exportação WAV/MIDI SMF-1.
 
-### 3. Estúdio Nativo macOS & Hub DAW (`sayr-studio-macos` v48.0.0 · Ciclos 1–3)
-- **ADR-003 Fases A/B/C + Ciclos 1, 2 e 3 concluídos:** 3 kernels C++20 lock-free (`SayrDSPKernel`, `SayrDreamDSPKernel` v4.1, `SayrOudRigKernel` v48.0), **8 plugins AUv3** embutidos e codesigned, ODDSound MTS-ESP Master + SysEx 408B, ponte `SayrAudioToMPEBridge` v2 (Ch 15 Drone + 4 perfis), templates de roteamento DAW (Logic Pro, Reaper, Ableton Live) e App Group Shared Vault (`shared-presets.json`, `shared-scala.json`, `shared-irs/*.wav`, `mts-esp-active.json`).
+### 3. Estúdio Nativo macOS & Hub DAW (`sayr-studio-macos` v49.0.0 · Ciclos 1–3, 5 e 6)
+- **ADR-003 Fases A/B/C + Ciclos 1–3, 5 e 6 concluídos:** 3 kernels C++20 lock-free (`SayrDSPKernel`, `SayrDreamDSPKernel` v4.1, `SayrOudRigKernel` v48.0), **8 plugins AUv3** embutidos e codesigned, ODDSound MTS-ESP Master + SysEx 408B, ponte `SayrAudioToMPEBridge` v2 (Ch 15 Drone + 4 perfis), templates de roteamento DAW (Logic Pro, Reaper, Ableton Live) e App Group Shared Vault (`shared-presets.json`, `shared-scala.json`, `shared-irs/*.wav`, `mts-esp-active.json`).
+- **Ciclo 5 (Exposição AUv3 v4.1 da Dream Suite):** `SayrTapeAUv3` com `iqaPreset` (Livre, `10/8 Sama'i`, `9/8 Aksak`, `7/8 Dawr Hindi`, `10/16 Jurjina`, `4/4 Maqsum`) e `quantizeVarispeed24TET`; `SayrOpticAUv3` com `sidechainMix` e bus de entrada estéreo para o **Sidechain Spectral Filter de 16 bandas**; `SayrKinetixAUv3` com `audioTriggerSensitivity` e `audioTriggerThresholdDb`.
+- **Ciclo 6 (Empacotamento & Certificação macOS 8-AUv3):** `scripts/release-macos.sh`, `scripts/smoke-test.sh` e `scripts/notarize-and-certify.sh` unificados para assinar inside-out, validar e empacotar todos os **8 AUv3s** (`s24t`, `sret`, `sres`, `stpe`, `sbdy`, `sknx`, `sopt`, `soud`).
 
-## Horizontes Futuros (Ciclos 5+)
+### 4. Biblioteca Pedagógica Comunitária `.sayrpack/v3` (Ciclo 7)
+- **Catálogo `packs/` (`packs/index.json`):** 4 trilhas/packs curados em conformidade com `core/schemas/sayrpack.schema.json` (`rast-cairo-six-courses`, `bayati-dulab-risha`, `nawa-athar-taqsim-4acts` e `hijaz-samai-10-8`), conectando Oud Visualizer, Melograph, Iqa' Studio, MicroLab, FretLab e Sayr Studio macOS.
+
+## Horizontes Futuros (Ciclos 8+)
 - **Pacote Multi-Sample Real `.sayrinst` (em suspenso):** captação de notas acústicas reais no Oud físico para o motor híbrido Hermite (`sayr_dsp_load_sample_zone`).
-- **Companion iPadOS & Biblioteca Pedagógica Comunitária:** pacotes `.sayrpack/v3` curados por professores e conservatórios com rubricas YIN automatizadas.
+- **Companion iPadOS & Expansão Comunitária:** expansão da biblioteca `packs/` por professores e conservatórios com rubricas YIN automatizadas.

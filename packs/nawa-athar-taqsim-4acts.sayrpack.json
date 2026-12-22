@@ -1,0 +1,60 @@
+{
+  "schema": "sayrpack/v3",
+  "originPlatform": "sayr-audio-labs",
+  "app": "sayr-audio-labs",
+  "kind": "multi-studio-trail",
+  "exportedAt": "2026-12-21T21:30:00Z",
+  "meta": {
+    "title": "Nawa Athar · Taqsim em 4 Atos & Sayr Modulador",
+    "author": "Sayr Audio Labs",
+    "description": "Arquitetura de improvisação modal (Taqsim) em Maqam Nawa Athar (Dó) cobrindo exposição do Jins inferior, ascensão ao Ghammaz, modulação (Intiqal) e retorno ao Qarar."
+  },
+  "session": {
+    "entityId": "nawa_athar",
+    "rootQ": 0,
+    "a4Hz": 440,
+    "temperamentId": "24-TET",
+    "rhythmId": "wahda",
+    "bpm": 72
+  },
+  "project": {
+    "title": "Nawa Athar · Taqsim em 4 Atos",
+    "maqamId": "nawa_athar",
+    "rootQuarterTone": 0,
+    "a4Hz": 440,
+    "temperament": "24-TET",
+    "iqaId": "wahda",
+    "bpm": 72
+  },
+  "trail": {
+    "title": "Nawa Athar · Taqsim em 4 Atos & Sayr Modulador",
+    "teacher": "Sayr Audio Labs",
+    "description": "Guia prático de desenvolvimento de Taqsim em 4 atos com escuta analítica da 2ª aumentada dupla do Nawa Athar.",
+    "steps": [
+      {
+        "studio": "oud",
+        "title": "Taqsim em 4 Atos: Istihlal, Ghammaz, Intiqal e Qafla",
+        "lessonId": "ch27_l3",
+        "entityId": "nawa_athar",
+        "rootQ": 0,
+        "bpm": 72,
+        "goal": "Construir frases respiradas com pausas (Waqfa) destacando as segundas aumentadas Eb-F# e Ab-B."
+      },
+      {
+        "studio": "microlab",
+        "title": "Análise Intervalar e Consonância de Nawa Athar",
+        "entityId": "nawa_athar",
+        "rootQ": 0,
+        "goal": "Comparar a tensão melódica das duas segundas aumentadas no espectro e no Tonnetz."
+      },
+      {
+        "studio": "melograph",
+        "title": "Registro e Revisão de Contorno (Zahfa & Vibrato)",
+        "entityId": "nawa_athar",
+        "rootQ": 0,
+        "toleranceCents": 16,
+        "goal": "Gravar um Taqsim de 60 segundos e revisar a precisão dos pontos de repouso."
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "sayrpack/v3",
+  "originPlatform": "sayr-audio-labs",
+  "app": "sayr-audio-labs",
+  "kind": "multi-studio-trail",
+  "exportedAt": "2026-12-21T21:30:00Z",
+  "meta": {
+    "title": "Bayati Dulab & Dinâmica de Risha",
+    "author": "Sayr Audio Labs",
+    "description": "Introdução estrutural ao Dulab em Maqam Bayati (Ré), trabalhando a 2ª neutra (Mi meio-bemol), articulação de Risha alternada e groove Baladi/Maqsum."
+  },
+  "session": {
+    "entityId": "bayati",
+    "rootQ": 4,
+    "a4Hz": 440,
+    "temperamentId": "24-TET",
+    "rhythmId": "baladi",
+    "bpm": 92
+  },
+  "project": {
+    "title": "Bayati Dulab & Dinâmica de Risha",
+    "maqamId": "bayati",
+    "rootQuarterTone": 4,
+    "a4Hz": 440,
+    "temperament": "24-TET",
+    "iqaId": "baladi",
+    "bpm": 92
+  },
+  "trail": {
+    "title": "Bayati Dulab & Dinâmica de Risha",
+    "teacher": "Sayr Audio Labs",
+    "description": "Estudo de Dulab tradicional em Bayati sobre Ré com foco em ataque de Risha e retorno à tônica (Qarar).",
+    "steps": [
+      {
+        "studio": "oud",
+        "title": "Estrutura de Dulab em Bayati (Ré)",
+        "lessonId": "ch27_l2",
+        "entityId": "bayati",
+        "rootQ": 4,
+        "bpm": 88,
+        "goal": "Executar o motivo de abertura em Jins Bayati (D-Ehb-F-G) e resolver com clareza na tônica."
+      },
+      {
+        "studio": "melograph",
+        "title": "Verificação da 2ª Neutra (Ehb) e Ghammaz (G)",
+        "entityId": "bayati",
+        "rootQ": 4,
+        "temperamentId": "24-TET",
+        "toleranceCents": 18,
+        "goal": "Evitar a tendência de baixar Ehb para Eb temperado nas frases descendentes."
+      },
+      {
+        "studio": "iqa",
+        "title": "Sustentação Rítmica em Baladi 4/4",
+        "rhythmId": "baladi",
+        "bpm": 92,
+        "goal": "Acompanhar o pulso duplo de Dum do Baladi mantendo o Risha relaxado."
+      }
+    ]
+  }
+}

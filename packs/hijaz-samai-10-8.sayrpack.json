@@ -1,0 +1,60 @@
+{
+  "schema": "sayrpack/v3",
+  "originPlatform": "sayr-audio-labs",
+  "app": "sayr-audio-labs",
+  "kind": "multi-studio-trail",
+  "exportedAt": "2026-12-21T21:30:00Z",
+  "meta": {
+    "title": "Hijaz & Sama'i Thaqil 10/8 · Ponte Web ↔ DAW",
+    "author": "Sayr Audio Labs",
+    "description": "Pack híbrido Pedagogia + Estúdio DAW em Maqam Hijaz (Ré) sobre o ciclo assimétrico Sama'i Thaqil (10/8 = 3+2+2+3), pronto para importação no Sayr Studio macOS e Sayr Tape AUv3."
+  },
+  "session": {
+    "entityId": "hijaz",
+    "rootQ": 4,
+    "a4Hz": 440,
+    "temperamentId": "istanbul53",
+    "rhythmId": "samai_thaqil",
+    "bpm": 104
+  },
+  "project": {
+    "title": "Hijaz & Sama'i Thaqil 10/8",
+    "maqamId": "hijaz",
+    "rootQuarterTone": 4,
+    "a4Hz": 440,
+    "temperament": "istanbul53",
+    "iqaId": "samai_thaqil",
+    "bpm": 104
+  },
+  "trail": {
+    "title": "Hijaz & Sama'i Thaqil 10/8 · Ponte Web ↔ DAW",
+    "teacher": "Sayr Audio Labs",
+    "description": "Combina estudo de transições em compassos ímpares (10/8), temperamento turco 53-TET no Hijaz e sincronização com o Sayr Tape AUv3 em modo 10/8 Sama'i.",
+    "steps": [
+      {
+        "studio": "oud",
+        "title": "Transições em Compassos Ímpares (Hijaz 10/8)",
+        "lessonId": "ch27_l4",
+        "entityId": "hijaz",
+        "rootQ": 4,
+        "bpm": 104,
+        "goal": "Acentuar a subdivisão 3+2+2+3 do Sama'i Thaqil conduzindo a frase para o Ghammaz (G)."
+      },
+      {
+        "studio": "iqa",
+        "title": "Roda 360° de Sama'i Thaqil (10/8)",
+        "rhythmId": "samai_thaqil",
+        "bpm": 104,
+        "goal": "Internalizar o espaço vazio do tempo 4 e a virada final dos tempos 8-9-10."
+      },
+      {
+        "studio": "fretlab",
+        "title": "Tradução do Maqam Hijaz no Braço Fretless / Microtonal",
+        "entityId": "hijaz",
+        "rootQ": 4,
+        "temperamentId": "istanbul53",
+        "goal": "Exportar a escala Scala (.scl) para uso simultâneo no Sayr Studio macOS e Sayr Optic AUv3."
+      }
+    ]
+  }
+}

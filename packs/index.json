@@ -1,0 +1,42 @@
+{
+  "schema": "sayrpack-catalog/v1",
+  "updatedAt": "2026-12-21T21:30:00Z",
+  "packs": [
+    {
+      "id": "rast-cairo-six-courses",
+      "file": "packs/rast-cairo-six-courses.sayrpack.json",
+      "title": "Rast no Cairo · 6 Ordens Fechadas & Afinação YIN",
+      "maqamId": "rast",
+      "rhythmId": "maqsum",
+      "level": "Intermediário / Avançado",
+      "studios": ["oud", "melograph", "iqa"]
+    },
+    {
+      "id": "bayati-dulab-risha",
+      "file": "packs/bayati-dulab-risha.sayrpack.json",
+      "title": "Bayati Dulab & Dinâmica de Risha",
+      "maqamId": "bayati",
+      "rhythmId": "baladi",
+      "level": "Intermediário",
+      "studios": ["oud", "melograph", "iqa"]
+    },
+    {
+      "id": "nawa-athar-taqsim-4acts",
+      "file": "packs/nawa-athar-taqsim-4acts.sayrpack.json",
+      "title": "Nawa Athar · Taqsim em 4 Atos & Sayr Modulador",
+      "maqamId": "nawa_athar",
+      "rhythmId": "wahda",
+      "level": "Avançado",
+      "studios": ["oud", "microlab", "melograph"]
+    },
+    {
+      "id": "hijaz-samai-10-8",
+      "file": "packs/hijaz-samai-10-8.sayrpack.json",
+      "title": "Hijaz & Sama'i Thaqil 10/8 · Ponte Web ↔ DAW",
+      "maqamId": "hijaz",
+      "rhythmId": "samai_thaqil",
+      "level": "Avançado / Estúdio DAW",
+      "studios": ["oud", "iqa", "fretlab"]
+    }
+  ]
+}
