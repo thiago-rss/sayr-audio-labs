@@ -225,6 +225,30 @@ try {
   assert.ok(snap.gridText.includes('v5.2.0') && snap.gridText.includes('v5.13.0') && snap.gridText.includes('v4.0.0') && snap.gridText.includes('v11.2.0'), 'Cards devem exibir as versões oficiais dos 4 estúdios');
   console.log('  ✓ Desktop 1366×840: 16 temas × 4 arquiteturas × 6 idiomas × 6 estúdios + Santuário OK');
 
+  const layoutAndPacks = await evalJs(`(async () => {
+    const cards = [...document.querySelectorAll('#portal-studios-grid .portal-studio-card')];
+    const rowTops = [...new Set(cards.map((c) => Math.round(c.getBoundingClientRect().top / 10)))];
+    const packCards = [...document.querySelectorAll('#pack-library-grid .portal-pack-card')];
+    const packRowTops = [...new Set(packCards.map((c) => Math.round(c.getBoundingClientRect().top / 10)))];
+    const inspectBtn = packCards[0]?.querySelector('[data-pack-action="inspect"]');
+    inspectBtn?.click();
+    await new Promise((r) => setTimeout(r, 350));
+    const packSectionVisible = !document.getElementById('pack-section')?.hidden;
+    const packResultText = document.getElementById('pack-result')?.textContent || '';
+    return {
+      studioRows: rowTops.length,
+      packCount: packCards.length,
+      packRows: packRowTops.length,
+      packSectionVisible,
+      packInspectedOk: packResultText.includes('Rast')
+    };
+  })()`);
+  assert.equal(layoutAndPacks.studioRows, 2, '6 estúdios devem formar exatamente 2 fileiras (3×2) no desktop sem card órfão');
+  assert.equal(layoutAndPacks.packCount, 4, 'Seletor visual deve renderizar os 4 pacotes .sayrpack/v3');
+  assert.equal(layoutAndPacks.packRows, 2, '4 pacotes devem formar exatamente 2 fileiras (2×2) no desktop');
+  assert.equal(layoutAndPacks.packSectionVisible && layoutAndPacks.packInspectedOk, true, 'Botão Inspecionar do seletor visual deve abrir #pack-section com dados do pacote');
+  console.log('  ✓ Grade 3×2 de estúdios (zero órfão) + Seletor visual .sayrpack/v3 (4 pacotes 2×2 + Inspetor) OK');
+
   const rtlCheck = await evalJs(`(() => {
     const bgBefore = getComputedStyle(document.body).backgroundColor;
     document.querySelector('[data-lang="ar"]')?.click();

@@ -24,6 +24,7 @@ import { createSayrSyncBridge } from '../../core/hub/sayrSyncBridge.js';
 import { getPortalCopy } from './portalI18n.js';
 import { createPortalHeroGraphicSvg } from './portalMotifs.js';
 import { inspectSayrpackForPortal } from './packRouter.js';
+import { createPackLibraryView } from './packLibraryView.js';
 import { createPortalWorkbench } from './portalWorkbench.js';
 import { initSayrTermPopover } from '../../core/ui/termPopover.js';
 
@@ -36,6 +37,8 @@ let applyingRemoteSync = false;
 let portalSyncBridge = null;
 /** @type {ReturnType<typeof createPortalWorkbench> | null} */
 let workbench = null;
+/** @type {ReturnType<typeof createPackLibraryView> | null} */
+let packLibraryView = null;
 
 const state = {
   lang: 'pt',
@@ -510,7 +513,7 @@ function renderAll() {
     journeyBar.replaceChildren(jFrag);
   }
 
-  // Os Cinco Portais dos Estúdios (constelação simétrica 3 + 2)
+  // Os Seis Portais dos Estúdios (grade simétrica 3 × 2)
   const studioGrid = document.getElementById('portal-studios-grid');
   if (studioGrid) {
     const descMap = {
@@ -575,7 +578,7 @@ function renderAll() {
     });
   }
   renderPackResult();
-
+  packLibraryView?.render();
   workbench?.render();
 }
 
@@ -875,42 +878,74 @@ if (typeof document !== 'undefined') {
   initPortal();
 }
 
+function applyContextFromExternal(ctx) {
+  if (!ctx) return;
+  if (ctx.entityId && PORTAL_MAQAMAT.some((m) => m.id === ctx.entityId)) state.entityId = ctx.entityId;
+  if (Number.isFinite(Number(ctx.rootQ)) && PORTAL_ROOTS.some((r) => r.q === Number(ctx.rootQ))) state.rootQ = Number(ctx.rootQ);
+  if (Number.isFinite(Number(ctx.a4Hz))) state.a4Hz = Number(ctx.a4Hz);
+  if (ctx.temperamentId && PORTAL_TEMPERAMENTS.some((tp) => tp.id === ctx.temperamentId)) state.temperamentId = ctx.temperamentId;
+  const selM = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-maqam'));
+  const selR = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-root'));
+  const selA = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-a4'));
+  const selT = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-temp'));
+  if (selM) selM.value = state.entityId;
+  if (selR) selR.value = String(state.rootQ);
+  if (selA) selA.value = String(state.a4Hz);
+  if (selT) selT.value = state.temperamentId;
+  portalSyncBridge?.publishContext({ entityId: state.entityId, rootQ: state.rootQ, a4Hz: state.a4Hz, temperamentId: state.temperamentId, themeId: state.themeId, archId: state.archId, lang: state.lang });
+  portalSyncBridge?.publishPracticeSession({ lessonId: ctx.id || 'portal_recipe', lessonTitle: ctx.title || state.entityId, entityId: state.entityId, rootQ: state.rootQ, a4Hz: state.a4Hz, temperamentId: state.temperamentId, bpm: ctx.bpm, iqaId: ctx.iqaId });
+  renderAll();
+}
+
+function inspectRawPackInPortal(rawText) {
+  const res = inspectSayrpackForPortal(rawText);
+  state.lastPackRaw = String(rawText || '');
+  state.inspectedPack = res.ok ? res : null;
+  state.packError = !res.ok;
+  if (res.ok && res.context) {
+    if (res.context.entityId && PORTAL_MAQAMAT.some((m) => m.id === res.context.entityId)) state.entityId = res.context.entityId;
+    if (Number.isFinite(Number(res.context.rootQ)) && PORTAL_ROOTS.some((r) => r.q === Number(res.context.rootQ))) state.rootQ = Number(res.context.rootQ);
+    if (Number.isFinite(Number(res.context.a4Hz))) state.a4Hz = Number(res.context.a4Hz);
+    if (res.context.temperamentId && PORTAL_TEMPERAMENTS.some((tp) => tp.id === res.context.temperamentId)) state.temperamentId = res.context.temperamentId;
+  }
+  const packEl = document.getElementById('pack-section');
+  const packBtn = document.getElementById('btn-toggle-pack');
+  if (packEl) packEl.hidden = false;
+  if (packBtn) {
+    packBtn.setAttribute('aria-expanded', 'true');
+    packBtn.classList.add('is-active');
+  }
+  renderPackResult();
+  renderAll();
+  packEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+packLibraryView = createPackLibraryView({
+  getCopy: () => getPortalCopy(state.lang),
+  getStudioUrl: (studioId, ctxOverride) => {
+    const urls = buildPortalStudioUrls({
+      entityId: ctxOverride?.entityId || state.entityId,
+      rootQ: Number.isFinite(Number(ctxOverride?.rootQ)) ? Number(ctxOverride.rootQ) : state.rootQ,
+      a4Hz: Number.isFinite(Number(ctxOverride?.a4Hz)) ? Number(ctxOverride.a4Hz) : state.a4Hz,
+      lang: state.lang,
+      themeId: state.themeId,
+      archId: state.archId,
+      temperamentId: ctxOverride?.temperamentId || state.temperamentId
+    });
+    return urls[studioId] || urls.oud;
+  },
+  onApplyContext: applyContextFromExternal,
+  onInspectRawPack: inspectRawPackInPortal,
+  onToast: showPortalToast
+});
+packLibraryView.loadCatalog();
+
 workbench = createPortalWorkbench({
   getState: () => state,
   getLastInspectedRaw: () => state.lastPackRaw || '',
-  showToast: (msg) => {  },
-  applyContext(ctx) {
-    if (!ctx) return;
-    if (ctx.entityId) state.entityId = ctx.entityId;
-    if (Number.isFinite(Number(ctx.rootQ))) state.rootQ = Number(ctx.rootQ);
-    if (Number.isFinite(Number(ctx.a4Hz))) state.a4Hz = Number(ctx.a4Hz);
-    if (ctx.temperamentId) state.temperamentId = ctx.temperamentId;
-    portalSyncBridge?.publishContext({ entityId: state.entityId, rootQ: state.rootQ, a4Hz: state.a4Hz, temperamentId: state.temperamentId, themeId: state.themeId, archId: state.archId, lang: state.lang });
-    portalSyncBridge?.publishPracticeSession({ lessonId: ctx.id || 'portal_recipe', lessonTitle: ctx.title || state.entityId, entityId: state.entityId, rootQ: state.rootQ, a4Hz: state.a4Hz, temperamentId: state.temperamentId, bpm: ctx.bpm, iqaId: ctx.iqaId });
-    renderAll();
-  },
-  inspectRawPack(rawText) {
-    const res = inspectSayrpackForPortal(rawText);
-    state.lastPackRaw = String(rawText || '');
-    state.inspectedPack = res.ok ? res : null;
-    state.packError = !res.ok;
-    if (res.ok && res.context) {
-      state.entityId = res.context.entityId || state.entityId;
-      state.rootQ = res.context.rootQ ?? state.rootQ;
-      state.a4Hz = res.context.a4Hz ?? state.a4Hz;
-      if (res.context.temperamentId) state.temperamentId = res.context.temperamentId;
-    }
-    const packEl = document.getElementById('pack-section');
-    const packBtn = document.getElementById('btn-toggle-pack');
-    if (packEl) packEl.hidden = false;
-    if (packBtn) {
-      packBtn.setAttribute('aria-expanded', 'true');
-      packBtn.classList.add('is-active');
-    }
-    renderPackResult();
-    renderAll();
-    packEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
+  showToast: showPortalToast,
+  applyContext: applyContextFromExternal,
+  inspectRawPack: inspectRawPackInPortal
 });
 workbench.render();
 initSayrTermPopover({ getLang: () => state.lang });

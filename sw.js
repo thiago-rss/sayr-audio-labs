@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-portal-v2.6.0';
+const CACHE_NAME = 'sayr-portal-v2.7.0';
 
 const PRECACHE_ASSETS = [
   './',
@@ -12,9 +12,15 @@ const PRECACHE_ASSETS = [
   './portal/js/portalMotifs.js',
   './portal/js/portalI18n.js',
   './portal/js/packRouter.js',
+  './portal/js/packLibraryView.js',
   './portal/js/curatedLibrary.js',
   './portal/js/packVaultStore.js',
   './portal/js/portalWorkbench.js',
+  './packs/index.json',
+  './packs/rast-cairo-six-courses.sayrpack.json',
+  './packs/bayati-dulab-risha.sayrpack.json',
+  './packs/nawa-athar-taqsim-4acts.sayrpack.json',
+  './packs/hijaz-samai-10-8.sayrpack.json',
   './core/themes/themes.js',
   './core/hub/studioRegistry.js',
   './core/hub/sayrSyncBridge.js',

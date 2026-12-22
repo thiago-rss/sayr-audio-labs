@@ -93,6 +93,15 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Relatório do Aluno',
     packKindSession: 'Pacote de Sessão',
     packOpenIn: 'Abrir contexto em',
+    packLibHeading: 'Trilhas & Pacotes .sayrpack/v3',
+    packLibSubtitle: 'Trilhas multi-estúdio prontas para estudo na Web ou importação direta no Sayr Studio macOS.',
+    packLibFilterAll: 'Todas',
+    packLibLaunch: 'Abrir Trilha',
+    packLibShowSteps: 'Ver Etapas',
+    packLibHideSteps: 'Ocultar Etapas',
+    packLibLoading: 'Carregando trilhas...',
+    packLibError: 'Não foi possível carregar o catálogo .sayrpack.',
+    packLibEmpty: 'Nenhuma trilha encontrada para este estúdio.',
     footerNote: 'Sayr Audio Labs · Portal v2.4 · sayr-core v2.4 · Zero-Build · 100% Local & Privado · Licença MIT'
   },
   en: {
@@ -184,6 +193,15 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Student Report',
     packKindSession: 'Session Pack',
     packOpenIn: 'Launch context in',
+    packLibHeading: 'Trails & .sayrpack/v3 Library',
+    packLibSubtitle: 'Multi-studio study trails ready for instant Web launch or direct import in Sayr Studio macOS.',
+    packLibFilterAll: 'All',
+    packLibLaunch: 'Launch Trail',
+    packLibShowSteps: 'View Steps',
+    packLibHideSteps: 'Hide Steps',
+    packLibLoading: 'Loading trails...',
+    packLibError: 'Could not load the .sayrpack catalog.',
+    packLibEmpty: 'No trails found for this studio.',
     footerNote: 'Sayr Audio Labs · Portal v2.4 · sayr-core v2.4 · Zero-Build · 100% Local & Private · MIT License'
   },
   es: {
@@ -275,6 +293,15 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Informe del Alumno',
     packKindSession: 'Paquete de Sesión',
     packOpenIn: 'Abrir contexto en',
+    packLibHeading: 'Rutas y Paquetes .sayrpack/v3',
+    packLibSubtitle: 'Rutas multi-estudio listas para practicar en la Web o importar en Sayr Studio macOS.',
+    packLibFilterAll: 'Todas',
+    packLibLaunch: 'Abrir Ruta',
+    packLibShowSteps: 'Ver Pasos',
+    packLibHideSteps: 'Ocultar Pasos',
+    packLibLoading: 'Cargando rutas...',
+    packLibError: 'No se pudo cargar el catálogo .sayrpack.',
+    packLibEmpty: 'No hay rutas para este estudio.',
     footerNote: 'Sayr Audio Labs · Portal v2.4 · sayr-core v2.4 · Zero-Build · 100% Local y Privado · Licencia MIT'
   },
   fr: {
@@ -366,6 +393,15 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Rapport Élève',
     packKindSession: 'Paquet de Session',
     packOpenIn: 'Ouvrir le contexte dans',
+    packLibHeading: 'Parcours & Paquets .sayrpack/v3',
+    packLibSubtitle: 'Parcours multi-studios prêts pour le Web ou import direct dans Sayr Studio macOS.',
+    packLibFilterAll: 'Tous',
+    packLibLaunch: 'Ouvrir le Parcours',
+    packLibShowSteps: 'Voir les Étapes',
+    packLibHideSteps: 'Masquer les Étapes',
+    packLibLoading: 'Chargement des parcours...',
+    packLibError: 'Impossible de charger le catalogue .sayrpack.',
+    packLibEmpty: 'Aucun parcours trouvé pour ce studio.',
     footerNote: 'Sayr Audio Labs · Portal v2.4 · sayr-core v2.4 · Zero-Build · 100% Local & Privé · Licence MIT'
   },
   ar: {
@@ -457,6 +493,15 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'تقرير الطالب',
     packKindSession: 'حزمة جلسة',
     packOpenIn: 'فتح السياق في',
+    packLibHeading: 'مسارات وحزم .sayrpack/v3',
+    packLibSubtitle: 'مسارات تعليمية متعددة الاستوديوهات جاهزة للويب أو للاستيراد المباشر في Sayr Studio macOS.',
+    packLibFilterAll: 'الكل',
+    packLibLaunch: 'فتح المسار',
+    packLibShowSteps: 'عرض الخطوات',
+    packLibHideSteps: 'إخفاء الخطوات',
+    packLibLoading: 'جارٍ تحميل المسارات...',
+    packLibError: 'تعذر تحميل فهرس .sayrpack.',
+    packLibEmpty: 'لا توجد مسارات لهذا الاستوديو.',
     footerNote: 'Sayr Audio Labs · Portal v2.4 · sayr-core v2.4 · بنية Zero-Build · محلي وخاص 100% · رخصة MIT'
   },
   tr: {
@@ -548,6 +593,15 @@ export const PORTAL_COPY = Object.freeze({
     packKindReport: 'Öğrenci Raporu',
     packKindSession: 'Oturum Paketi',
     packOpenIn: 'Bağlamı şurada aç:',
+    packLibHeading: 'Yollar & .sayrpack/v3 Kütüphanesi',
+    packLibSubtitle: 'Web üzerinde anında pratik veya Sayr Studio macOS içe aktarma için çoklu stüdyo yolları.',
+    packLibFilterAll: 'Tümü',
+    packLibLaunch: 'Yolu Aç',
+    packLibShowSteps: 'Adımları Gör',
+    packLibHideSteps: 'Adımları Gizle',
+    packLibLoading: 'Yollar yükleniyor...',
+    packLibError: '.sayrpack kataloğu yüklenemedi.',
+    packLibEmpty: 'Bu stüdyo için yol bulunamadı.',
     footerNote: 'Sayr Audio Labs · Portal v2.4 · sayr-core v2.4 · Zero-Build · %100 Yerel ve Gizli · MIT Lisansı'
   }
 });

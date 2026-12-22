@@ -639,15 +639,16 @@ body[data-colorblind="1"] .portal-menu-row.is-active {
   );
 }
 
-/* Constelação Simétrica 3 + 2 dos 5 Portais (zero card órfão) */
+/* Constelação Simétrica 3 × 2 dos 6 Portais (desktop 3×2, tablet 2×3, mobile 1×6 · zero card órfão) */
 .portal-studios-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
+  align-items: stretch;
 }
 
 .portal-arch-card {
-  grid-column: span 2;
+  height: 100%;
   align-items: center;
   text-align: center;
   padding: 26px 22px 22px;
@@ -655,36 +656,15 @@ body[data-colorblind="1"] .portal-menu-row.is-active {
   border-radius: 50% 50% var(--portal-radius) var(--portal-radius) / 26px 26px var(--portal-radius) var(--portal-radius);
 }
 
-.portal-arch-card:nth-child(4) {
-  grid-column: 2 / span 2;
-}
-.portal-arch-card:nth-child(5) {
-  grid-column: 4 / span 2;
-}
-
 @media (max-width: 960px) {
   .portal-studios-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .portal-arch-card,
-  .portal-arch-card:nth-child(4),
-  .portal-arch-card:nth-child(5) {
-    grid-column: span 1;
-  }
-  .portal-arch-card:nth-child(5) {
-    grid-column: 1 / -1;
-    max-width: 440px;
-    justify-self: center;
-    width: 100%;
   }
 }
 
 @media (max-width: 640px) {
   .portal-studios-grid {
     grid-template-columns: 1fr;
-  }
-  .portal-arch-card:nth-child(5) {
-    max-width: none;
   }
   .portal-sanctuary-hero .portal-hero-graphic {
     display: flex;
@@ -753,7 +733,8 @@ body[data-colorblind="1"] .portal-menu-row.is-active {
 .portal-arch-card .portal-card-foot {
   width: 100%;
   justify-content: center;
-  padding-top: 6px;
+  margin-top: auto;
+  padding-top: 8px;
 }
 
 .portal-arch-cta {
@@ -942,4 +923,148 @@ body[data-runtime-profile="mobile-companion"] .portal-desktop-only-btn {
   .portal-desktop-only-btn {
     display: none;
   }
+}
+
+/* Seletor Visual da Biblioteca Comunitária .sayrpack/v3 (grade simétrica 2 × 2) */
+.portal-pack-library-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.portal-pack-lib-subtitle {
+  text-align: center;
+  margin: -10px auto 16px;
+  max-width: 64ch;
+  font-size: 0.88rem;
+}
+
+.portal-pack-library-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+@media (max-width: 780px) {
+  .portal-pack-library-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.portal-pack-card {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--portal-surface-solid, var(--portal-surface)) 95%, #ffffff 5%),
+    color-mix(in srgb, var(--portal-surface-solid, var(--portal-surface)) 98%, transparent)
+  );
+  border: 1px solid color-mix(in srgb, var(--portal-border) 88%, var(--portal-accent) 12%);
+  border-radius: var(--portal-radius);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 11%, transparent),
+    0 12px 32px rgba(0, 0, 0, 0.22);
+  transition: border-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+}
+
+:root[data-shape="monolith"] .portal-pack-card {
+  border-inline-start: 3px solid var(--portal-accent);
+}
+
+:root[data-shape="editorial"] .portal-pack-card {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--portal-accent) 22%, transparent);
+}
+
+:root[data-color-scheme="light"] .portal-pack-card {
+  border-color: rgba(42, 30, 18, 0.18);
+  box-shadow: 0 14px 32px -18px rgba(32, 22, 12, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.portal-pack-card:hover {
+  border-color: color-mix(in srgb, var(--portal-accent) 72%, var(--portal-border));
+  transform: translateY(-2px);
+}
+
+.portal-pack-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.portal-pack-level {
+  margin-inline-start: auto;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--portal-muted);
+}
+
+.portal-pack-card-title {
+  margin: 0;
+  font-family: var(--portal-font-head);
+  font-size: 1.04rem;
+  line-height: 1.3;
+}
+
+.portal-pack-details-slot:empty {
+  display: none;
+}
+
+.portal-pack-steps {
+  border-top: 1px solid var(--portal-border);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.portal-pack-steps-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--portal-muted);
+}
+
+.portal-pack-steps-list {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.portal-pack-step-item {
+  font-size: 0.82rem;
+}
+
+.portal-pack-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.portal-pack-step-goal {
+  margin: 3px 0 0;
+  color: var(--portal-muted);
+  font-size: 0.78rem;
+}
+
+.portal-pack-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.portal-pack-lib-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 16px;
 }

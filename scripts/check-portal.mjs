@@ -12,6 +12,7 @@ const jsFiles = [
   'portal/js/portal.js',
   'portal/js/portalI18n.js',
   'portal/js/packRouter.js',
+  'portal/js/packLibraryView.js',
   'portal/js/curatedLibrary.js',
   'portal/js/packVaultStore.js',
   'portal/js/portalWorkbench.js',
@@ -51,7 +52,7 @@ assert.ok(html.includes("script-src 'self'") && html.includes("object-src 'none'
 console.log('  ✓ CSP estrita em index.html');
 
 const emojiRe = /\p{Extended_Pictographic}/u;
-for (const rel of ['portal/js/portal.js', 'portal/js/portalI18n.js', 'portal/js/packRouter.js', 'portal/js/portalAudioMidiHub.js', 'core/hub/sayrpackCodec.js', 'core/theory/bibliographyRegistry.js', 'core/theory/scalaKbm.js', 'core/audio/bleMidiBridge.js']) {
+for (const rel of ['portal/js/portal.js', 'portal/js/portalI18n.js', 'portal/js/packRouter.js', 'portal/js/packLibraryView.js', 'portal/js/portalAudioMidiHub.js', 'core/hub/sayrpackCodec.js', 'core/theory/bibliographyRegistry.js', 'core/theory/scalaKbm.js', 'core/audio/bleMidiBridge.js']) {
   const src = fs.readFileSync(path.join(HUB, rel), 'utf8');
   assert.ok(!/\b(innerHTML|outerHTML)\s*=/.test(src), `Sink innerHTML/outerHTML detectado em ${rel}`);
   assert.ok(!/\beval\s*\(|new\s+Function\s*\(/.test(src), `eval/Function detectado em ${rel}`);
@@ -68,6 +69,8 @@ for (const asset of [
   './portal/js/portal.js',
   './portal/js/portalI18n.js',
   './portal/js/packRouter.js',
+  './portal/js/packLibraryView.js',
+  './packs/index.json',
   './core/themes/themes.js',
   './core/hub/studioRegistry.js',
   './core/security/securityGuard.js'
